@@ -70,7 +70,7 @@ export default function Header() {
           backgroundColor: isTransparent ? 'transparent' : '#FFFFFF',
           backdropFilter: isTransparent ? 'none' : 'blur(10px)',
           borderBottom: isTransparent ? '1px solid transparent' : '1px solid #EBEBEB',
-          boxShadow: isTransparent ? 'none' : '0 2px 12px rgba(0, 0, 0, 0.06)',
+          boxShadow: 'none',
           transition: 'background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
           color: headerTextColor
         }}
