@@ -128,7 +128,7 @@
 html,
 body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip, not hidden: hidden turns body into a scroll box and breaks the sticky header */
   background-color: var(--color-background);
   color: var(--color-primary-text);
   font-family: var(--font-body-family);
@@ -4311,4 +4311,39 @@ html { scroll-behavior: smooth; }
 
 .blister-shelf::before {
   background: linear-gradient(to bottom, #f4f4f2, #dcdcda);
+}
+
+/* Product page CTAs: same sticker buttons as the rest of the site */
+.pdp-btn {
+  height: 52px;
+  border-radius: var(--button-border-radius);
+  box-shadow: var(--sticker-shadow);
+  font-family: var(--font-heading-family);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.pdp-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.pdp-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.pdp-btn--cart,
+.pdp-btn--cart:hover:not(:disabled) {
+  background-color: var(--color-pink);
+  color: var(--ink);
+}
+
+.pdp-btn--buy,
+.pdp-btn--buy:hover:not(:disabled) {
+  background-color: var(--paper);
+  color: var(--ink);
 }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { 
   Heart, 
   Search, 
@@ -27,8 +28,18 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openSection, setOpenSection] = useState<'category' | 'product' | null>(null);
 
-  // Solid header everywhere: the hero grid is too light for a transparent overlay
-  const isTransparent = false;
+  const pathname = usePathname();
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // Homepage: transparent over the hero, then solid white once you scroll
+  const isTransparent = pathname === '/' && !isScrolled;
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const headerTextColor = isTransparent ? '#FFFFFF' : '#111111';
   const badgeBgColor = 'var(--color-accent)';
   const badgeTextColor = '#111111';
@@ -67,9 +78,10 @@ export default function Header() {
           top: 0,
           zIndex: 900,
           height: '65px',
+          marginBottom: pathname === '/' ? '-65px' : 0,
           backgroundColor: isTransparent ? 'transparent' : '#FFFFFF',
           backdropFilter: isTransparent ? 'none' : 'blur(10px)',
-          borderBottom: isTransparent ? '1px solid transparent' : '1px solid #EBEBEB',
+          borderBottom: 'none',
           boxShadow: 'none',
           transition: 'background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
           color: headerTextColor
