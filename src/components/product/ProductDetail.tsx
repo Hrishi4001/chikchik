@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   X,
   Plus,
+  Minus,
   Mail,
   Gift,
   Lock,
@@ -63,6 +64,7 @@ function ProductView({ product }: { product: Product }) {
   } = useStore();
 
   const [selectedImage, setSelectedImage] = useState(0);
+  const [qty, setQty] = useState(1);
   const isFreeSizeProduct = product.sizes.length <= 1;
   // Never pre-select a size for multi-size pieces; a silent default leads to wrong-size orders
   const [selectedSize, setSelectedSize] = useState<SizeOption | null>(isFreeSizeProduct ? product.sizes[0] || 'Free Size' : null);
@@ -138,13 +140,13 @@ function ProductView({ product }: { product: Product }) {
 
   const handleAddToCart = () => {
     const size = requireSize();
-    if (size) addToCart(product, size, undefined, 1);
+    if (size) addToCart(product, size, undefined, qty);
   };
 
   const handleBuyNow = () => {
     const size = requireSize();
     if (!size) return;
-    addToCart(product, size, undefined, 1, true);
+    addToCart(product, size, undefined, qty, true);
   };
 
   const handleShare = async () => {
@@ -337,10 +339,25 @@ function ProductView({ product }: { product: Product }) {
           )}
 
           <div ref={mainBuyCtaRef} className="pdp-ctas">
-            <button onClick={handleAddToCart} className="pdp-btn pdp-btn--cart" disabled={isSoldOut}>
-              {!isSoldOut && <FlameIcon count={2} size={18} />}
-              {isSoldOut ? 'Sold out' : 'Add to cart'}
-            </button>
+            {isSoldOut ? (
+              <button className="pdp-btn pdp-btn--cart" disabled>Sold out</button>
+            ) : (
+              <div className="pdp-btn pdp-btn--cart pdp-cart-combo">
+                <div className="pdp-qty" role="group" aria-label="Quantity">
+                  <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Decrease quantity">
+                    <Minus size={16} strokeWidth={2.25} />
+                  </button>
+                  <span aria-live="polite">{qty}</span>
+                  <button type="button" onClick={() => setQty((q) => Math.min(product.stockCount, q + 1))} disabled={qty >= product.stockCount} aria-label="Increase quantity">
+                    <Plus size={16} strokeWidth={2.25} />
+                  </button>
+                </div>
+                <button type="button" onClick={handleAddToCart} className="pdp-cart-add">
+                  <FlameIcon count={2} size={18} />
+                  Add to cart
+                </button>
+              </div>
+            )}
             {isSoldOut ? (
               <a
                 className="pdp-btn pdp-btn--buy"

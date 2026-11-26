@@ -46,7 +46,7 @@ export default function OrderSuccessPage({ params }: PageProps) {
             width: '64px',
             height: '64px',
             borderRadius: '50%',
-            backgroundColor: '#FFE3F1',
+            backgroundColor: '#FDE6DB',
             color: 'var(--accent-emerald)',
             display: 'flex',
             alignItems: 'center',

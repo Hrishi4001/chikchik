@@ -37,14 +37,15 @@
   /* Kirana Cult palette */
   --ink: #000000;
   --paper: #FFFFFF;
-  --color-pink: #FF2E93;     /* riso pink: the loud one */
+  --color-orange: #EA5B29;   /* vending-machine orange: the brand colour */
+  --color-pink: var(--color-orange); /* legacy name, now orange */
   --color-sulphur: #FFE14D;  /* matchstick-head yellow: stickers */
   --color-nazar: #2340FF;    /* nazar-bead blue: focus, manifesto */
   --color-flame: #F2311B;    /* flame red: sale, ratings */
   --color-fire: #FF7A00;     /* flame icon orange */
   --sticker-shadow: 3px 3px 0 var(--ink);
   --color-accent: var(--color-pink);
-  --color-accent-hover: #FF5AA9;
+  --color-accent-hover: #EC7939;
   --color-on-accent: #111111;
   --color-primary: #111111;
   --color-primary-text: #111111;
@@ -55,7 +56,7 @@
   --color-background: #FFFFFF;
   --color-background-warm: #FFFFFF;
   --color-surface-light: #FFFFFF;
-  --color-surface-mint: #FFE3F1;
+  --color-surface-mint: #FDE6DB;
   --color-earth-brown: #111111;
   --color-dark: #111111;
   --color-border: #EBEBEB;
@@ -3887,7 +3888,7 @@ html { scroll-behavior: smooth; }
   overflow: hidden;
   padding: clamp(1.5rem, 3vw, 2.5rem) 0 0;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 46, 147, 0.18), transparent 60%),
+    radial-gradient(ellipse at 50% 0%, rgba(234, 91, 41, 0.18), transparent 60%),
     linear-gradient(#2a0712, #14030a);
 }
 
@@ -4112,7 +4113,7 @@ html { scroll-behavior: smooth; }
    falls off toward the bottom-right, and every object casts onto what's behind it. */
 .blister-wall {
   background:
-    radial-gradient(ellipse 70% 60% at 30% 10%, rgba(255, 60, 110, 0.28), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 30% 10%, rgba(234, 91, 41, 0.28), transparent 70%),
     radial-gradient(ellipse 120% 90% at 50% 40%, transparent 40%, rgba(0, 0, 0, 0.55)),
     linear-gradient(#3a0a17, #1a040b);
 }
@@ -4346,4 +4347,92 @@ html { scroll-behavior: smooth; }
 .pdp-btn--buy:hover:not(:disabled) {
   background-color: var(--paper);
   color: var(--ink);
+}
+
+/* Orange theme: the orange flame would vanish on orange buttons, so it goes ink there */
+.pdp-btn--cart,
+.btn-add-to-cart,
+.added-popup-view,
+.claw-btn--pink {
+  --color-fire: var(--ink);
+}
+
+/* Quick-add on product cards: white chip so the orange flame reads */
+.product-card-add {
+  background-color: var(--paper);
+}
+
+/* Product page: white Add to cart with the quantity stepper built in; Buy it now in the brand orange */
+.pdp-btn--cart,
+.pdp-btn--cart:hover:not(:disabled) {
+  background-color: var(--paper);
+  color: var(--ink);
+  --color-fire: var(--color-orange);
+}
+
+.pdp-btn--buy,
+.pdp-btn--buy:hover:not(:disabled) {
+  background-color: var(--color-orange);
+  color: var(--ink);
+}
+
+.pdp-cart-combo {
+  padding: 0;
+  overflow: hidden;
+  cursor: default;
+}
+
+.pdp-qty {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 0.35rem;
+  border-right: 1.5px solid rgba(0, 0, 0, 0.12);
+}
+
+.pdp-qty button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pdp-qty button:hover:not(:disabled) { background: var(--bg-subtle); }
+.pdp-qty button:disabled { opacity: 0.35; cursor: default; }
+
+.pdp-qty span {
+  min-width: 1.8rem;
+  text-align: center;
+  font-family: var(--font-heading-family);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.pdp-cart-add {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0 1rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The whole bar presses, not just the label */
+.pdp-cart-combo:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.pdp-cart-combo:has(.pdp-cart-add:active) { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+
+/* Add to cart keeps a thin outline (overrides the site-wide no-border rule) */
+.pdp-ctas .pdp-btn--cart {
+  border: 1px solid var(--ink) !important;
 }
