@@ -14,7 +14,6 @@ const TARGETS = [
   '.story-card',
   '.cat-banner-frame',
   '.cat-banner-images',
-  '.label-gallery-section figure',
   'section > .container > a',
   'details'
 ].map((s) => `main ${s}`).join(',');

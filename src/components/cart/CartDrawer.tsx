@@ -148,7 +148,7 @@ export default function CartDrawer() {
         <div
           style={{
             padding: '0.9rem 1.75rem 1.1rem',
-            backgroundColor: rewards.next ? '#F9F6F0' : '#FFF4C2',
+            backgroundColor: rewards.next ? '#F9F6F0' : '#FFE3F1',
             borderBottom: '1px solid var(--border-subtle)'
           }}
         >
@@ -455,7 +455,7 @@ export default function CartDrawer() {
           >
             {/* Promo Code Form */}
             {promoCode ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '1rem', padding: '0.6rem 0.75rem', border: '1px dashed #111111', borderRadius: '4px', backgroundColor: '#FFF4C2', fontSize: '0.8rem', color: '#111111' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '1rem', padding: '0.6rem 0.75rem', border: '1px dashed #111111', borderRadius: '4px', backgroundColor: '#FFE3F1', fontSize: '0.8rem', color: '#111111' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                   <Tag size={14} /> <strong>{promoCode}</strong> applied · you save {formatPrice(promoDiscount)}
                 </span>

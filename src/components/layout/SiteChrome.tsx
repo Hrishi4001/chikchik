@@ -5,11 +5,11 @@ import { usePathname } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
+import AddedPopup from '@/components/cart/AddedPopup';
 import SearchModal from '@/components/ui/SearchModal';
 import QuickViewModal from '@/components/product/QuickViewModal';
 import CookieConsent from '@/components/privacy/CookieConsent';
 import PageTracker from '@/components/privacy/PageTracker';
-import PhoneCapture from '@/components/privacy/PhoneCapture';
 import ScrollReveal from '@/components/layout/ScrollReveal';
 
 /** Storefront header/footer and overlays; the admin console renders its own shell instead. */
@@ -28,11 +28,11 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
         <Footer />
       </div>
       <CartDrawer />
+      <AddedPopup />
       <SearchModal />
       <QuickViewModal />
       <PageTracker />
       <CookieConsent />
-      <PhoneCapture />
     </>
   );
 }

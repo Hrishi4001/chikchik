@@ -20,7 +20,9 @@ interface StoreContextType {
   cart: CartItem[];
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
-  addToCart: (product: Product, size: SizeOption, stitching?: StitchingOption, quantity?: number) => void;
+  addToCart: (product: Product, size: SizeOption, stitching?: StitchingOption, quantity?: number, openCart?: boolean) => void;
+  lastAdded: { product: Product; key: number } | null;
+  clearLastAdded: () => void;
   removeFromCart: (cartItemId: string) => void;
   updateQuantity: (cartItemId: string, quantity: number) => void;
   cartSubtotal: number;
@@ -165,7 +167,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const formatPrice = (amountInINR: number): string =>
     `₹${Math.round(amountInINR).toLocaleString('en-IN')}`;
 
-  const addToCart = (product: Product, size: SizeOption, stitching?: StitchingOption, quantity = 1) => {
+  const [lastAdded, setLastAdded] = useState<{ product: Product; key: number } | null>(null);
+  const clearLastAdded = () => setLastAdded(null);
+
+  const addToCart = (product: Product, size: SizeOption, stitching?: StitchingOption, quantity = 1, openCart = false) => {
     if (!isPurchasable(product)) {
       showToast(`"${product.title}" is sold out`, 'error');
       return;
@@ -193,8 +198,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
 
     saveCartToStorage(updated);
-    // Opening the bag is the confirmation; a toast here would cover the checkout button
-    setIsCartOpen(true);
+    // Buy now opens the bag; a plain add shows the "added" popup and leaves the shopper where they are
+    if (openCart) {
+      setLastAdded(null);
+      setIsCartOpen(true);
+    } else {
+      setLastAdded({ product, key: Date.now() });
+    }
   };
 
   const removeFromCart = (cartItemId: string) => {
@@ -394,6 +404,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         isCartOpen,
         setIsCartOpen,
         addToCart,
+        lastAdded,
+        clearLastAdded,
         removeFromCart,
         updateQuantity,
         cartSubtotal,

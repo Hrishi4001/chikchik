@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import FlameIcon from '@/components/ui/FlameIcon';
 import { X, Check, ShieldCheck, Truck, Sparkles, Scissors, ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { SizeOption, StitchingOption } from '@/lib/types';
@@ -256,8 +257,9 @@ export default function QuickViewModal() {
               <button
                 onClick={handleAddToCart}
                 className="btn-primary"
-                style={{ flex: 1, padding: '0.9rem' }}
+                style={{ flex: 1, padding: '0.9rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
               >
+                <FlameIcon count={2} size={18} />
                 Add to Shopping Bag
               </button>
               <Link

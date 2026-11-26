@@ -43,6 +43,8 @@ export interface Product {
   stockCount: number;
   isBestseller?: boolean;
   isNewArrival?: boolean;
+  /** Images are cut-outs on a transparent background; the card shows no backdrop behind them. */
+  transparentImages?: boolean;
   isHandwoven?: boolean;
   artisanHours?: number;
   stitchingOptions?: StitchingOption[];

@@ -118,7 +118,7 @@ export async function openRazorpayCheckout(opts: {
       name: 'Chikchik',
       description: opts.description,
       prefill: opts.prefill,
-      theme: { color: '#FFC800' },
+      theme: { color: '#FF2E93' },
       handler: (resp: { razorpay_payment_id: string; razorpay_signature: string }) =>
         resolve({ paymentId: resp.razorpay_payment_id, signature: resp.razorpay_signature }),
       modal: { ondismiss: () => reject(new PaymentError('Payment window closed before completion', true)) }

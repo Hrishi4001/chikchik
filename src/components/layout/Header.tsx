@@ -2,9 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { 
-  ShoppingBag, 
   Heart, 
   Search, 
   Menu, 
@@ -14,19 +12,10 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { LEGAL } from '@/lib/legal';
+import FlameIcon from '@/components/ui/FlameIcon';
 import { COLLECTIONS } from '@/lib/collections';
 
-const ANNOUNCEMENTS = [
-  'Be kind, rewind',
-  'FIRST15 for 15% off your first order',
-  `Free shipping above ₹${LEGAL.freeShippingThreshold}`,
-  'Every lighter comes gift-boxed',
-  'Ships in 1–3 working days',
-  'Designer lighters with a 90s soul'
-];
-
 export default function Header() {
-  const pathname = usePathname();
   const { 
     cart, 
     setIsCartOpen, 
@@ -35,27 +24,17 @@ export default function Header() {
     products,
   } = useStore();
 
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openSection, setOpenSection] = useState<'category' | 'product' | null>(null);
 
-  // When transparent at the top of the homepage over the hero banner, header text is initially white.
-  // On scroll (or on internal pages), header background is white and text is the default ink color.
-  const isTransparent = pathname === '/' && !isScrolled;
+  // Solid header everywhere: the hero grid is too light for a transparent overlay
+  const isTransparent = false;
   const headerTextColor = isTransparent ? '#FFFFFF' : '#111111';
   const badgeBgColor = 'var(--color-accent)';
   const badgeTextColor = '#111111';
 
   const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   // While the drawer is open: lock page scroll and close on Escape
   useEffect(() => {
@@ -81,22 +60,6 @@ export default function Header() {
 
   return (
     <>
-      {/* 1. Announcement Bar: messages scroll right to left; the second copy makes the loop seamless */}
-      <div className="announcement-bar" role="region" aria-label="Announcements">
-        <div className="announcement-track">
-          {[0, 1].map((copy) => (
-            <ul key={copy} className="announcement-group" aria-hidden={copy === 1 || undefined}>
-              {ANNOUNCEMENTS.map((msg) => (
-                <li key={msg}>
-                  {msg}
-                  <span className="announcement-sep" aria-hidden="true">★</span>
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
-
       {/* 2. Main Navigation Header (65px height) */}
       <header
         style={{
@@ -104,7 +67,6 @@ export default function Header() {
           top: 0,
           zIndex: 900,
           height: '65px',
-          marginBottom: pathname === '/' ? '-65px' : 0,
           backgroundColor: isTransparent ? 'transparent' : '#FFFFFF',
           backdropFilter: isTransparent ? 'none' : 'blur(10px)',
           borderBottom: isTransparent ? '1px solid transparent' : '1px solid #EBEBEB',
@@ -220,15 +182,15 @@ export default function Header() {
               }}
               aria-label="Shopping Cart"
             >
-              <ShoppingBag size={20} strokeWidth={1.7} />
+              <FlameIcon count={cartItemCount} size={20} strokeWidth={1.7} />
               {cartItemCount > 0 && (
                 <span
                   style={{
                     position: 'absolute',
-                    top: '-6px',
-                    right: '-9px',
-                    width: '18px',
-                    height: '18px',
+                    top: '-5px',
+                    right: '-5px',
+                    width: '16px',
+                    height: '16px',
                     borderRadius: '50%',
                     backgroundColor: badgeBgColor,
                     color: badgeTextColor,

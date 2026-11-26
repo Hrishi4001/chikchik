@@ -1,23 +1,15 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import ProductCard from '@/components/product/ProductCard';
+import ClawMachine from '@/components/home/ClawMachine';
+import BlisterWall from '@/components/home/BlisterWall';
 import type { Product } from '@/lib/types';
 import { FAQ_GROUPS } from '@/lib/faq';
 import { LEGAL } from '@/lib/legal';
-
-// Width and height are the source pixels, so each label keeps its own shape in the gallery
-const LABEL_ART = [
-  { src: '/images/labels/eyes.jpg', w: 500, h: 345, title: 'Special Quality', alt: 'Special Quality Safety Match label with kohl-lined eyes' },
-  { src: '/images/labels/king.jpg', w: 451, h: 640, title: 'King Delux', alt: 'King Match Delux Quality label' },
-  { src: '/images/labels/husn-ki-teeli.jpg', w: 736, h: 1308, title: 'Husn ki Teeli', alt: 'Husn ki Teeli safety matches label' },
-  { src: '/images/labels/kolhapuri.jpg', w: 736, h: 981, title: 'Kolhapuri', alt: 'Kolhapuri chappal matchbox-style poster' },
-  { src: '/images/labels/bollywood-queen.jpg', w: 735, h: 919, title: 'Bollywood Queen', alt: 'Bollywood Queen matchbox-style poster' },
-  { src: '/images/labels/tiger.jpg', w: 736, h: 1104, title: 'Tiger', alt: 'Tiger trade mark matchbox label' }
-];
 
 // One editorial banner + product rail per category, in this order
 const CATEGORY_BANNERS = [
@@ -49,7 +41,7 @@ export default function HomePage() {
   // Lead every rail with pieces that can actually be bought
   const available = (p: Product) => p.inStock && p.stockCount > 0;
   const byStock = [...products].sort((a, b) => Number(available(b)) - Number(available(a)));
-  const freshReleases = byStock.filter((p) => p.isNewArrival).concat(byStock.filter((p) => !p.isNewArrival)).slice(0, 12);
+  const freshReleases = byStock.filter((p) => p.isNewArrival).concat(byStock.filter((p) => !p.isNewArrival));
 
   const productFaqs = FAQ_GROUPS.find((g) => g.heading === 'Products & Gifting')?.items.slice(0, 3) ?? [];
 
@@ -58,37 +50,30 @@ export default function HomePage() {
 
       {/* 1. HERO: full-bleed artwork with a pill CTA */}
       <section className="hero-section-full">
+        <Link href="/shop" className="hero-play-link" aria-label="Shop all lighters">
         <picture className="hero-picture">
-          <source media="(max-width: 749px)" srcSet="/images/labels/tiger.jpg" width={736} height={1104} />
+          <source media="(max-width: 749px)" type="image/webp" srcSet="/images/hero-vending-mobile.webp" width={1080} height={1350} />
+          <source media="(max-width: 749px)" srcSet="/images/hero-vending-mobile.jpg" width={1080} height={1350} />
+          <source type="image/webp" srcSet="/images/hero-vending-desktop.webp" width={2400} height={1000} />
           <img
-            src="/images/labels/eyes.jpg"
-            alt="Vintage Special Quality Safety Match label with kohl-lined eyes"
-            width={500}
-            height={345}
+            src="/images/hero-vending-desktop.jpg"
+            alt="Orange Chikchik vending machine stocked with designer lighters: Lucifer, Tiger, 407 Lorry, Anti Nazar, Husn Ki Teeli, Mexican Wrestler, King Deluxe, Kolhapuri and Quality Eyes"
+            width={2400}
+            height={1000}
+            fetchPriority="high"
           />
         </picture>
+        </Link>
 
-        <div className="container hero-content">
-          <div className="hero-copy">
-            <h1 className="hero-title">Light it up like it’s 1995.</h1>
-            <Link href="/shop" className="home-pill">Shop the collection.</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. FEATURED TEXT + SLIDESHOW: matchbox label art */}
-      <section className="label-gallery-section">
-        <div className="container">
-          <div className="label-gallery-head">
-            <h2 className="label-gallery-title">Matchbox Label Art</h2>
-            <p className="label-gallery-sub">The kirana-shop labels we collected as kids, and the designs they became.</p>
-          </div>
-        </div>
-        <LabelSlideshow />
+        {/* Kept for search engines and screen readers; the hero shows artwork only */}
+        <h1 className="sr-only">Chikchik Designer Lighters</h1>
       </section>
 
       {/* 3. FEATURED TEXT + COLLECTION RAIL: fresh releases */}
-      <ProductRail title="Fresh Releases" products={freshReleases} />
+      <BlisterWall title="Fresh Releases" products={freshReleases} />
+
+      {/* Claw machine: play to pick a lighter */}
+      <ClawMachine />
 
       {/* 4. CATEGORY BANNER + RAIL, once per category */}
       {CATEGORY_BANNERS.map((cat) => {
@@ -96,7 +81,7 @@ export default function HomePage() {
         return (
           <React.Fragment key={cat.id}>
             <CategoryBanner href={`/shop?category=${cat.id}`} eyebrow={cat.eyebrow} title={cat.title} images={cat.images} />
-            {items.length > 0 && <ProductRail products={items} centered />}
+            {items.length > 0 && <ProductRail products={items} />}
           </React.Fragment>
         );
       })}
@@ -189,82 +174,18 @@ export default function HomePage() {
   );
 }
 
-function scrollTrack(ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') {
-  if (!ref.current) return;
-  const amount = ref.current.clientWidth * 0.75;
-  ref.current.scrollBy({ left: direction === 'left' ? -amount : amount, behavior: 'smooth' });
-}
-
-function LabelSlideshow() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  // On phones each label keeps its own height, so size the track to the slide in view (no empty space below shorter labels)
-  useEffect(() => {
-    const track = ref.current;
-    if (!track) return;
-    const mobile = window.matchMedia('(max-width: 749px)');
-    const fit = () => {
-      if (!mobile.matches) {
-        track.style.height = '';
-        return;
-      }
-      const slide = track.children[Math.round(track.scrollLeft / track.clientWidth)] as HTMLElement | undefined;
-      if (slide) track.style.height = `${slide.offsetHeight}px`;
-    };
-    fit();
-    track.addEventListener('scroll', fit, { passive: true });
-    window.addEventListener('resize', fit);
-    track.querySelectorAll('img').forEach((img) => img.addEventListener('load', fit));
-    return () => {
-      track.removeEventListener('scroll', fit);
-      window.removeEventListener('resize', fit);
-      track.querySelectorAll('img').forEach((img) => img.removeEventListener('load', fit));
-    };
-  }, []);
-
+function ProductRail({ title, products }: { title?: string; products: Product[] }) {
   return (
-    <div className="label-slideshow">
-      <div ref={ref} className="label-slideshow-track">
-        {LABEL_ART.map((art) => (
-          <figure key={art.src} className="label-slide">
-            <img src={art.src} alt={art.alt} width={art.w} height={art.h} loading="lazy" />
-            <figcaption>{art.title}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <button className="label-slideshow-btn is-prev" onClick={() => scrollTrack(ref, 'left')} aria-label="Previous label">
-        <ChevronLeft size={18} />
-      </button>
-      <button className="label-slideshow-btn is-next" onClick={() => scrollTrack(ref, 'right')} aria-label="Next label">
-        <ChevronRight size={18} />
-      </button>
-    </div>
-  );
-}
-
-function ProductRail({ title, products, centered }: { title?: string; products: Product[]; centered?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  return (
-    <section className={`home-rail${centered ? ' is-centered' : ''}`}>
+    <section className="home-rail">
       <div className="container">
         {title && (
           <div className="home-rail-head">
             <h2 className="home-rail-title">{title}</h2>
-            <div className="home-rail-nav">
-              <button onClick={() => scrollTrack(ref, 'left')} className="swiper-nav-btn" aria-label="Previous products">
-                <ChevronLeft size={18} />
-              </button>
-              <button onClick={() => scrollTrack(ref, 'right')} className="swiper-nav-btn" aria-label="Next products">
-                <ChevronRight size={18} />
-              </button>
-            </div>
           </div>
         )}
-        <div ref={ref} className="swiper-track-custom">
+        <div className="home-grid">
           {products.map((product) => (
-            <div key={product.id} className="swiper-slide-item">
-              <ProductCard product={product} />
-            </div>
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </div>

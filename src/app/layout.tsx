@@ -1,29 +1,23 @@
 import type { Metadata } from 'next';
-import { Oswald, Cormorant, Poppins } from 'next/font/google';
+import { Bricolage_Grotesque, Hanken_Grotesk } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 import ToastContainer from '@/components/ui/ToastContainer';
 import SiteChrome from '@/components/layout/SiteChrome';
 import { LEGAL } from '@/lib/legal';
 
-const poppins = Poppins({
-  variable: '--font-body',
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  style: ['normal', 'italic']
-});
-
-const oswald = Oswald({
+// Display: Bricolage Grotesque (quirky, inky, sticker-shop energy). Text: Hanken Grotesk (quiet, legible).
+const bricolage = Bricolage_Grotesque({
   variable: '--font-heading',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700']
+  weight: ['300', '500', '700', '800']
 });
 
-const cormorant = Cormorant({
-  variable: '--font-italic',
+const hanken = Hanken_Grotesk({
+  variable: '--font-body',
   subsets: ['latin'],
-  weight: ['300', '400'],
-  style: ['italic']
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic']
 });
 
 const SITE_URL = 'https://www.chikchik.in';
@@ -128,7 +122,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en-IN" className={`${poppins.variable} ${oswald.variable} ${cormorant.variable}`}>
+    <html lang="en-IN" className={`${hanken.variable} ${bricolage.variable}`}>
       <head>
         <script
           type="application/ld+json"

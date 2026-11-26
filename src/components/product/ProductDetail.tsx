@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   Heart,
   Share2,
@@ -18,6 +17,7 @@ import {
   CheckCircle2,
   AlarmClock
 } from 'lucide-react';
+import FlameIcon from '@/components/ui/FlameIcon';
 import { useStore } from '@/context/StoreContext';
 import { Product, SizeOption } from '@/lib/types';
 import { LEGAL } from '@/lib/legal';
@@ -52,7 +52,6 @@ export default function ProductDetail({ slug }: { slug: string }) {
 }
 
 function ProductView({ product }: { product: Product }) {
-  const router = useRouter();
   const { 
     products, 
     addToCart, 
@@ -145,8 +144,7 @@ function ProductView({ product }: { product: Product }) {
   const handleBuyNow = () => {
     const size = requireSize();
     if (!size) return;
-    addToCart(product, size, undefined, 1);
-    router.push('/checkout');
+    addToCart(product, size, undefined, 1, true);
   };
 
   const handleShare = async () => {
@@ -229,7 +227,7 @@ function ProductView({ product }: { product: Product }) {
         <div className={`pdp-gallery ${isGalleryPaused || isLightboxOpen ? 'is-paused' : ''}`}>
           <div
             ref={galleryTrackRef}
-            className={`pdp-gallery-track ${galleryCount % 2 === 0 ? 'is-even' : ''}`}
+            className="pdp-gallery-track"
             onScroll={handleGalleryScroll}
             onTouchStart={() => setIsGalleryPaused(true)}
             onTouchEnd={() => setIsGalleryPaused(false)}
@@ -340,6 +338,7 @@ function ProductView({ product }: { product: Product }) {
 
           <div ref={mainBuyCtaRef} className="pdp-ctas">
             <button onClick={handleAddToCart} className="pdp-btn pdp-btn--cart" disabled={isSoldOut}>
+              {!isSoldOut && <FlameIcon count={2} size={18} />}
               {isSoldOut ? 'Sold out' : 'Add to cart'}
             </button>
             {isSoldOut ? (
@@ -484,6 +483,7 @@ function ProductView({ product }: { product: Product }) {
             disabled={isSoldOut}
             style={{ width: '180px', height: '44px', ...(isSoldOut && { opacity: 0.45, cursor: 'not-allowed' }) }}
           >
+            {!isSoldOut && selectedSize && <FlameIcon count={2} size={16} />}
             {isSoldOut ? 'Sold out' : selectedSize ? 'Add to cart' : 'Select an option'}
           </button>
         </div>
