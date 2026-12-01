@@ -30,6 +30,9 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: 'Chikchik',
   category: 'shopping',
+  verification: {
+    google: 'gFh5YhOGzTl9AwJtDGc5qKICkKBKwNtaWeLKitKIvLc'
+  },
   keywords: [
     'Chikchik',
     'designer lighters',
