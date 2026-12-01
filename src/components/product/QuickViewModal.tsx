@@ -114,7 +114,7 @@ export default function QuickViewModal() {
           {/* Details & Action Side */}
           <div style={{ padding: '2rem 1.75rem', display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: '0.75rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--accent-gold)', fontWeight: 600 }}>
-              {quickViewProduct.categoryLabel} • {quickViewProduct.sizes.join(' / ')}
+              {quickViewProduct.sizes.join(' / ')}
             </span>
 
             <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '0.25rem', lineHeight: 1.2 }}>

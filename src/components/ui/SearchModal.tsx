@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, X, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Search, X, ArrowUpRight, Flame } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 
 export default function SearchModal() {
@@ -21,7 +21,6 @@ export default function SearchModal() {
           p.title.toLowerCase().includes(query) ||
           p.subtitle.toLowerCase().includes(query) ||
           p.fabric.toLowerCase().includes(query) ||
-          p.category.toLowerCase().includes(query) ||
           p.craft.toLowerCase().includes(query) ||
           p.color.toLowerCase().includes(query)
         );
@@ -41,7 +40,7 @@ export default function SearchModal() {
   const available = products.filter((p) => p.inStock && p.stockCount > 0 && p.id !== current?.id);
   const score = (p: (typeof products)[number]) =>
     current
-      ? (p.category === current.category ? 4 : 0) + (p.fabric === current.fabric ? 2 : 0) + (Math.abs(p.price - current.price) <= current.price * 0.3 ? 1 : 0)
+      ? (p.fabric === current.fabric ? 2 : 0) + (Math.abs(p.price - current.price) <= current.price * 0.3 ? 1 : 0)
       : (p.isBestseller ? 2 : 0) + (p.isNewArrival ? 1 : 0);
   const recommended = [...available].sort((a, b) => score(b) - score(a)).slice(0, 6);
   const recommendedTitle = current ? 'Similar to this piece' : 'Recommended for you';
@@ -81,16 +80,12 @@ export default function SearchModal() {
       </div>
 
       <div style={{ flex: 1 }}>
-        <span style={{ fontSize: '0.72rem', color: '#111111', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-          {product.categoryLabel}
-        </span>
         <h4
           style={{
             fontFamily: 'var(--font-serif)',
             fontSize: '1.05rem',
             fontWeight: 600,
-            color: 'var(--text-primary)',
-            marginTop: '0.15rem'
+            color: 'var(--text-primary)'
           }}
         >
           {product.title}
@@ -219,7 +214,7 @@ export default function SearchModal() {
                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-sand)')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-subtle)')}
                   >
-                    <Sparkles size={12} color="var(--accent-gold)" />
+                    <Flame size={12} color="var(--color-fire)" />
                     <span>{term}</span>
                   </button>
                 ))}

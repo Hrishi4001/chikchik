@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
-    keywords: [product.title, `${product.title} price`, product.categoryLabel, 'designer lighter', lighterType(product).toLowerCase(), 'matchbox art lighter', 'gift lighter India'],
+    keywords: [product.title, `${product.title} price`, 'designer lighter', lighterType(product).toLowerCase(), 'matchbox art lighter', 'gift lighter India'],
     alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
       title,
@@ -55,7 +55,7 @@ function productJsonLd(product: Product) {
         image: product.images.map(absolute),
         sku: product.id,
         url,
-        category: `Lighters > ${product.categoryLabel}`,
+        category: 'Lighters',
         color: product.color,
         material: product.fabric,
         brand: { '@type': 'Brand', name: LEGAL.brand },
@@ -95,8 +95,7 @@ function productJsonLd(product: Product) {
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
           { '@type': 'ListItem', position: 2, name: 'Designer Lighters', item: `${SITE_URL}/shop` },
-          { '@type': 'ListItem', position: 3, name: product.categoryLabel, item: `${SITE_URL}/shop?category=${product.category}` },
-          { '@type': 'ListItem', position: 4, name: product.title, item: url }
+          { '@type': 'ListItem', position: 3, name: product.title, item: url }
         ]
       }
     ]

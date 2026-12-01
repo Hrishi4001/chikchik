@@ -14,7 +14,6 @@ import {
 import { useStore } from '@/context/StoreContext';
 import { LEGAL } from '@/lib/legal';
 import FlameIcon from '@/components/ui/FlameIcon';
-import { COLLECTIONS } from '@/lib/collections';
 
 export default function Header() {
   const { 
@@ -26,7 +25,7 @@ export default function Header() {
   } = useStore();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [openSection, setOpenSection] = useState<'category' | 'product' | null>(null);
+  const [openSection, setOpenSection] = useState<'product' | null>(null);
 
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -60,12 +59,7 @@ export default function Header() {
     };
   }, [isMenuOpen]);
 
-  const categories = [
-    { label: 'All Lighters', href: '/shop' },
-    ...COLLECTIONS.map((c) => ({ label: c.label, href: `/shop?category=${c.id}` })),
-  ];
-
-  const toggleSection = (section: 'category' | 'product') =>
+  const toggleSection = (section: 'product') =>
     setOpenSection((current) => (current === section ? null : section));
 
 
@@ -241,16 +235,7 @@ export default function Header() {
 
             <Link href="/shop?sort=newest" className="nav-drawer-row">New Arrivals</Link>
 
-            <button className="nav-drawer-row" aria-expanded={openSection === 'category'} onClick={() => toggleSection('category')}>
-              Shop by Category <ChevronRight size={20} />
-            </button>
-            {openSection === 'category' && (
-              <div className="nav-drawer-sub">
-                {categories.map((c) => (
-                  <Link key={c.href} href={c.href}>{c.label}</Link>
-                ))}
-              </div>
-            )}
+            <Link href="/shop" className="nav-drawer-row">All Lighters</Link>
 
             <button className="nav-drawer-row" aria-expanded={openSection === 'product'} onClick={() => toggleSection('product')}>
               Shop by Product <ChevronRight size={20} />

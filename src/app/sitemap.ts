@@ -1,6 +1,5 @@
 import { MetadataRoute } from 'next';
 import { listProducts } from '@/lib/products.server';
-import { COLLECTIONS } from '@/lib/collections';
 import { INFO_PAGES, LEGAL_PAGES } from '@/lib/legal';
 
 const baseUrl = 'https://www.chikchik.in';
@@ -19,18 +18,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     images: prod.images.map(absolute),
   }));
 
-  // Matches each collection's canonical URL on the shop page
-  const collectionUrls = COLLECTIONS.map((c) => ({
-    url: `${baseUrl}/shop?category=${c.id}`,
-    lastModified: now,
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  }));
-
   return [
     { url: baseUrl, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
     { url: `${baseUrl}/shop`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
-    ...collectionUrls,
     ...productUrls,
     ...[...INFO_PAGES, ...LEGAL_PAGES].map((p) => ({
       url: `${baseUrl}${p.href}`,

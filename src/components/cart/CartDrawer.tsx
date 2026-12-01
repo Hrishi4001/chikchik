@@ -3,12 +3,10 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { X, Trash2, ArrowRight, ShieldCheck, Sparkles, Plus, Minus, Tag, Truck, BadgePercent, Check } from 'lucide-react';
+import { X, Trash2, ArrowRight, ShieldCheck, Flame, Plus, Minus, Tag } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import ExpressCheckout from '@/components/checkout/ExpressCheckout';
-import { CART_MILESTONES, STANDARD_SHIPPING_FEE, getCartRewards } from '@/lib/cartRewards';
-
-const MILESTONE_ICONS = [Truck, BadgePercent];
+import { STANDARD_SHIPPING_FEE, getCartRewards } from '@/lib/cartRewards';
 
 export default function CartDrawer() {
   const router = useRouter();
@@ -37,30 +35,18 @@ export default function CartDrawer() {
   if (!isCartOpen) return null;
 
   const rewards = getCartRewards(cartSubtotal);
-  // Milestones are evenly spaced on the bar; fill interpolates within each segment.
-  const segment = 100 / CART_MILESTONES.length;
-  const progress = CART_MILESTONES.reduce((acc, m, idx) => {
-    const prev = idx === 0 ? 0 : CART_MILESTONES[idx - 1].threshold;
-    const ratio = Math.min(1, Math.max(0, (cartSubtotal - prev) / (m.threshold - prev)));
-    return acc + ratio * segment;
-  }, 0);
   const shippingFee = rewards.freeShipping ? 0 : STANDARD_SHIPPING_FEE;
 
   const finalTotal = Math.max(0, cartSubtotal - cartDiscount + shippingFee);
 
-  // Cross-sell: in-stock items not in the bag, same categories first, then bestsellers;
-  // prefer pieces that close the gap to the next milestone.
+  // Cross-sell: in-stock items not in the bag, bestsellers first.
   const cartProductIds = new Set(cart.map((i) => i.product.id));
   const bagSizes = new Set(cart.map((i) => i.selectedSize));
-  const cartCategories = new Set(cart.map((i) => i.product.category));
   const recommendations = products
     .filter((p) => p.inStock && p.stockCount > 0 && !cartProductIds.has(p.id))
     .map((p) => ({
       p,
-      score:
-        (cartCategories.has(p.category) ? 0 : 2) +
-        (p.isBestseller ? 0 : 1) +
-        (rewards.next && p.price >= rewards.remainingForNext ? 0 : 1)
+      score: p.isBestseller ? 0 : 1
     }))
     .sort((a, b) => a.score - b.score || a.p.price - b.p.price)
     .slice(0, 6)
@@ -144,79 +130,6 @@ export default function CartDrawer() {
           </button>
         </div>
 
-        {/* Milestone Rewards Bar */}
-        <div
-          style={{
-            padding: '0.9rem 1.75rem 1.1rem',
-            backgroundColor: rewards.next ? '#F9F6F0' : '#FDE6DB',
-            borderBottom: '1px solid var(--border-subtle)'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.75rem' }}>
-            <Sparkles size={14} color="#111111" />
-            <span style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--text-primary)' }}>
-              {rewards.next ? (
-                <>
-                  Add <strong>{formatPrice(rewards.remainingForNext)}</strong> more to unlock <strong>{rewards.next.perk}</strong>
-                </>
-              ) : (
-                <>All rewards unlocked! <strong>₹100 off &amp; free shipping</strong></>
-              )}
-            </span>
-          </div>
-          <div style={{ position: 'relative', height: '4px', margin: '0 36px 2.1rem', backgroundColor: 'rgba(0,0,0,0.08)', borderRadius: '2px' }}>
-            <div
-              style={{
-                height: '100%',
-                width: `${progress}%`,
-                borderRadius: '2px',
-                backgroundColor: rewards.next ? '#111111' : 'var(--color-accent)',
-                transition: 'width 0.4s ease'
-              }}
-            />
-            {CART_MILESTONES.map((m, idx) => {
-              const reached = cartSubtotal >= m.threshold;
-              const Icon = reached ? Check : MILESTONE_ICONS[idx];
-              return (
-                <div
-                  key={m.threshold}
-                  style={{
-                    position: 'absolute',
-                    left: `${(idx + 1) * segment}%`,
-                    top: '50%',
-                    transform: 'translate(-50%, -12px)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    width: '72px'
-                  }}
-                >
-                  <span
-                    style={{
-                      width: '24px',
-                      height: '24px',
-                      borderRadius: '50%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: reached ? 'var(--color-accent)' : '#FFFFFF',
-                      border: `1px solid ${reached ? '#111111' : 'var(--border-medium)'}`,
-                      color: reached ? '#111111' : 'var(--text-muted)',
-                      transition: 'all 0.3s ease'
-                    }}
-                  >
-                    <Icon size={12} />
-                  </span>
-                  <span style={{ fontSize: '0.62rem', marginTop: '0.25rem', fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-                    {m.label}
-                  </span>
-                  <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>{formatPrice(m.threshold)}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Items List */}
         <div
           style={{
@@ -245,14 +158,14 @@ export default function CartDrawer() {
                   width: '64px',
                   height: '64px',
                   borderRadius: '50%',
-                  backgroundColor: 'var(--bg-subtle)',
+                  backgroundColor: '#FFF1EA',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   marginBottom: '1rem'
                 }}
               >
-                <Sparkles size={24} color="var(--accent-gold)" />
+                <Flame size={24} color="var(--color-fire)" />
               </div>
               <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', marginBottom: '0.5rem' }}>
                 Your bag is as empty as a summer-vacation diary
@@ -397,12 +310,7 @@ export default function CartDrawer() {
               <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', fontWeight: 600, marginBottom: '0.2rem' }}>
                 Add to Your Collection
               </p>
-              {rewards.next && (
-                <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
-                  Add one of these to unlock {rewards.next.perk.toLowerCase()}
-                </p>
-              )}
-              <div style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem', marginTop: rewards.next ? 0 : '0.6rem' }}>
+              <div style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem', marginTop: '0.6rem' }}>
                 {recommendations.map((p) => (
                   <div key={p.id} style={{ width: '128px', flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
                     <Link

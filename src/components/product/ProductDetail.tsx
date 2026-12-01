@@ -197,9 +197,9 @@ function ProductView({ product }: { product: Product }) {
     setIsLightboxOpen(true);
   };
 
-  // Same category first, in-stock first
+  // Other in-stock pieces first
   const relatedProducts = products
-    .filter((p) => p.id !== product.id && p.category === product.category)
+    .filter((p) => p.id !== product.id)
     .sort((a, b) => Number(b.inStock && b.stockCount > 0) - Number(a.inStock && a.stockCount > 0))
     .slice(0, 4);
 
@@ -486,7 +486,7 @@ function ProductView({ product }: { product: Product }) {
           </div>
           <div className="sticky-cart-meta">
             <span className="sticky-cart-title">{product.title}</span>
-            <span className="sticky-cart-sub">{product.categoryLabel}{isFreeSize ? ` · ${product.sizes[0]}` : selectedSize ? ` · ${selectedSize}` : ' · Select an option'}</span>
+            <span className="sticky-cart-sub">{isFreeSize ? product.sizes[0] : selectedSize ? selectedSize : 'Select an option'}</span>
           </div>
         </div>
 

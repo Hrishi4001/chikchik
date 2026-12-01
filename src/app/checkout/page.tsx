@@ -8,7 +8,7 @@ import {
   ArrowLeft,
   CreditCard,
   CheckCircle2,
-  Sparkles,
+  Flame,
   AlertTriangle,
   MapPin,
   Loader2,
@@ -556,7 +556,7 @@ export default function CheckoutPage() {
             </div>
 
             <div style={{ marginTop: '1.5rem', padding: '1rem', backgroundColor: '#FDF9F5', borderRadius: '6px', border: '1px solid var(--border-subtle)', display: 'flex', gap: '0.6rem' }}>
-              <Sparkles size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+              <Flame size={16} color="var(--color-fire)" style={{ flexShrink: 0, marginTop: '2px' }} />
               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
                 Every order is quality-checked, carefully packed and shipped with insured doorstep delivery.
               </p>

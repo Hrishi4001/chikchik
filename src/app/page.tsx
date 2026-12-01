@@ -12,12 +12,6 @@ import { LEGAL } from '@/lib/legal';
 
 const MARQUEE_ITEMS = ['Solid metal build', 'Gift-ready packaging', `Free shipping above ₹${LEGAL.freeShippingThreshold}`, 'Secure payments'];
 
-const SHOP_LINKS = [
-  { label: 'All Lighters', href: '/shop' },
-  { label: "90's Nostalgia", href: '/shop?category=90s-nostalgia' },
-  { label: 'Rogg', href: '/shop?category=rogg' }
-];
-
 export default function HomePage() {
   const { products } = useStore();
 
@@ -180,16 +174,6 @@ function SeoBlock() {
             <button type="button" onClick={() => setExpanded((v) => !v)}>
               {expanded ? 'Read less' : 'Read more...'}
             </button>
-          </div>
-          <div className="home-seo-links">
-            <p className="home-seo-label">Shop by category</p>
-            <ul>
-              {SHOP_LINKS.map((l) => (
-                <li key={l.label}>
-                  <Link href={l.href}>{l.label}</Link>
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </div>

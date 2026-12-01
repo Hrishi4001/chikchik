@@ -15,7 +15,7 @@ export const INITIAL_ORDERS: Order[] = [];
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
-    "price": 200,
+    "price": 399,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -58,7 +58,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": false
   },
   {
-    "price": 200,
+    "price": 399,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -101,7 +101,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 200,
+    "price": 399,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -144,7 +144,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 200,
+    "price": 399,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -187,7 +187,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 200,
+    "price": 399,
     "category": "90s-nostalgia",
     "categoryLabel": "90's Nostalgia",
     "origin": "India",
@@ -230,7 +230,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 200,
+    "price": 399,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -273,7 +273,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 200,
+    "price": 399,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",

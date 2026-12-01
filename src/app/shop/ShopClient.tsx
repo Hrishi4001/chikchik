@@ -6,11 +6,9 @@ import Link from 'next/link';
 import { Grid3X3, Grid2X2, ChevronRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import ProductCard from '@/components/product/ProductCard';
-import { SHOP_COLLECTIONS, getCollection } from '@/lib/collections';
+import { ALL_COLLECTION } from '@/lib/collections';
 
 type SortKey = 'featured' | 'price-low' | 'price-high' | 'newest';
-
-const CATEGORIES = SHOP_COLLECTIONS;
 
 const PAGE_SIZE = 24;
 
@@ -21,8 +19,7 @@ function ShopContent() {
 
   const { products } = useStore();
 
-  // Category and sort live in the URL so they survive back/forward, refresh and sharing
-  const categoryFilter = searchParams.get('category') || 'all';
+  // Sort lives in the URL so it survives back/forward, refresh and sharing
   const sortBy = (searchParams.get('sort') || 'featured') as SortKey;
 
   const setParam = (key: string, value: string, fallback: string) => {
@@ -32,34 +29,26 @@ function ShopContent() {
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
-  const setCategoryFilter = (v: string) => setParam('category', v, 'all');
   const setSortBy = (v: SortKey) => setParam('sort', v, 'featured');
 
   const [columns, setColumns] = useState<3 | 4>(4);
-  // Paging restarts whenever the category or sort change
+  // Paging restarts whenever sort changes
   const filterKey = searchParams.toString();
   const [paging, setPaging] = useState({ key: filterKey, count: PAGE_SIZE });
   const visibleCount = paging.key === filterKey ? paging.count : PAGE_SIZE;
 
-  // Filter & Sort Logic
+  // Sort Logic
   const filteredProducts = useMemo(() => {
-    return products
-      .filter((p) => {
-        return categoryFilter === 'all' || p.category === categoryFilter;
-      })
-      .sort((a, b) => {
-        // Sold-out pieces always sink below available ones
-        const stock = Number(b.inStock && b.stockCount > 0) - Number(a.inStock && a.stockCount > 0);
-        if (stock) return stock;
-        if (sortBy === 'price-low') return a.price - b.price;
-        if (sortBy === 'price-high') return b.price - a.price;
-        if (sortBy === 'newest') return (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0);
-        return (b.isBestseller ? 1 : 0) - (a.isBestseller ? 1 : 0) || (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0);
-      });
-  }, [products, categoryFilter, sortBy]);
-
-  const collection = getCollection(categoryFilter);
-  const categoryLabel = collection.label;
+    return [...products].sort((a, b) => {
+      // Sold-out pieces always sink below available ones
+      const stock = Number(b.inStock && b.stockCount > 0) - Number(a.inStock && a.stockCount > 0);
+      if (stock) return stock;
+      if (sortBy === 'price-low') return a.price - b.price;
+      if (sortBy === 'price-high') return b.price - a.price;
+      if (sortBy === 'newest') return (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0);
+      return (b.isBestseller ? 1 : 0) - (a.isBestseller ? 1 : 0) || (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0);
+    });
+  }, [products, sortBy]);
 
   return (
     <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '5rem' }}>
@@ -68,14 +57,14 @@ function ShopContent() {
         <Link href="/" style={{ color: 'var(--text-secondary)' }}>Home</Link>
         <ChevronRight size={12} />
         <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
-          {categoryFilter === 'all' ? 'All Collections' : categoryLabel}
+          All Lighters
         </span>
       </nav>
 
-      {/* Collection heading and intro: the page's H1 and copy for search */}
+      {/* Shop heading and intro: the page's H1 and copy for search */}
       <header className="shop-intro">
-        <h1>{collection.heading}</h1>
-        <p>{collection.intro}</p>
+        <h1>{ALL_COLLECTION.heading}</h1>
+        <p>{ALL_COLLECTION.intro}</p>
       </header>
 
       {/* Filter & Toolbar Header */}
@@ -92,32 +81,8 @@ function ShopContent() {
           marginBottom: '2.5rem'
         }}
       >
-        {/* Category Quick Pills */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }} className="category-pills">
-          {CATEGORIES.map((tab) => (
-            <button
-              key={tab.id}
-              aria-pressed={categoryFilter === tab.id}
-              onClick={() => setCategoryFilter(tab.id)}
-              style={{
-                padding: '0.4rem 0.9rem',
-                fontSize: '0.75rem',
-                fontWeight: categoryFilter === tab.id ? 600 : 400,
-                letterSpacing: '0.05em',
-                textTransform: 'uppercase',
-                borderRadius: '4px',
-                backgroundColor: categoryFilter === tab.id ? 'var(--color-accent)' : 'var(--bg-subtle)',
-                color: categoryFilter === tab.id ? '#111111' : 'var(--text-primary)',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
         {/* Right Tools: Sort, View Count & Grid Toggles */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem 1.25rem' }} className="shop-tools">
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem 1.25rem', marginLeft: 'auto' }} className="shop-tools">
           <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
             <strong>{filteredProducts.length}</strong> {filteredProducts.length === 1 ? 'product' : 'products'}
           </span>
@@ -187,9 +152,6 @@ function ShopContent() {
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
               New designs are on the way.
             </p>
-            <button onClick={() => setCategoryFilter('all')} className="btn-primary">
-              See all products
-            </button>
           </div>
         ) : (
           <div
@@ -227,19 +189,6 @@ function ShopContent() {
           }
         }
         @media (max-width: 600px) {
-          .category-pills {
-            flex-wrap: nowrap !important;
-            overflow-x: auto;
-            width: 100%;
-            scrollbar-width: none;
-          }
-          .category-pills::-webkit-scrollbar {
-            display: none;
-          }
-          .category-pills button {
-            flex-shrink: 0;
-            white-space: nowrap;
-          }
           .shop-tools {
             width: 100%;
             justify-content: space-between;
