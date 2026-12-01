@@ -20,7 +20,7 @@ const hanken = Hanken_Grotesk({
   style: ['normal', 'italic']
 });
 
-const SITE_URL = 'https://www.chikchik.in';
+const SITE_URL = 'https://chikchik.club';
 const SITE_TITLE = 'Chikchik | Designer Lighters India – Retro Matchbox Art Jet Lighters';
 const SITE_DESCRIPTION = 'Shop designer lighters with a 90s soul. Vintage Indian matchbox art on refillable jet-flame and flip-top lighters, gift-boxed and shipped across India.';
 

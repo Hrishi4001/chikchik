@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       // Private, transactional and per-visitor pages stay out of search
       disallow: ['/admin', '/api/', '/checkout', '/order-success', '/wishlist'],
     },
-    sitemap: 'https://www.chikchik.in/sitemap.xml',
-    host: 'https://www.chikchik.in',
+    sitemap: 'https://chikchik.club/sitemap.xml',
+    host: 'https://chikchik.club',
   };
 }

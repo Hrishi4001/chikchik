@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { listProducts } from '@/lib/products.server';
 import { INFO_PAGES, LEGAL_PAGES } from '@/lib/legal';
 
-const baseUrl = 'https://www.chikchik.in';
+const baseUrl = 'https://chikchik.club';
 const absolute = (src: string) => (src.startsWith('http') ? src : `${baseUrl}${src}`);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
