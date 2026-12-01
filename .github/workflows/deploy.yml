@@ -16,18 +16,40 @@ jobs:
       - name: Set up SSH
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::error::Missing required secret: DEPLOY_HOST"
+            exit 1
+          fi
+          if [ -z "$DEPLOY_USER" ]; then
+            echo "::error::Missing required secret: DEPLOY_USER"
+            exit 1
+          fi
+          if [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::error::Missing required secret: DEPLOY_SSH_KEY"
+            exit 1
+          fi
+
+          PORT="${DEPLOY_PORT:-22}"
           mkdir -p ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+          if ! ssh-keyscan -p "$PORT" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts; then
+            echo "::error::ssh-keyscan failed for $DEPLOY_HOST:$PORT. Check that DEPLOY_HOST is a bare hostname/IP and port $PORT is reachable."
+            exit 1
+          fi
 
       - name: Sync files to server
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
+          PORT="${DEPLOY_PORT:-22}"
           rsync -az --delete \
             --exclude '.git' \
             --exclude '.github' \
@@ -38,15 +60,17 @@ jobs:
             --exclude '.playwright-mcp' \
             --exclude 'playwright-report' \
             --exclude 'test-results' \
-            -e "ssh -i ~/.ssh/deploy_key" \
+            -e "ssh -i ~/.ssh/deploy_key -p $PORT" \
             ./ "$DEPLOY_USER@$DEPLOY_HOST:/var/www/chikchik/"
 
       - name: Install dependencies, build, and restart PM2
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
-          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "
+          PORT="${DEPLOY_PORT:-22}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
             set -e
             cd /var/www/chikchik
             npm ci
