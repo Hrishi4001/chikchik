@@ -36,8 +36,13 @@ jobs:
 
           PORT="${DEPLOY_PORT:-22}"
           mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+
+          if ! ssh-keygen -y -P "" -f ~/.ssh/deploy_key > /dev/null 2>&1; then
+            echo "::error::DEPLOY_SSH_KEY is not a valid unencrypted private key (e.g. you may have pasted the .pub public key, a .ppk key, a passphrase-protected key, or truncated the header/footer)."
+            exit 1
+          fi
 
           if ! ssh-keyscan -p "$PORT" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts; then
             echo "::error::ssh-keyscan failed for $DEPLOY_HOST:$PORT. Check that DEPLOY_HOST is a bare hostname/IP and port $PORT is reachable."
