@@ -8,6 +8,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: DEPLOY_HOST
 
     steps:
       - name: Checkout repository
