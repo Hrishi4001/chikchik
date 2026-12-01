@@ -293,7 +293,7 @@ function ProductView({ product }: { product: Product }) {
               </>
             )}
           </div>
-          <p className="pdp-tax">Tax included. Free shipping above {formatPrice(LEGAL.freeShippingThreshold)}.</p>
+          <p className="pdp-tax">Tax included. Free shipping across India.</p>
 
           {allReviews.length > 0 && (
             <button
@@ -420,7 +420,7 @@ function ProductView({ product }: { product: Product }) {
             {accordion('delivery', 'Delivery & returns', (
               <>
                 <p>
-                  <strong>Ships within 1–3 working days</strong>, delivered in 3–7 working days across India. Free shipping on orders above {formatPrice(LEGAL.freeShippingThreshold)}. <Link href="/pages/shipping-policy">Shipping policy</Link>
+                  <strong>Ships within 1–3 working days</strong>, delivered in 3–7 working days across India. Free shipping on all orders. <Link href="/pages/shipping-policy">Shipping policy</Link>
                 </p>
                 <p>
                   <strong>Damaged or wrong item?</strong> Tell us within {LEGAL.returnWindowDays} days of delivery with photos of the unused product and we&apos;ll replace or refund it. Lighters that have been filled or used can&apos;t be returned for safety reasons. <Link href="/pages/return-exchange-policy">Return policy</Link>

@@ -11,13 +11,33 @@ const RAZORPAY_API = 'https://api.razorpay.com/v1';
 
 export type GatewayMode = 'razorpay' | 'mock';
 
+export function isRazorpayConfigured(): boolean {
+  return Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+}
+
+/** Magic Checkout (1-Click Checkout) must also be enabled on the Razorpay account before setting this. */
+export function isRazorpayOneClickEnabled(): boolean {
+  return isRazorpayConfigured() && process.env.RAZORPAY_ONE_CLICK === 'true';
+}
+
 export function getGatewayMode(): GatewayMode {
-  return process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? 'razorpay' : 'mock';
+  return isRazorpayConfigured() ? 'razorpay' : 'mock';
 }
 
 function authHeader() {
   const token = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
   return `Basic ${token}`;
+}
+
+export interface RazorpayLineItem {
+  sku: string;
+  variant_id: string;
+  name: string;
+  description?: string;
+  image_url?: string;
+  price: number; // paise
+  offer_price: number; // paise
+  quantity: number;
 }
 
 export interface GatewayOrder {
@@ -27,15 +47,31 @@ export interface GatewayOrder {
   receipt: string;
 }
 
-export async function createGatewayOrder(amountInPaise: number, receipt: string, notes: Record<string, string> = {}): Promise<GatewayOrder> {
+export async function createGatewayOrder(
+  amountInPaise: number,
+  receipt: string,
+  notes: Record<string, string> = {},
+  oneClick?: { lineItems: RazorpayLineItem[]; lineItemsTotal: number }
+): Promise<GatewayOrder> {
   if (getGatewayMode() === 'mock') {
     return { id: `order_mock_${crypto.randomBytes(7).toString('hex')}`, amount: amountInPaise, currency: 'INR', receipt };
   }
 
+  const payload: Record<string, unknown> = {
+    amount: amountInPaise,
+    currency: 'INR',
+    receipt,
+    notes,
+    ...(oneClick && {
+      line_items_total: oneClick.lineItemsTotal,
+      line_items: oneClick.lineItems
+    })
+  };
+
   const res = await fetch(`${RAZORPAY_API}/orders`, {
     method: 'POST',
     headers: { Authorization: authHeader(), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: amountInPaise, currency: 'INR', receipt, notes }),
+    body: JSON.stringify(payload),
     cache: 'no-store'
   });
   if (!res.ok) {
@@ -78,14 +114,74 @@ const METHOD_MAP: Record<string, 'UPI' | 'Card' | 'NetBanking' | 'Wallet'> = {
   wallet: 'Wallet'
 };
 
-/** Looks up the method the customer actually used inside Razorpay Checkout. */
-export async function fetchPaymentMethod(paymentId: string) {
-  if (getGatewayMode() === 'mock') return undefined;
+export interface RazorpayShippingAddress {
+  name?: string;
+  line1?: string;
+  line2?: string;
+  city?: string;
+  state?: string;
+  zipcode?: string;
+  contact?: string;
+}
+
+export interface RazorpayPaymentDetails {
+  method?: 'UPI' | 'Card' | 'NetBanking' | 'Wallet';
+  email?: string;
+  contact?: string;
+  customerName?: string;
+  shippingAddress?: RazorpayShippingAddress;
+}
+
+/** Fetches the full Razorpay payment record (method, contact, email, and any Magic Checkout address). */
+export async function fetchPaymentDetails(paymentId: string): Promise<RazorpayPaymentDetails> {
+  if (getGatewayMode() === 'mock') return {};
   const res = await fetch(`${RAZORPAY_API}/payments/${paymentId}`, {
     headers: { Authorization: authHeader() },
     cache: 'no-store'
   });
-  if (!res.ok) return undefined;
-  const payment = await res.json();
-  return METHOD_MAP[payment.method as string];
+  if (!res.ok) return {};
+  const payment = (await res.json()) as {
+    method?: string;
+    email?: string;
+    contact?: string;
+    notes?: Record<string, string>;
+    customer_details?: { name?: string; email?: string; contact?: string; shipping_address?: RazorpayShippingAddress };
+  };
+  return {
+    method: METHOD_MAP[payment.method as string],
+    email: payment.customer_details?.email || payment.email,
+    contact: payment.customer_details?.contact || payment.contact,
+    customerName: payment.customer_details?.name,
+    shippingAddress: payment.customer_details?.shipping_address
+  };
+}
+
+/** Fetches the Razorpay order record to read customer_details / shipping_address captured by Magic Checkout. */
+export async function fetchOrderCustomerDetails(gatewayOrderId: string): Promise<{
+  name?: string;
+  email?: string;
+  contact?: string;
+  shippingAddress?: RazorpayShippingAddress;
+}> {
+  if (getGatewayMode() === 'mock') return {};
+  const res = await fetch(`${RAZORPAY_API}/orders/${gatewayOrderId}`, {
+    headers: { Authorization: authHeader() },
+    cache: 'no-store'
+  });
+  if (!res.ok) return {};
+  const order = (await res.json()) as {
+    customer_details?: { name?: string; email?: string; contact?: string; shipping_address?: RazorpayShippingAddress };
+  };
+  return {
+    name: order.customer_details?.name,
+    email: order.customer_details?.email,
+    contact: order.customer_details?.contact,
+    shippingAddress: order.customer_details?.shipping_address
+  };
+}
+
+/** Looks up the method the customer actually used inside Razorpay Checkout. */
+export async function fetchPaymentMethod(paymentId: string) {
+  const details = await fetchPaymentDetails(paymentId);
+  return details.method;
 }

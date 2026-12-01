@@ -11,12 +11,11 @@ import {
   Flame,
   AlertTriangle,
   MapPin,
-  Loader2,
-  Tag
+  Loader2
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import type { Order } from '@/lib/types';
-import { CART_MILESTONES, EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE, computeTotals, getCartRewards } from '@/lib/cartRewards';
+import { EXPRESS_SHIPPING_FEE, computeTotals } from '@/lib/cartRewards';
 import {
   openCashfreeCheckout,
   openRazorpayCheckout,
@@ -61,8 +60,6 @@ export default function CheckoutPage() {
     cart,
     cartSubtotal,
     promoCode,
-    applyPromoCode,
-    removePromoCode,
     unavailableItems,
     removeFromCart,
     formatPrice,
@@ -94,7 +91,6 @@ export default function CheckoutPage() {
   const returnedFailed = useSearchParams().get('payment') === 'failed';
   const paymentError =
     paymentErrorState ?? (returnedFailed ? 'Payment could not be completed. No money was deducted — please retry or choose another method.' : null);
-  const [promoInput, setPromoInput] = useState('');
   const [mockSheet, setMockSheet] = useState<{ orderNumber: string; resolve: (r: MockOutcome) => void } | null>(null);
 
   // A server order awaiting payment is reused across retries so failed attempts stay on one order record.
@@ -408,10 +404,10 @@ export default function CheckoutPage() {
                           <input type="radio" name="shippingMethod" checked={shippingMethod === 'standard'} onChange={() => setShippingMethod('standard')} style={{ accentColor: 'var(--text-primary)' }} />
                           <span>
                             <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600 }}>Standard Insured Delivery</span>
-                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Free above {formatPrice(CART_MILESTONES[0].threshold)}</span>
+                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Free across India</span>
                           </span>
                         </span>
-                        <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>{getCartRewards(cartSubtotal).freeShipping ? 'FREE' : formatPrice(STANDARD_SHIPPING_FEE)}</span>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>FREE</span>
                       </label>
                       <label style={optionStyle(shippingMethod === 'express')}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
@@ -503,30 +499,6 @@ export default function CheckoutPage() {
                 </div>
               ))}
             </div>
-
-            {promoCode ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', padding: '0.6rem 0.75rem', border: '1px dashed #111111', borderRadius: '4px', backgroundColor: '#FDE6DB', fontSize: '0.8rem', color: '#111111' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><Tag size={14} /> <strong>{promoCode}</strong> applied</span>
-                <button type="button" onClick={removePromoCode} style={{ fontSize: '0.75rem', textDecoration: 'underline', color: 'var(--text-secondary)' }}>Remove</button>
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (promoInput.trim() && applyPromoCode(promoInput)) setPromoInput('');
-                }}
-                style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}
-              >
-                <input
-                  value={promoInput}
-                  onChange={(e) => setPromoInput(e.target.value)}
-                  placeholder="Promo code"
-                  aria-label="Promo code"
-                  style={{ flex: 1, padding: '0.65rem 0.75rem', fontSize: '0.8rem', border: '1px solid var(--border-medium)', borderRadius: '4px', textTransform: 'uppercase' }}
-                />
-                <button type="submit" className="btn-secondary" style={{ padding: '0.65rem 1.25rem', fontSize: '0.75rem' }}>Apply</button>
-              </form>
-            )}
 
             <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>

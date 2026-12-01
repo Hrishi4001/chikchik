@@ -10,7 +10,7 @@ import type { Product } from '@/lib/types';
 import { FAQ_GROUPS } from '@/lib/faq';
 import { LEGAL } from '@/lib/legal';
 
-const MARQUEE_ITEMS = ['Solid metal build', 'Gift-ready packaging', `Free shipping above ₹${LEGAL.freeShippingThreshold}`, 'Secure payments'];
+const MARQUEE_ITEMS = ['Solid metal build', 'Gift-ready packaging', 'Free shipping across India', 'Secure payments'];
 
 export default function HomePage() {
   const { products } = useStore();
@@ -168,7 +168,7 @@ function SeoBlock() {
             <h2>Matchbox Art Lighters &amp; Gifts — Chikchik</h2>
             {expanded && (
               <p>
-                Chikchik makes solid metal jet-flame and flip-top lighters printed with bold retro artwork, from King Deluxe to Road King, Mexican Wrestler and Lucifer. Every lighter ships gift-boxed across India, with free shipping above ₹{LEGAL.freeShippingThreshold}.
+                Chikchik makes solid metal jet-flame and flip-top lighters printed with bold retro artwork, from King Deluxe to Road King, Mexican Wrestler and Lucifer. Every lighter ships gift-boxed with free shipping across India.
               </p>
             )}
             <button type="button" onClick={() => setExpanded((v) => !v)}>

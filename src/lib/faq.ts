@@ -20,7 +20,7 @@ export const FAQ_GROUPS: { heading: string; items: Faq[] }[] = [
   {
     heading: 'Shipping & Delivery',
     items: [
-      { q: 'How much does shipping cost?', a: `Standard shipping is free on orders of ${inr(LEGAL.freeShippingThreshold)} and above. Priority Delivery is available for ${inr(LEGAL.expressShippingFee)}.`, link: { href: '/pages/shipping-policy', label: 'Read the Shipping Policy' } },
+      { q: 'How much does shipping cost?', a: `Standard shipping is free on all orders across India. Priority Delivery is available for ${inr(LEGAL.expressShippingFee)}.`, link: { href: '/pages/shipping-policy', label: 'Read the Shipping Policy' } },
       { q: 'How long will my order take to arrive?', a: 'Ready-to-ship orders are dispatched within 1–2 business days and usually arrive within 3–7 business days.' },
       { q: 'How can I track my order?', a: 'Once your order ships, we send the courier name and tracking number by SMS/email so you can follow it until delivery.' },
       { q: 'Do you ship internationally?', a: `We currently ship across India. For international orders, please contact us on WhatsApp at ${LEGAL.whatsapp} before ordering.` },

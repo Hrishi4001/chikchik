@@ -107,6 +107,8 @@ export async function openRazorpayCheckout(opts: {
   amount: number; // paise
   description: string;
   prefill: { name: string; email: string; contact: string };
+  oneClick?: boolean;
+  showCoupons?: boolean;
 }): Promise<GatewaySuccess> {
   await loadRazorpayScript();
   return new Promise((resolve, reject) => {
@@ -118,6 +120,14 @@ export async function openRazorpayCheckout(opts: {
       name: 'Chikchik',
       description: opts.description,
       prefill: opts.prefill,
+      ...(opts.oneClick && {
+        one_click_checkout: true,
+        show_coupons: opts.showCoupons ?? false,
+        customer_details: {
+          contact: opts.prefill.contact,
+          ...(opts.prefill.email && { email: opts.prefill.email })
+        }
+      }),
       theme: { color: '#EA5B29' },
       handler: (resp: { razorpay_payment_id: string; razorpay_signature: string }) =>
         resolve({ paymentId: resp.razorpay_payment_id, signature: resp.razorpay_signature }),

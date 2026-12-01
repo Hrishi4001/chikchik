@@ -1,6 +1,6 @@
 import { fetchPaymentMethod, signMockPayment, verifyPaymentSignature } from '@/lib/payments/razorpay.server';
 import { getGatewayMode } from '@/lib/payments/gateway.server';
-import { getOrder, markPaid, markPaymentFailed, settleCashfreeAttempt } from '@/lib/orders.server';
+import { applyRazorpayOneClickDetails, getOrder, markPaid, markPaymentFailed, settleCashfreeAttempt } from '@/lib/orders.server';
 import type { PaymentMethod } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -55,6 +55,9 @@ export async function POST(request: Request) {
   }
 
   const method = (await fetchPaymentMethod(paymentId)) || (getGatewayMode() === 'mock' ? body.mockMethod : undefined) || 'UPI';
-  const updated = await markPaid(order, gatewayOrderId, paymentId, method);
+  let updated = await markPaid(order, gatewayOrderId, paymentId, method);
+  if (updated.oneClick) {
+    updated = await applyRazorpayOneClickDetails(updated, gatewayOrderId, paymentId);
+  }
   return Response.json({ verified: true, paymentId, method, order: updated });
 }

@@ -1,5 +1,5 @@
-import { getGatewayMode } from '@/lib/payments/gateway.server';
-import { getCashfreeEnv, isOneClickEnabled } from '@/lib/payments/cashfree.server';
+import { getGatewayMode, isOneClickEnabled } from '@/lib/payments/gateway.server';
+import { getCashfreeEnv } from '@/lib/payments/cashfree.server';
 
 export async function GET() {
   const mode = getGatewayMode();

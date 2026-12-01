@@ -7,10 +7,10 @@ export interface CartMilestone {
 }
 
 export const CART_MILESTONES: CartMilestone[] = [
-  { threshold: 600, label: 'Free Shipping', perk: 'free shipping', discount: 0, freeShipping: true }
+  { threshold: 0, label: 'Free Shipping', perk: 'free shipping', discount: 0, freeShipping: true }
 ];
 
-export const STANDARD_SHIPPING_FEE = 59;
+export const STANDARD_SHIPPING_FEE = 0;
 export const EXPRESS_SHIPPING_FEE = 149;
 
 export const PROMO_CODES: Record<string, { pct: number; message: string; firstOrderOnly?: boolean }> = {

@@ -3,16 +3,15 @@ import { PINCODE_DATABASE } from './data';
 import { listProducts } from './products.server';
 import { PROMO_CODES, computeTotals } from './cartRewards';
 import { kvGet, kvList, kvSet } from './kv.server';
-import { createGatewayOrder } from './payments/razorpay.server';
+import { createGatewayOrder, fetchOrderCustomerDetails, fetchPaymentDetails, type RazorpayLineItem } from './payments/razorpay.server';
 import {
   createCashfreeOrder,
   fetchCashfreeOrderExtended,
   getCashfreeEnv,
   getCashfreeOutcome,
-  isOneClickEnabled,
   type CashfreeEnv
 } from './payments/cashfree.server';
-import { getGatewayMode, type ActiveGateway } from './payments/gateway.server';
+import { getGatewayMode, isOneClickEnabled, type ActiveGateway } from './payments/gateway.server';
 import type { OneClickOrderInput, Order, OrderEvent, PaymentAttempt, PaymentMethod, PlaceOrderInput } from './types';
 
 export type { PlaceOrderInput };
@@ -192,7 +191,9 @@ export async function startPayment(order: Order, origin?: string): Promise<{ ord
     });
     gateway = { mode, keyId: null, gatewayOrderId, amount, paymentSessionId: cf.payment_session_id, cashfreeEnv: getCashfreeEnv() };
   } else {
-    const gw = await createGatewayOrder(amount, order.orderNumber, { order_id: order.id });
+    const oneClickPayload =
+      order.oneClick && mode === 'razorpay' ? buildRazorpayLineItems(order, amount, origin) : undefined;
+    const gw = await createGatewayOrder(amount, order.orderNumber, { order_id: order.id }, oneClickPayload);
     gateway = { mode, keyId: mode === 'razorpay' ? process.env.RAZORPAY_KEY_ID ?? null : null, gatewayOrderId: gw.id, amount: gw.amount };
   }
 
@@ -248,9 +249,65 @@ export async function markPaymentFailed(order: Order, gatewayOrderId: string, re
   return updated;
 }
 
+function buildRazorpayLineItems(
+  order: Order,
+  totalPaise: number,
+  origin?: string
+): { lineItems: RazorpayLineItem[]; lineItemsTotal: number } {
+  const shippingPaise = Math.round(order.shippingFee * 100);
+  const targetProductPaise = Math.max(0, totalPaise - shippingPaise);
+  const rawProductPaise = order.items.reduce((sum, i) => sum + Math.round(i.price * 100) * i.quantity, 0);
+  const ratio = rawProductPaise > 0 ? targetProductPaise / rawProductPaise : 1;
+
+  const lineItems: RazorpayLineItem[] = [];
+  let runningPaise = 0;
+
+  for (const item of order.items) {
+    const unitPrice = Math.round(item.price * 100);
+    const offerUnit = Math.max(0, Math.round(unitPrice * ratio));
+    const imageUrl = origin && item.productImage?.startsWith('/') ? `${origin}${item.productImage}` : item.productImage;
+    lineItems.push({
+      sku: `${item.productId}-${item.size}`.slice(0, 50),
+      variant_id: item.size.slice(0, 50),
+      name: item.productTitle.slice(0, 100),
+      description: item.size,
+      ...(imageUrl?.startsWith('https://') && { image_url: imageUrl }),
+      price: unitPrice,
+      offer_price: offerUnit,
+      quantity: item.quantity
+    });
+    runningPaise += offerUnit * item.quantity;
+  }
+
+  // Reconcile any rounding remainder so sum(offer_price * quantity) === totalPaise exactly.
+  const remainder = targetProductPaise - runningPaise;
+  if (remainder !== 0 && lineItems.length > 0) {
+    const first = lineItems[0];
+    if (first.quantity === 1) {
+      first.offer_price = Math.max(0, first.offer_price + remainder);
+    } else {
+      first.quantity -= 1;
+      lineItems.splice(1, 0, { ...first, quantity: 1, offer_price: Math.max(0, first.offer_price + remainder) });
+    }
+  }
+
+  if (shippingPaise > 0) {
+    lineItems.push({
+      sku: 'SHIPPING',
+      variant_id: 'STANDARD',
+      name: 'Insured Shipping',
+      price: shippingPaise,
+      offer_price: shippingPaise,
+      quantity: 1
+    });
+  }
+
+  return { lineItems, lineItemsTotal: totalPaise };
+}
+
 /**
- * Cashfree One Click Checkout: the shopper only gives a mobile number here; Cashfree handles
- * OTP login, address and payment. Contact and address are filled in once the order is paid.
+ * One Click Checkout: the shopper only gives a mobile number here; Razorpay Magic Checkout or
+ * Cashfree One Click handles OTP login, address and payment. Contact and address are filled in once paid.
  */
 export async function placeOneClickOrder(raw: OneClickOrderInput, origin?: string): Promise<{ order: Order; gateway: GatewayStart }> {
   if (!isOneClickEnabled()) throw new OrderError('Express checkout is not available right now', 404);
@@ -258,6 +315,7 @@ export async function placeOneClickOrder(raw: OneClickOrderInput, origin?: strin
   if (phone.length !== 10) throw new OrderError('Enter a 10-digit mobile number');
   const promoCode = str(raw?.promoCode, 30).toUpperCase() || undefined;
   const { items, totals } = await priceCart(raw.items, promoCode, 'standard', phone);
+  const mode = getGatewayMode();
 
   const now = new Date();
   const order: Order = {
@@ -279,13 +337,55 @@ export async function placeOneClickOrder(raw: OneClickOrderInput, origin?: strin
     currency: 'INR',
     paymentMethod: 'UPI',
     paymentStatus: 'Pending',
-    payment: { provider: 'cashfree', attempts: [] },
+    payment: { provider: mode, attempts: [] },
     fulfillmentStatus: 'Processing',
     estimatedDelivery: addDays(6),
-    history: [{ at: now.toISOString(), label: 'Order created', note: 'Cashfree One Click Checkout' }],
+    history: [{ at: now.toISOString(), label: 'Order created', note: mode === 'razorpay' ? 'Razorpay Magic Checkout' : 'Cashfree One Click Checkout' }],
     oneClick: true
   };
   return startPayment(order, origin);
+}
+
+/** Copies the contact and delivery address captured by Razorpay Magic Checkout onto the order. */
+export async function applyRazorpayOneClickDetails(order: Order, gatewayOrderId: string, paymentId: string): Promise<Order> {
+  if (!order.oneClick || order.shippingAddress.street) return order;
+  try {
+    const [pay, ord] = await Promise.all([fetchPaymentDetails(paymentId), fetchOrderCustomerDetails(gatewayOrderId)]);
+    const ship = pay.shippingAddress || ord.shippingAddress || {};
+    const pincode = str(ship.zipcode, 6);
+    const pin = pincodeInfo(pincode);
+    const name = str(ship.name || pay.customerName || ord.name, 80) || order.customerName;
+    const email = str(pay.email || ord.email, 120) || order.customerEmail;
+    const phone = normalisePhone(str(ship.contact || pay.contact || ord.contact, 20)) || order.customerPhone;
+    const street = str(ship.line1, 200);
+    if (!street && !email && name === order.customerName) return order;
+
+    const updated = withEvent(
+      {
+        ...order,
+        customerName: name,
+        customerEmail: email,
+        customerPhone: phone,
+        shippingAddress: {
+          ...order.shippingAddress,
+          fullName: name,
+          phone,
+          street,
+          apartment: str(ship.line2, 120),
+          city: str(ship.city, 80) || pin?.city || '',
+          state: str(ship.state, 80) || pin?.state || '',
+          pincode
+        },
+        ...(pin && { estimatedDelivery: addDays(pin.days + 2) })
+      },
+      { label: 'Address received from Razorpay', note: [str(ship.city, 80), pincode].filter(Boolean).join(' · ') || undefined }
+    );
+    await saveOrder(updated);
+    return updated;
+  } catch (err) {
+    console.error('[orders] razorpay one-click lookup failed', order.id, err);
+    return order;
+  }
 }
 
 /** Copies the contact and delivery address captured by One Click Checkout onto the order. */

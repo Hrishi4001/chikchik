@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { X, Trash2, ArrowRight, ShieldCheck, Flame, Plus, Minus, Tag } from 'lucide-react';
+import { X, Trash2, ArrowRight, ShieldCheck, Flame, Plus, Minus } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import ExpressCheckout from '@/components/checkout/ExpressCheckout';
-import { STANDARD_SHIPPING_FEE, getCartRewards } from '@/lib/cartRewards';
 
 export default function CartDrawer() {
   const router = useRouter();
@@ -23,21 +22,13 @@ export default function CartDrawer() {
     promoCode, 
     products,
     addToCart,
-    applyPromoCode,
-    removePromoCode,
     unavailableItems,
     formatPrice 
   } = useStore();
 
-  const [inputCode, setInputCode] = useState('');
-  const [promoError, setPromoError] = useState(false);
-
   if (!isCartOpen) return null;
 
-  const rewards = getCartRewards(cartSubtotal);
-  const shippingFee = rewards.freeShipping ? 0 : STANDARD_SHIPPING_FEE;
-
-  const finalTotal = Math.max(0, cartSubtotal - cartDiscount + shippingFee);
+  const finalTotal = Math.max(0, cartSubtotal - cartDiscount);
 
   // Cross-sell: in-stock items not in the bag, bestsellers first.
   const cartProductIds = new Set(cart.map((i) => i.product.id));
@@ -51,18 +42,6 @@ export default function CartDrawer() {
     .sort((a, b) => a.score - b.score || a.p.price - b.p.price)
     .slice(0, 6)
     .map((r) => r.p);
-
-  const handleApplyPromo = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputCode.trim()) return;
-    const ok = applyPromoCode(inputCode);
-    if (!ok) {
-      setPromoError(true);
-      setTimeout(() => setPromoError(false), 3000);
-    } else {
-      setInputCode('');
-    }
-  };
 
   const proceedToCheckout = () => {
     setIsCartOpen(false);
@@ -361,53 +340,6 @@ export default function CartDrawer() {
               backgroundColor: '#FAF8F5'
             }}
           >
-            {/* Promo Code Form */}
-            {promoCode ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '1rem', padding: '0.6rem 0.75rem', border: '1px dashed #111111', borderRadius: '4px', backgroundColor: '#FDE6DB', fontSize: '0.8rem', color: '#111111' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <Tag size={14} /> <strong>{promoCode}</strong> applied · you save {formatPrice(promoDiscount)}
-                </span>
-                <button type="button" onClick={removePromoCode} style={{ fontSize: '0.75rem', textDecoration: 'underline', color: 'var(--text-secondary)' }}>
-                  Remove
-                </button>
-              </div>
-            ) : (
-            <form onSubmit={handleApplyPromo} style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-              <div style={{ position: 'relative', flex: 1 }}>
-                <Tag size={14} style={{ position: 'absolute', left: '10px', top: '12px', color: 'var(--text-muted)' }} />
-                <input
-                  type="text"
-                  placeholder="Promo code"
-                  aria-label="Promo code"
-                  value={inputCode}
-                  onChange={(e) => setInputCode(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '0.65rem 0.75rem 0.65rem 2rem',
-                    fontSize: '0.8rem',
-                    border: '1px solid var(--border-medium)',
-                    borderRadius: '4px',
-                    textTransform: 'uppercase',
-                    outline: 'none'
-                  }}
-                />
-              </div>
-              <button
-                type="submit"
-                className="btn-secondary"
-                style={{ padding: '0.65rem 1.25rem', fontSize: '0.75rem' }}
-              >
-                Apply
-              </button>
-            </form>
-            )}
-
-            {promoError && (
-              <p style={{ fontSize: '0.72rem', color: 'red', marginTop: '-0.5rem', marginBottom: '0.75rem' }}>
-                That code isn&apos;t valid. New here? Try FIRST15 for 15% off.
-              </p>
-            )}
-
             {/* Calculations */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginBottom: '1rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -426,10 +358,6 @@ export default function CartDrawer() {
                   <span>- {formatPrice(milestoneDiscount)}</span>
                 </div>
               )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                <span>Estimated Shipping</span>
-                <span>{rewards.freeShipping ? 'FREE (Insured)' : formatPrice(STANDARD_SHIPPING_FEE)}</span>
-              </div>
               <div
                 style={{
                   display: 'flex',

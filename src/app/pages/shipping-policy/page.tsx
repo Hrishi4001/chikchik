@@ -21,7 +21,7 @@ export default function ShippingPolicyPage() {
           heading: 'Shipping Charges',
           body: (
             <ul>
-              <li><strong>Standard Insured Delivery:</strong> Free on orders of {inr(LEGAL.freeShippingThreshold)} and above; a flat {inr(LEGAL.standardShippingFee)} on orders below that.</li>
+              <li><strong>Standard Insured Delivery:</strong> Free on all orders across India.</li>
               <li><strong>Priority Delivery:</strong> {inr(LEGAL.expressShippingFee)} per order, dispatched within 24 hours of confirmation.</li>
               <li>All prices on our website are inclusive of applicable taxes. Shipping charges are shown at checkout before you pay.</li>
             </ul>
