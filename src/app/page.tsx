@@ -6,26 +6,9 @@ import { ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import ProductCard from '@/components/product/ProductCard';
 import ClawMachine from '@/components/home/ClawMachine';
-import BlisterWall from '@/components/home/BlisterWall';
 import type { Product } from '@/lib/types';
 import { FAQ_GROUPS } from '@/lib/faq';
 import { LEGAL } from '@/lib/legal';
-
-// One editorial banner + product rail per category, in this order
-const CATEGORY_BANNERS = [
-  {
-    id: '90s-nostalgia',
-    eyebrow: 'The',
-    title: "90's Nostalgia",
-    images: ['/images/labels/husn-ki-teeli.jpg', '/images/labels/bollywood-queen.jpg', '/images/labels/eyes.jpg']
-  },
-  {
-    id: 'rogg',
-    eyebrow: 'The',
-    title: 'Rogg',
-    images: ['/images/labels/tiger.jpg', '/images/labels/king.jpg', '/images/labels/kolhapuri.jpg']
-  }
-];
 
 const MARQUEE_ITEMS = ['Solid metal build', 'Gift-ready packaging', `Free shipping above ₹${LEGAL.freeShippingThreshold}`, 'Secure payments'];
 
@@ -41,7 +24,6 @@ export default function HomePage() {
   // Lead every rail with pieces that can actually be bought
   const available = (p: Product) => p.inStock && p.stockCount > 0;
   const byStock = [...products].sort((a, b) => Number(available(b)) - Number(available(a)));
-  const freshReleases = byStock.filter((p) => p.isNewArrival).concat(byStock.filter((p) => !p.isNewArrival));
 
   const productFaqs = FAQ_GROUPS.find((g) => g.heading === 'Products & Gifting')?.items.slice(0, 3) ?? [];
 
@@ -57,7 +39,7 @@ export default function HomePage() {
           <source type="image/webp" srcSet="/images/hero-vending-desktop.webp" width={2400} height={1000} />
           <img
             src="/images/hero-vending-desktop.jpg"
-            alt="Orange Chikchik vending machine stocked with designer lighters: Lucifer, Tiger, 407 Lorry, Anti Nazar, Husn Ki Teeli, Mexican Wrestler, King Deluxe, Kolhapuri and Quality Eyes"
+            alt="Orange Chikchik vending machine stocked with designer lighters: Lucifer, Road King, Mexican Wrestler and King Deluxe"
             width={2400}
             height={1000}
             fetchPriority="high"
@@ -69,22 +51,11 @@ export default function HomePage() {
         <h1 className="sr-only">Chikchik Designer Lighters</h1>
       </section>
 
-      {/* 3. FEATURED TEXT + COLLECTION RAIL: fresh releases */}
-      <BlisterWall title="Fresh Releases" products={freshReleases} />
+      {/* 3. ALL PRODUCTS: normal product grid */}
+      <ProductRail title="All Products" products={byStock} />
 
       {/* Claw machine: play to pick a lighter */}
       <ClawMachine />
-
-      {/* 4. CATEGORY BANNER + RAIL, once per category */}
-      {CATEGORY_BANNERS.map((cat) => {
-        const items = byStock.filter((p) => p.category === cat.id);
-        return (
-          <React.Fragment key={cat.id}>
-            <CategoryBanner href={`/shop?category=${cat.id}`} eyebrow={cat.eyebrow} title={cat.title} images={cat.images} />
-            {items.length > 0 && <ProductRail products={items} />}
-          </React.Fragment>
-        );
-      })}
 
       {/* 5. FEATURED TEXT: brand one-liner */}
       <section className="home-statement">
@@ -193,25 +164,6 @@ function ProductRail({ title, products }: { title?: string; products: Product[] 
   );
 }
 
-function CategoryBanner({ href, eyebrow, title, images }: { href: string; eyebrow: string; title: string; images: string[] }) {
-  return (
-    <section className="cat-banner">
-      <Link href={href} className="cat-banner-frame" aria-label={`Shop ${title}`}>
-        <span className="cat-banner-images">
-          {images.map((src) => (
-            <img key={src} src={src} alt="" loading="lazy" />
-          ))}
-        </span>
-        <span className="cat-banner-title">
-          <small>{eyebrow}</small>
-          {title}
-        </span>
-        <span className="home-pill">Shop now</span>
-      </Link>
-    </section>
-  );
-}
-
 function SeoBlock() {
   const [expanded, setExpanded] = useState(false);
   return (
@@ -222,7 +174,7 @@ function SeoBlock() {
             <h2>Matchbox Art Lighters &amp; Gifts — Chikchik</h2>
             {expanded && (
               <p>
-                Chikchik makes solid metal jet-flame and flip-top lighters printed with vintage Indian matchbox label art, from Husn ki Teeli to King Delux and Tiger. Every lighter ships gift-boxed across India, with free shipping above ₹{LEGAL.freeShippingThreshold}.
+                Chikchik makes solid metal jet-flame and flip-top lighters printed with bold retro artwork, from King Deluxe to Road King, Mexican Wrestler and Lucifer. Every lighter ships gift-boxed across India, with free shipping above ₹{LEGAL.freeShippingThreshold}.
               </p>
             )}
             <button type="button" onClick={() => setExpanded((v) => !v)}>

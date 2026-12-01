@@ -240,7 +240,7 @@ export default function SearchModal() {
                     No creations found for &quot;{searchQuery}&quot;
                   </p>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                    Try a design, like &quot;{popularSearches[2] || 'tiger'}&quot; or &quot;jet&quot;
+                    Try a design, like &quot;{popularSearches[2] || 'road king'}&quot; or &quot;flip-top&quot;
                   </p>
                   <div style={{ textAlign: 'left' }}>{recommendations}</div>
                 </div>
