@@ -1,0 +1,83 @@
+import { NextResponse } from 'next/server';
+import { listProducts } from '@/lib/products.server';
+import { STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const SITE_URL = 'https://chikchik.club';
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function toAbsoluteUrl(pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  return `${SITE_URL}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
+}
+
+export async function GET() {
+  const products = await listProducts();
+
+  const itemsXml = products
+    .map((product) => {
+      const title = `Chikchik ${product.title}${product.subtitle ? ` - ${product.subtitle}` : ''}`.slice(0, 150);
+      const description = (product.description || product.subtitle || product.title).slice(0, 5000);
+      const link = `${SITE_URL}/product/${product.slug}`;
+      const primaryImage = product.images[0] ? toAbsoluteUrl(product.images[0]) : `${SITE_URL}/images/og.jpg`;
+      const additionalImages = Array.from(new Set(product.images.slice(1)))
+        .slice(0, 9)
+        .map((img) => `      <g:additional_image_link>${escapeXml(toAbsoluteUrl(img))}</g:additional_image_link>`)
+        .join('\n');
+
+      const availability = product.inStock && product.stockCount > 0 ? 'in_stock' : 'out_of_stock';
+      const regularPrice = `${Number(product.price).toFixed(2)} INR`;
+      const shippingPrice = `${STANDARD_SHIPPING_FEE.toFixed(2)} INR`;
+      const productType = `Lighters > ${product.categoryLabel || 'Designer Lighters'}`;
+      const colorXml = product.color ? `\n      <g:color>${escapeXml(product.color)}</g:color>` : '';
+
+      return `    <item>
+      <g:id>${escapeXml(product.id)}</g:id>
+      <g:title>${escapeXml(title)}</g:title>
+      <g:description>${escapeXml(description)}</g:description>
+      <g:link>${escapeXml(link)}</g:link>
+      <g:image_link>${escapeXml(primaryImage)}</g:image_link>${additionalImages ? `\n${additionalImages}` : ''}
+      <g:availability>${availability}</g:availability>
+      <g:price>${escapeXml(regularPrice)}</g:price>
+      <g:brand>Chikchik</g:brand>
+      <g:condition>new</g:condition>
+      <g:identifier_exists>no</g:identifier_exists>
+      <g:product_type>${escapeXml(productType)}</g:product_type>${colorXml}
+      <g:shipping>
+        <g:country>IN</g:country>
+        <g:service>Standard</g:service>
+        <g:price>${escapeXml(shippingPrice)}</g:price>
+      </g:shipping>
+    </item>`;
+    })
+    .join('\n');
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Chikchik Designer Lighters</title>
+    <link>${SITE_URL}</link>
+    <description>Designer collectible lighters with vintage Indian matchbox and truck art by Chikchik.</description>
+${itemsXml}
+  </channel>
+</rss>
+`;
+
+  return new NextResponse(xml, {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+    },
+  });
+}
