@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, ShoppingBag, Package, CreditCard, BarChart3, Users, ExternalLink, LogOut, Star } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import styles from './admin.module.css';
@@ -19,6 +19,7 @@ const NAV = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { orders, hydrated, syncAdminOrders } = useStore();
   const isLogin = pathname === '/admin/login';
 
@@ -40,7 +41,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const logout = async () => {
     await fetch('/api/admin/logout', { method: 'POST' });
-    window.location.assign('/admin/login');
+    router.replace('/admin/login');
+    router.refresh();
   };
 
   const isActive = (href: string) => (href === '/admin' ? pathname === href : pathname.startsWith(href));

@@ -104,25 +104,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // LocalStorage sync
   useEffect(() => {
-    try {
-      const savedWishlist = localStorage.getItem('chikchik_wishlist');
-      if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const savedWishlist = localStorage.getItem('chikchik_wishlist');
+        if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
 
-      const savedCart = localStorage.getItem('chikchik_cart');
-      if (savedCart) setCart(JSON.parse(savedCart));
+        const savedCart = localStorage.getItem('chikchik_cart');
+        if (savedCart) setCart(JSON.parse(savedCart));
 
-      const savedOrders = localStorage.getItem('chikchik_orders');
-      if (savedOrders) setOrders(JSON.parse(savedOrders));
+        const savedOrders = localStorage.getItem('chikchik_orders');
+        if (savedOrders) setOrders(JSON.parse(savedOrders));
 
-      localStorage.removeItem('chikchik_products');
-      localStorage.removeItem('chikchik_catalog_version');
+        localStorage.removeItem('chikchik_products');
+        localStorage.removeItem('chikchik_catalog_version');
 
-      const savedPromo = localStorage.getItem('chikchik_promo');
-      if (savedPromo && PROMO_CODES[savedPromo]) setPromoCode(savedPromo);
-    } catch {
-      // ignore SSR/hydration storage errors
-    }
-    setHydrated(true);
+        const savedPromo = localStorage.getItem('chikchik_promo');
+        if (savedPromo && PROMO_CODES[savedPromo]) setPromoCode(savedPromo);
+      } catch {
+        // ignore SSR/hydration storage errors
+      }
+      setHydrated(true);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Orders & catalog are persisted locally until a backend/database is connected
