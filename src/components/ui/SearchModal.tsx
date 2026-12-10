@@ -126,8 +126,8 @@ export default function SearchModal() {
         style={{
           width: '100%',
           maxWidth: '720px',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '8px',
+          backgroundColor: 'var(--paper)',
+          borderRadius: 'var(--radius-lg)',
           boxShadow: 'var(--shadow-modal)',
           maxHeight: '85vh',
           display: 'flex',
@@ -140,12 +140,12 @@ export default function SearchModal() {
         {/* Search Input Bar */}
         <div
           style={{
-            padding: '1.25rem 1.5rem',
+            padding: '1.1rem 1.5rem',
             borderBottom: '1px solid var(--border-subtle)',
             display: 'flex',
             alignItems: 'center',
             gap: '1rem',
-            backgroundColor: '#FAF8F5'
+            backgroundColor: 'var(--bg-canvas)'
           }}
         >
           <Search size={22} color="var(--text-secondary)" />

@@ -38,15 +38,15 @@ export default function OrderSuccessPage({ params }: PageProps) {
   ];
 
   return (
-    <div className="container" style={{ paddingTop: '3rem', paddingBottom: '6rem', maxWidth: '840px' }}>
+    <div className="container page-container" style={{ maxWidth: '840px' }}>
       {/* Thank you presentation header */}
-      <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
+      <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
         <div
           style={{
             width: '64px',
             height: '64px',
             borderRadius: '50%',
-            backgroundColor: '#FDE6DB',
+            backgroundColor: '#E7F5EE',
             color: 'var(--accent-emerald)',
             display: 'flex',
             alignItems: 'center',
@@ -57,11 +57,11 @@ export default function OrderSuccessPage({ params }: PageProps) {
           <CheckCircle2 size={36} />
         </div>
 
-        <span style={{ fontSize: '0.75rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--accent-gold)', fontWeight: 600 }}>
-          Payment & Order Confirmed
+        <span style={{ fontSize: '0.78rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--color-orange)', fontWeight: 700 }}>
+          Payment &amp; Order Confirmed
         </span>
 
-        <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.8rem', fontWeight: 500, color: 'var(--text-primary)', marginTop: '0.25rem' }}>
+        <h1 className="page-title" style={{ marginTop: '0.35rem', marginBottom: '0.5rem' }}>
           Thank You, {order.customerName.split(' ')[0]}
         </h1>
 
@@ -214,7 +214,7 @@ export default function OrderSuccessPage({ params }: PageProps) {
       {/* Action Footer */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
         <Link href="/shop" className="btn-primary">
-          <span>Continue Browsing Boutique</span>
+          <span>Continue Shopping</span>
           <ArrowRight size={16} />
         </Link>
       </div>

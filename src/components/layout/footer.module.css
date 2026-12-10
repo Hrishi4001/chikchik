@@ -1,39 +1,44 @@
-/* Footer modelled on parttimesaints.com: dark band, letter-spaced headings, compact link lists, underline email field */
+/* Standardized Chikchik dark footer: clean grid, legible typography, comfortable tap targets */
 .footer {
-  background-color: #121214;
+  background-color: #111111;
   color: #FFFFFF;
-  padding: 3rem 0;
+  padding: clamp(3rem, 5vw, 4.5rem) 0 2rem;
   font-family: var(--font-body-family);
 }
 
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 2.5rem;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
 }
 
 .blocks {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2rem;
 }
 
 .block {
-  flex: 1 1 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .heading {
-  font-family: var(--font-body-family);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: 0.35em;
+  font-family: var(--font-heading-family);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  white-space: nowrap;
-  margin: 0 0 8px;
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0 0 0.9rem;
 }
 
 .menu {
@@ -42,78 +47,107 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 0.5rem;
 }
 
 .menu a,
 .menu button {
   font-family: var(--font-body-family);
-  font-size: 12px;
+  font-size: 0.9rem;
   line-height: 1.5;
   letter-spacing: 0;
   text-transform: none;
-  color: #FFFFFF;
+  color: rgba(255, 255, 255, 0.9);
   background: none;
   border: 0;
-  padding: 0;
+  padding: 0.15rem 0;
   cursor: pointer;
   text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 .menu a:hover,
 .menu button:hover {
+  color: var(--color-orange);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .subscribe {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 0 15px;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 400px;
+  width: 100%;
+}
+
+.subscribeCopy {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0;
 }
 
 .form {
   width: 100%;
-  min-width: 150px;
-  max-width: 400px;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border-bottom: 1px solid #FFFFFF;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.65);
+  transition: border-color 0.15s ease;
+}
+
+.form:focus-within {
+  border-color: var(--color-orange);
 }
 
 .input {
   flex: 1;
   min-width: 0;
-  margin-left: 0.5rem;
-  padding: 0.6rem 0;
+  padding: 0.65rem 0;
   border: 0;
   background: transparent;
   color: #FFFFFF;
   font-family: var(--font-body-family);
-  font-size: 14px;
+  font-size: 0.9rem;
   outline: none;
 }
 
 .input::placeholder {
-  color: #FFFFFF;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .submit {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.4rem;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
   background: none;
   border: 0;
   color: #FFFFFF;
   cursor: pointer;
   letter-spacing: 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.form:focus-within {
-  outline: 1px solid rgba(255, 255, 255, 0.4);
-  outline-offset: 4px;
+.submit:hover {
+  color: var(--color-orange);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.bottom {
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .srOnly {
@@ -126,27 +160,19 @@
 }
 
 @media (min-width: 750px) {
-  .wrapper {
+  .top {
     flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
   }
 
   .blocks {
-    flex: 0 0 75%;
-    justify-content: space-between;
-  }
-
-  .block {
-    flex: 1 1 40%;
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  .heading {
-    font-size: 16px;
+    flex: 1;
+    max-width: 560px;
+    gap: 3rem;
   }
 
   .subscribe {
-    flex: 1;
-    align-items: flex-end;
+    flex: 0 0 360px;
   }
 }

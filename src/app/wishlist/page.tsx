@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart } from 'lucide-react';
+import { ChevronRight, Heart } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import ProductCard from '@/components/product/ProductCard';
 
@@ -10,13 +10,27 @@ export default function WishlistPage() {
   const wishlistProducts = products.filter((p) => wishlist.includes(p.id));
 
   return (
-    <div className="container" style={{ paddingTop: '3rem', paddingBottom: '6rem' }}>
-      <h1 style={{ fontSize: '2rem', fontWeight: 600, marginBottom: '2rem' }}>Wishlist</h1>
+    <div className="container page-container">
+      <nav aria-label="Breadcrumb" className="page-breadcrumb">
+        <Link href="/">Home</Link>
+        <ChevronRight size={12} />
+        <span aria-current="page">Wishlist</span>
+      </nav>
+
+      <header style={{ marginBottom: '2rem' }}>
+        <h1 className="page-title">Wishlist</h1>
+        {wishlistProducts.length > 0 && (
+          <p className="page-subtitle">
+            {wishlistProducts.length} saved {wishlistProducts.length === 1 ? 'lighter' : 'lighters'}
+          </p>
+        )}
+      </header>
+
       {wishlistProducts.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '4rem 1rem', backgroundColor: '#FFFFFF', borderRadius: '8px' }}>
-          <Heart size={36} color="var(--text-muted)" style={{ margin: '0 auto 1rem' }} />
-          <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>Your wishlist is a blank slam book</h3>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
+        <div className="ui-empty-state">
+          <Heart size={36} color="var(--text-muted)" />
+          <h2 style={{ fontSize: '1.5rem' }}>Your wishlist is a blank slam book</h2>
+          <p className="page-subtitle" style={{ marginBottom: '0.75rem' }}>
             Add your favourites here, like writing names in a friendship band.
           </p>
           <Link href="/shop" className="btn-primary">
@@ -24,7 +38,7 @@ export default function WishlistPage() {
           </Link>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '2rem' }}>
+        <div className="product-grid">
           {wishlistProducts.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

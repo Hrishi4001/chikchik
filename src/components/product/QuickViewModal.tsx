@@ -41,27 +41,26 @@ export default function QuickViewModal() {
         style={{
           width: '100%',
           maxWidth: '920px',
-          backgroundColor: '#FFFFFF',
-          borderRadius: '8px',
+          backgroundColor: 'var(--paper)',
+          borderRadius: 'var(--radius-lg)',
           boxShadow: 'var(--shadow-modal)',
           maxHeight: '90vh',
           overflowY: 'auto',
           margin: '1.5rem',
           position: 'relative',
-          animation: 'slideInUp 0.3s var(--ease-luxury) forwards'
+          animation: 'slideInUp 0.25s var(--ease-luxury) forwards'
         }}
       >
         <button
           onClick={() => setQuickViewProduct(null)}
           aria-label="Close modal"
+          className="header-icon-btn"
           style={{
             position: 'absolute',
-            top: '1rem',
-            right: '1rem',
+            top: '0.85rem',
+            right: '0.85rem',
             zIndex: 20,
-            padding: '0.4rem',
-            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-            borderRadius: '50%',
+            backgroundColor: 'rgba(255, 255, 255, 0.92)',
             color: 'var(--text-primary)'
           }}
         >
@@ -70,7 +69,7 @@ export default function QuickViewModal() {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
           {/* Gallery Side */}
-          <div style={{ padding: '1.5rem', backgroundColor: '#FAF8F5' }}>
+          <div style={{ padding: '1.5rem', backgroundColor: 'var(--bg-canvas)' }}>
             <div
               style={{
                 width: '100%',
@@ -113,21 +112,21 @@ export default function QuickViewModal() {
 
           {/* Details & Action Side */}
           <div style={{ padding: '2rem 1.75rem', display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: '0.75rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--accent-gold)', fontWeight: 600 }}>
+            <span style={{ fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--color-orange)', fontWeight: 700 }}>
               {quickViewProduct.sizes.join(' / ')}
             </span>
 
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.75rem', fontWeight: 600, color: 'var(--text-primary)', marginTop: '0.25rem', lineHeight: 1.2 }}>
+            <h3 style={{ fontFamily: 'var(--font-heading-family)', fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.25rem', lineHeight: 1.15 }}>
               {quickViewProduct.title}
             </h3>
 
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.4rem', lineHeight: 1.4 }}>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: '0.4rem', lineHeight: 1.5 }}>
               {quickViewProduct.subtitle}
             </p>
 
             {/* Price */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '1rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border-subtle)' }}>
-              <span style={{ fontFamily: 'var(--font-sans)', fontSize: '1.4rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+              <span style={{ fontFamily: 'var(--font-heading-family)', fontSize: '1.4rem', fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
                 {formatPrice(quickViewProduct.price + (selectedStitching?.price || 0))}
               </span>
               {quickViewProduct.compareAtPrice && (
@@ -135,8 +134,17 @@ export default function QuickViewModal() {
                   {formatPrice(quickViewProduct.compareAtPrice)}
                 </span>
               )}
-              <span className="badge-gold">
-                Certified Handloom
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  padding: '0.2rem 0.55rem',
+                  borderRadius: 'var(--radius-full)',
+                  backgroundColor: 'var(--color-sulphur)',
+                  color: 'var(--ink)'
+                }}
+              >
+                Gift-Boxed
               </span>
             </div>
 
@@ -209,30 +217,24 @@ export default function QuickViewModal() {
             )}
 
             {/* Delivery Pincode Checker */}
-            <div style={{ marginTop: '1.25rem', padding: '0.85rem', backgroundColor: '#F9F7F3', borderRadius: '4px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.4rem' }}>
+            <div style={{ marginTop: '1.25rem', padding: '0.9rem', backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.5rem' }}>
                 <Truck size={14} color="var(--accent-emerald)" />
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                   Delivery Serviceability
                 </span>
               </div>
-              <form onSubmit={handlePincodeCheck} style={{ display: 'flex', gap: '0.4rem' }}>
+              <form onSubmit={handlePincodeCheck} style={{ display: 'flex', gap: '0.5rem' }}>
                 <input
                   type="text"
                   placeholder="Enter 6-digit Pincode (e.g. 110001)"
                   maxLength={6}
                   value={pincodeInput}
                   onChange={(e) => setPincodeInput(e.target.value)}
-                  style={{
-                    flex: 1,
-                    padding: '0.45rem 0.65rem',
-                    fontSize: '0.78rem',
-                    border: '1px solid var(--border-medium)',
-                    borderRadius: '3px',
-                    outline: 'none'
-                  }}
+                  className="ui-input"
+                  style={{ flex: 1, minHeight: '38px', padding: '0.45rem 0.7rem', fontSize: '0.82rem' }}
                 />
-                <button type="submit" className="btn-secondary" style={{ padding: '0.45rem 0.85rem', fontSize: '0.72rem' }}>
+                <button type="submit" className="btn-secondary" style={{ minHeight: '38px', padding: '0.45rem 0.9rem', fontSize: '0.78rem' }}>
                   Check
                 </button>
               </form>

@@ -73,9 +73,9 @@ export default function Header() {
           zIndex: 900,
           height: '65px',
           marginBottom: pathname === '/' ? '-65px' : 0,
-          backgroundColor: isTransparent ? 'transparent' : '#FFFFFF',
+          backgroundColor: isTransparent ? 'transparent' : 'rgba(255, 255, 255, 0.96)',
           backdropFilter: isTransparent ? 'none' : 'blur(10px)',
-          borderBottom: 'none',
+          borderBottom: isTransparent ? '1px solid transparent' : '1px solid var(--border-subtle)',
           boxShadow: 'none',
           transition: 'background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
           color: headerTextColor
@@ -98,8 +98,8 @@ export default function Header() {
                 setOpenSection(null);
                 setIsMenuOpen(true);
               }}
-              style={{ display: 'flex', alignItems: 'center', color: headerTextColor, transition: 'color 0.3s ease' }}
-              className="menu-btn"
+              style={{ color: headerTextColor }}
+              className="menu-btn header-icon-btn"
               aria-label="Open menu"
               aria-expanded={isMenuOpen}
               aria-controls="nav-drawer"
@@ -135,11 +135,12 @@ export default function Header() {
             </Link>
           </div>
 
-          {/* Right: Search, Account, Wishlist, Cart */}
-          <div className="header-icons" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+          {/* Right: Search, Wishlist, Cart */}
+          <div className="header-icons" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <button
               onClick={() => setIsSearchOpen(true)}
-              style={{ color: headerTextColor, display: 'flex', alignItems: 'center', transition: 'color 0.3s ease' }}
+              className="header-icon-btn"
+              style={{ color: headerTextColor }}
               aria-label="Search Catalog"
             >
               <Search size={19} strokeWidth={1.7} />
@@ -147,8 +148,8 @@ export default function Header() {
 
             <Link
               href="/wishlist"
-              className="header-icon-desktop"
-              style={{ position: 'relative', color: headerTextColor, display: 'flex', alignItems: 'center', transition: 'color 0.3s ease' }}
+              className="header-icon-desktop header-icon-btn"
+              style={{ color: headerTextColor }}
               aria-label="Wishlist"
             >
               <Heart size={19} strokeWidth={1.7} />
@@ -156,19 +157,20 @@ export default function Header() {
                 <span
                   style={{
                     position: 'absolute',
-                    top: '-6px',
-                    right: '-8px',
-                    width: '16px',
+                    top: '2px',
+                    right: '2px',
+                    minWidth: '16px',
                     height: '16px',
-                    borderRadius: '50%',
+                    padding: '0 4px',
+                    borderRadius: 'var(--radius-full)',
                     backgroundColor: badgeBgColor,
                     color: badgeTextColor,
                     fontSize: '0.65rem',
+                    fontWeight: 700,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontFamily: 'var(--font-button-family)',
-                    transition: 'all 0.3s ease'
+                    fontFamily: 'var(--font-heading-family)'
                   }}
                 >
                   {wishlist.length}
@@ -176,16 +178,11 @@ export default function Header() {
               )}
             </Link>
 
-            {/* Cart Button with Bag icon and Badge */}
+            {/* Cart Button with Flame icon and Badge */}
             <button
               onClick={() => setIsCartOpen(true)}
-              style={{
-                position: 'relative',
-                color: headerTextColor,
-                display: 'flex',
-                alignItems: 'center',
-                transition: 'color 0.3s ease'
-              }}
+              className="header-icon-btn"
+              style={{ color: headerTextColor }}
               aria-label="Shopping Cart"
             >
               <FlameIcon count={cartItemCount} size={20} strokeWidth={1.7} />
@@ -193,20 +190,20 @@ export default function Header() {
                 <span
                   style={{
                     position: 'absolute',
-                    top: '-5px',
-                    right: '-5px',
-                    width: '16px',
+                    top: '2px',
+                    right: '2px',
+                    minWidth: '16px',
                     height: '16px',
-                    borderRadius: '50%',
+                    padding: '0 4px',
+                    borderRadius: 'var(--radius-full)',
                     backgroundColor: badgeBgColor,
                     color: badgeTextColor,
-                    fontSize: '0.68rem',
-                    fontWeight: 500,
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontFamily: 'var(--font-button-family)',
-                    transition: 'all 0.3s ease'
+                    fontFamily: 'var(--font-heading-family)'
                   }}
                 >
                   {cartItemCount}

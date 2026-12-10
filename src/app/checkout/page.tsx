@@ -32,23 +32,24 @@ import MockPaymentSheet, { type MockOutcome } from '@/components/checkout/MockPa
 type Step = 1 | 2 | 3;
 
 const cardStyle: React.CSSProperties = {
-  backgroundColor: '#FFFFFF',
-  padding: '2rem',
-  borderRadius: '8px',
+  backgroundColor: 'var(--paper)',
+  padding: 'clamp(1.25rem, 2.5vw, 2rem)',
+  borderRadius: 'var(--radius-lg)',
   border: '1px solid var(--border-subtle)',
   boxShadow: 'var(--shadow-subtle)'
 };
-const labelStyle: React.CSSProperties = { display: 'block', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', marginBottom: '0.4rem' };
+const labelStyle: React.CSSProperties = { display: 'block', fontSize: '0.76rem', fontWeight: 600, letterSpacing: '0.03em', textTransform: 'uppercase', marginBottom: '0.4rem' };
 const inputStyle = (invalid?: boolean): React.CSSProperties => ({
   width: '100%',
-  padding: '0.7rem',
-  fontSize: '0.85rem',
-  border: `1px solid ${invalid ? '#c0392b' : 'var(--border-medium, #DDD8CE)'}`,
-  borderRadius: '4px',
-  outline: 'none'
+  minHeight: '44px',
+  padding: '0.65rem 0.85rem',
+  fontSize: '0.9rem',
+  border: `1px solid ${invalid ? 'var(--color-danger)' : 'var(--border-medium)'}`,
+  borderRadius: 'var(--radius-md)',
+  backgroundColor: 'var(--paper)'
 });
-const errorText: React.CSSProperties = { fontSize: '0.72rem', color: '#c0392b', marginTop: '0.3rem' };
-const headingStyle: React.CSSProperties = { fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 600 };
+const errorText: React.CSSProperties = { fontSize: '0.75rem', color: 'var(--color-danger)', marginTop: '0.3rem' };
+const headingStyle: React.CSSProperties = { fontFamily: 'var(--font-heading-family)', fontSize: '1.3rem', fontWeight: 700 };
 
 function addDays(days: number) {
   return new Date(Date.now() + days * 86400000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -296,15 +297,15 @@ export default function CheckoutPage() {
     justifyContent: 'space-between',
     gap: '0.75rem',
     padding: '0.95rem 1rem',
-    borderRadius: '6px',
-    border: active ? '1.5px solid var(--text-primary)' : '1px solid var(--border-medium, #DDD8CE)',
-    backgroundColor: active ? '#FBF9F5' : '#FFFFFF',
+    borderRadius: 'var(--radius-md)',
+    border: active ? '1.5px solid var(--ink)' : '1px solid var(--border-medium)',
+    backgroundColor: active ? 'var(--bg-canvas)' : 'var(--paper)',
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.55 : 1
   });
 
   return (
-    <div style={{ backgroundColor: '#FAF8F5', minHeight: '100vh', paddingTop: '2.5rem', paddingBottom: '6rem' }}>
+    <div style={{ backgroundColor: 'var(--bg-canvas)', minHeight: '100vh', paddingTop: 'var(--page-top-space)', paddingBottom: 'var(--page-bottom-space)' }}>
       <div className="container">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem' }}>
           <Link href="/shop" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
@@ -527,7 +528,7 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <div style={{ marginTop: '1.5rem', padding: '1rem', backgroundColor: '#FDF9F5', borderRadius: '6px', border: '1px solid var(--border-subtle)', display: 'flex', gap: '0.6rem' }}>
+            <div style={{ marginTop: '1.5rem', padding: '1rem', backgroundColor: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', display: 'flex', gap: '0.6rem' }}>
               <Flame size={16} color="var(--color-fire)" style={{ flexShrink: 0, marginTop: '2px' }} />
               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
                 Every order is quality-checked, carefully packed and shipped with insured doorstep delivery.

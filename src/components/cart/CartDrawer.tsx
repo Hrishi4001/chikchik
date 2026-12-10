@@ -70,40 +70,34 @@ export default function CartDrawer() {
         {/* Drawer Header */}
         <div
           style={{
-            padding: '1.25rem 1.75rem',
+            padding: '1.25rem 1.5rem',
             borderBottom: '1px solid var(--border-subtle)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: '#FAF8F5'
+            backgroundColor: 'var(--bg-canvas)'
           }}
         >
           <div>
             <h2
               style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: '1.4rem',
-                fontWeight: 500,
+                fontFamily: 'var(--font-heading-family)',
+                fontSize: '1.35rem',
+                fontWeight: 800,
                 color: 'var(--text-primary)'
               }}
             >
               Your Shopping Bag
             </h2>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               {cart.length === 0 ? 'Bag is empty' : `${cart.reduce((s, i) => s + i.quantity, 0)} ${cart.reduce((s, i) => s + i.quantity, 0) === 1 ? 'item' : 'items'}`}
             </p>
           </div>
           <button
             onClick={() => setIsCartOpen(false)}
             aria-label="Close Shopping Bag"
-            style={{
-              padding: '0.5rem',
-              color: 'var(--text-primary)',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
+            className="header-icon-btn"
+            style={{ color: 'var(--text-primary)' }}
           >
             <X size={20} />
           </button>
@@ -335,9 +329,9 @@ export default function CartDrawer() {
         {cart.length > 0 && (
           <div
             style={{
-              padding: '1.25rem 1.75rem',
+              padding: '1.25rem 1.5rem',
               borderTop: '1px solid var(--border-subtle)',
-              backgroundColor: '#FAF8F5'
+              backgroundColor: 'var(--bg-canvas)'
             }}
           >
             {/* Calculations */}

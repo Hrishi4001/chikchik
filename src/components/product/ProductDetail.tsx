@@ -37,15 +37,15 @@ export default function ProductDetail({ slug }: { slug: string }) {
 
   if (!product) {
     // Admin-added products only exist after the browser catalog loads
-    if (!productsLoaded) return <main className="product-page-main" style={{ minHeight: '70vh' }} />;
+    if (!productsLoaded) return <div className="product-page-main" style={{ minHeight: '70vh' }} />;
     return (
-      <main className="product-page-main" style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '1rem', padding: '4rem 1.5rem' }}>
-        <h1 className="product-page-title">We couldn&apos;t find that piece</h1>
-        <p style={{ color: 'var(--text-secondary)', maxWidth: '420px' }}>
+      <section className="container page-container" style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '0.9rem' }}>
+        <h1 className="page-title" style={{ marginBottom: 0 }}>We couldn&apos;t find that piece</h1>
+        <p className="page-subtitle" style={{ maxWidth: '420px' }}>
           It may have sold out or the link may be incorrect. Explore the rest of the collection instead.
         </p>
-        <Link href="/shop" className="btn-primary" style={{ padding: '0.9rem 2rem' }}>Browse the collection</Link>
-      </main>
+        <Link href="/shop" className="btn-primary" style={{ marginTop: '0.5rem' }}>Browse the collection</Link>
+      </section>
     );
   }
 
@@ -75,7 +75,7 @@ function ProductView({ product }: { product: Product }) {
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({
-    details: false,
+    details: true,
     washcare: false,
     delivery: false,
     contact: false,
@@ -94,6 +94,8 @@ function ProductView({ product }: { product: Product }) {
   // Single pack size: show it as a fact instead of a picker
   const isFreeSize = product.sizes.length <= 1;
   const savings = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice - product.price : 0;
+  const sku = product.id.toUpperCase();
+  const lighterType = /flip-top/i.test(product.fabric + product.subtitle) ? 'Flip-Top Lighter' : 'Jet Flame Lighter';
 
   // Track scroll position to reveal sticky Add to Cart bar
   useEffect(() => {
@@ -221,7 +223,7 @@ function ProductView({ product }: { product: Product }) {
   );
 
   return (
-    <main className="pdp-main">
+    <div className="pdp-main">
 
       {/* Main Product Hero: image stack left, sticky details right (stacked on mobile) */}
       <div className="pdp-layout">
@@ -282,6 +284,14 @@ function ProductView({ product }: { product: Product }) {
             <span className="is-current">{product.title}</span>
           </nav>
 
+          <p className="pdp-eyebrow">
+            <span>{LEGAL.brand}</span>
+            <span aria-hidden="true">·</span>
+            <span>{lighterType}</span>
+            <span aria-hidden="true">·</span>
+            <span>SKU: {sku}</span>
+          </p>
+
           <h1 className="pdp-title">{product.title}</h1>
 
           <div className="pdp-price">
@@ -293,7 +303,19 @@ function ProductView({ product }: { product: Product }) {
               </>
             )}
           </div>
-          <p className="pdp-tax">Tax included. Free shipping across India.</p>
+
+          <div className="pdp-merchant-meta">
+            <span className={`pdp-availability ${isSoldOut ? 'is-out' : 'is-in'}`}>
+              {isSoldOut
+                ? 'Out of stock'
+                : product.stockCount <= 5
+                ? `In stock · Only ${product.stockCount} left`
+                : 'In stock'}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Condition: New</span>
+          </div>
+          <p className="pdp-tax">Inclusive of all taxes. Free insured shipping across India.</p>
 
           {allReviews.length > 0 && (
             <button
@@ -393,22 +415,38 @@ function ProductView({ product }: { product: Product }) {
             ))}
           </ul>
 
+          <p className="pdp-policy-links">
+            Free standard shipping in 3–7 working days (<Link href="/pages/shipping-policy">Shipping Policy</Link>) · {LEGAL.returnWindowDays}-day returns on unused items (<Link href="/pages/return-exchange-policy">Return Policy</Link>).
+          </p>
+
           <div className="pdp-accordions">
-            {accordion('details', 'Product details', (
-              <ul className="pdp-detail-list">
-                {[
-                  ['Material & finish', product.fabric],
-                  ['Type', product.craft],
-                  ['Colour', product.color],
-                  ['Made in', product.origin],
-                  ...product.craftsmanshipDetails.map((d) => ['', d])
-                ].map(([label, value], i) => (
-                  <li key={i}>
-                    <CheckCircle2 size={14} />
-                    <span>{label && <strong>{label}: </strong>}{value}</span>
-                  </li>
-                ))}
-              </ul>
+            {accordion('details', 'Product specifications & details', (
+              <>
+                <dl className="pdp-specs">
+                  <div><dt>Brand</dt><dd>{LEGAL.brand}</dd></div>
+                  <div><dt>SKU</dt><dd>{sku}</dd></div>
+                  <div><dt>Condition</dt><dd>New</dd></div>
+                  <div><dt>Availability</dt><dd>{isSoldOut ? 'Out of stock' : 'In stock'}</dd></div>
+                  <div><dt>Product type</dt><dd>{lighterType}</dd></div>
+                  <div><dt>Material &amp; finish</dt><dd>{product.fabric}</dd></div>
+                  <div><dt>Artwork / print</dt><dd>{product.craft}</dd></div>
+                  <div><dt>Colour</dt><dd>{product.color}</dd></div>
+                  <div><dt>Size</dt><dd>{product.sizes.join(', ')}</dd></div>
+                  <div><dt>Packaging</dt><dd>Gift-ready box</dd></div>
+                  <div><dt>Country of origin</dt><dd>{product.origin || 'India'}</dd></div>
+                  <div><dt>Age restriction</dt><dd>18+ adults only</dd></div>
+                </dl>
+                {product.craftsmanshipDetails.length > 0 && (
+                  <ul className="pdp-detail-list" style={{ marginTop: '1rem' }}>
+                    {product.craftsmanshipDetails.map((value, i) => (
+                      <li key={i}>
+                        <CheckCircle2 size={14} />
+                        <span>{value}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
             ))}
 
             {accordion('washcare', 'Care & safety', (
@@ -550,6 +588,6 @@ function ProductView({ product }: { product: Product }) {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

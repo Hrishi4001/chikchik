@@ -51,20 +51,18 @@ function ShopContent() {
   }, [products, sortBy]);
 
   return (
-    <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '5rem' }}>
+    <div className="container page-container">
       {/* Breadcrumb Navigation */}
-      <nav style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
-        <Link href="/" style={{ color: 'var(--text-secondary)' }}>Home</Link>
+      <nav aria-label="Breadcrumb" className="page-breadcrumb">
+        <Link href="/">Home</Link>
         <ChevronRight size={12} />
-        <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
-          All Lighters
-        </span>
+        <span aria-current="page">All Lighters</span>
       </nav>
 
       {/* Shop heading and intro: the page's H1 and copy for search */}
       <header className="shop-intro">
-        <h1>{ALL_COLLECTION.heading}</h1>
-        <p>{ALL_COLLECTION.intro}</p>
+        <h1 className="page-title">{ALL_COLLECTION.heading}</h1>
+        <p className="page-subtitle">{ALL_COLLECTION.intro}</p>
       </header>
 
       {/* Filter & Toolbar Header */}
@@ -75,35 +73,28 @@ function ShopContent() {
           justifyContent: 'space-between',
           alignItems: 'center',
           gap: '1rem',
-          padding: '1rem 0',
+          padding: '0.9rem 0',
           borderTop: '1px solid var(--border-subtle)',
           borderBottom: '1px solid var(--border-subtle)',
-          marginBottom: '2.5rem'
+          marginBottom: '2.25rem'
         }}
       >
-        {/* Right Tools: Sort, View Count & Grid Toggles */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem 1.25rem', marginLeft: 'auto' }} className="shop-tools">
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            <strong>{filteredProducts.length}</strong> {filteredProducts.length === 1 ? 'product' : 'products'}
-          </span>
+        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+          <strong style={{ color: 'var(--text-primary)' }}>{filteredProducts.length}</strong>{' '}
+          {filteredProducts.length === 1 ? 'product' : 'products'}
+        </span>
 
+        {/* Right Tools: Sort & Grid Toggles */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem 1rem' }} className="shop-tools">
           {/* Sort Dropdown */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Sort:</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <label htmlFor="shop-sort" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>Sort:</label>
             <select
+              id="shop-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              aria-label="Sort products"
-              style={{
-                padding: '0.4rem 0.8rem',
-                fontSize: '0.78rem',
-                borderRadius: '4px',
-                border: '1px solid var(--border-medium)',
-                backgroundColor: '#FFFFFF',
-                color: 'var(--text-primary)',
-                outline: 'none',
-                cursor: 'pointer'
-              }}
+              className="ui-select"
+              style={{ width: 'auto', minHeight: '38px', padding: '0.35rem 0.75rem', fontSize: '0.84rem' }}
             >
               <option value="featured">Featured</option>
               <option value="newest">New Arrivals</option>
@@ -115,11 +106,17 @@ function ShopContent() {
           {/* Column Toggle (Desktop) */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }} className="grid-toggles">
             <button
+              type="button"
               onClick={() => setColumns(3)}
               aria-label="3-column view"
+              aria-pressed={columns === 3}
               style={{
-                padding: '0.35rem',
-                borderRadius: '3px',
+                width: '36px',
+                height: '36px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 'var(--radius-sm)',
                 color: columns === 3 ? 'var(--text-primary)' : 'var(--text-muted)',
                 backgroundColor: columns === 3 ? 'var(--bg-subtle)' : 'transparent'
               }}
@@ -127,11 +124,17 @@ function ShopContent() {
               <Grid2X2 size={18} />
             </button>
             <button
+              type="button"
               onClick={() => setColumns(4)}
               aria-label="4-column view"
+              aria-pressed={columns === 4}
               style={{
-                padding: '0.35rem',
-                borderRadius: '3px',
+                width: '36px',
+                height: '36px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 'var(--radius-sm)',
                 color: columns === 4 ? 'var(--text-primary)' : 'var(--text-muted)',
                 backgroundColor: columns === 4 ? 'var(--bg-subtle)' : 'transparent'
               }}
@@ -143,25 +146,14 @@ function ShopContent() {
       </div>
 
       {/* Product Cards Grid */}
-      <main>
+      <section aria-label="Products">
         {filteredProducts.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '4rem 1rem', backgroundColor: '#FFFFFF', borderRadius: '8px' }}>
-            <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', marginBottom: '0.5rem' }}>
-              No products here yet
-            </h3>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
-              New designs are on the way.
-            </p>
+          <div className="ui-empty-state">
+            <h2 style={{ fontSize: '1.5rem' }}>No products here yet</h2>
+            <p className="page-subtitle">New designs are on the way.</p>
           </div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: `repeat(${columns}, 1fr)`,
-              gap: '2.5rem 1.75rem'
-            }}
-            className="product-items-grid"
-          >
+          <div className={columns === 3 ? 'product-grid product-grid--3' : 'product-grid'}>
             {filteredProducts.slice(0, visibleCount).map((prod) => (
               <ProductCard key={prod.id} product={prod} />
             ))}
@@ -169,36 +161,24 @@ function ShopContent() {
         )}
         {filteredProducts.length > visibleCount && (
           <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
               Showing {visibleCount} of {filteredProducts.length}
             </p>
-            <button className="btn-secondary" onClick={() => setPaging({ key: filterKey, count: visibleCount + PAGE_SIZE })}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setPaging({ key: filterKey, count: visibleCount + PAGE_SIZE })}
+            >
               Load more
             </button>
           </div>
         )}
-      </main>
+      </section>
 
       <style jsx>{`
-        @media (max-width: 900px) {
+        @media (max-width: 1024px) {
           .grid-toggles {
             display: none !important;
-          }
-          .product-items-grid {
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
-          }
-        }
-        @media (max-width: 600px) {
-          .shop-tools {
-            width: 100%;
-            justify-content: space-between;
-          }
-          .shop-tools select {
-            min-height: 40px;
-          }
-          .product-items-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 1.75rem 0.85rem !important;
           }
         }
       `}</style>

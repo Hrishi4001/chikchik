@@ -3,7 +3,7 @@ import { CART_MILESTONES, EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from './
 /** Business details referenced across the policy pages. Fill in the TODO fields before launch. */
 export const LEGAL = {
   brand: 'Chikchik',
-  website: 'www.chikchik.in',
+  website: 'chikchik.club',
   whatsapp: '+91 9663211070',
   email: 'hello@chikchik.in',
   address: 'India', // TODO: registered business address

@@ -19,21 +19,21 @@ export default function PageShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="container" style={{ paddingTop: '2.5rem', paddingBottom: '5rem' }}>
-      <nav style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
-        <Link href="/" style={{ color: 'var(--text-secondary)' }}>Home</Link>
+    <div className="container page-container">
+      <nav aria-label="Breadcrumb" className="page-breadcrumb">
+        <Link href="/">Home</Link>
         <ChevronRight size={12} />
-        <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{title}</span>
+        <span aria-current="page">{title}</span>
       </nav>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem', alignItems: 'flex-start' }}>
         <aside style={{ flex: '0 0 220px', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
           {NAV_GROUPS.map((group) => (
             <div key={group.heading}>
-              <h2 style={{ fontFamily: 'var(--font-button-family)', fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+              <h2 style={{ fontFamily: 'var(--font-heading-family)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '0.9rem' }}>
                 {group.heading}
               </h2>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                 {group.links.map((p) => (
                   <li key={p.href}>
                     <Link
@@ -42,9 +42,10 @@ export default function PageShell({
                       style={{
                         fontFamily: 'var(--font-body-family)',
                         fontSize: '0.9rem',
-                        color: 'var(--text-primary)',
+                        color: p.href === currentHref ? 'var(--color-orange)' : 'var(--text-primary)',
                         fontWeight: p.href === currentHref ? 600 : 400,
-                        borderBottom: p.href === currentHref ? '1px solid var(--text-primary)' : 'none',
+                        textDecoration: p.href === currentHref ? 'underline' : 'none',
+                        textUnderlineOffset: '4px',
                       }}
                     >
                       {p.label}
@@ -57,7 +58,7 @@ export default function PageShell({
         </aside>
 
         <article style={{ flex: '1 1 320px', minWidth: 0, maxWidth: '760px', fontFamily: 'var(--font-body-family)', color: 'var(--text-primary)', lineHeight: 1.7, fontSize: '0.95rem' }}>
-          <h1 style={{ fontFamily: 'var(--font-heading-family)', fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 500, letterSpacing: 'var(--font-heading-letter-spacing)', marginBottom: '1.5rem' }}>
+          <h1 className="page-title" style={{ marginBottom: '1.5rem' }}>
             {title}
           </h1>
           {children}

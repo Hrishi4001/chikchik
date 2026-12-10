@@ -8,7 +8,8 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-const SITE_URL = 'https://www.chikchik.in';
+const SITE_URL = 'https://chikchik.club';
+const GOOGLE_PRODUCT_CATEGORY = 'Home & Garden > Smoking Accessories > Lighters';
 const absolute = (src: string) => (src.startsWith('http') ? src : `${SITE_URL}${src}`);
 
 // Search snippets cut off around 160 characters; end on a whole word
@@ -26,6 +27,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = `${product.title} | Designer ${lighterType(product)} | Chikchik`;
   const description = snippet(`${product.title}: designer ${lighterType(product).toLowerCase()} with vintage matchbox art. ${product.description}`);
+  const inStock = product.inStock && product.stockCount > 0;
+  const sku = product.id.toUpperCase();
+
   return {
     title,
     description,
@@ -37,13 +41,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: `/product/${product.slug}`,
       images: product.images.slice(0, 4).map((src) => ({ url: src, width: 1200, height: 1200, alt: product.title }))
     },
-    twitter: { card: 'summary_large_image', title, description, images: product.images.slice(0, 1) }
+    twitter: { card: 'summary_large_image', title, description, images: product.images.slice(0, 1) },
+    other: {
+      'product:brand': LEGAL.brand,
+      'product:availability': inStock ? 'in stock' : 'out of stock',
+      'product:condition': 'new',
+      'product:price:amount': product.price.toFixed(2),
+      'product:price:currency': 'INR',
+      'product:retailer_item_id': sku,
+      'product:category': GOOGLE_PRODUCT_CATEGORY
+    }
   };
 }
 
 function productJsonLd(product: Product) {
   const url = `${SITE_URL}/product/${product.slug}`;
   const inStock = product.inStock && product.stockCount > 0;
+  const sku = product.id.toUpperCase();
+  const hasCompareAt = !!product.compareAtPrice && product.compareAtPrice > product.price;
+  const shippingFee = product.price >= LEGAL.freeShippingThreshold ? 0 : LEGAL.standardShippingFee;
+  const priceValidUntil = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -53,25 +71,45 @@ function productJsonLd(product: Product) {
         name: product.title,
         description: product.description,
         image: product.images.map(absolute),
-        sku: product.id,
+        sku,
+        mpn: sku,
         url,
-        category: 'Lighters',
+        category: GOOGLE_PRODUCT_CATEGORY,
         color: product.color,
         material: product.fabric,
+        ...(product.sizes[0] && { size: product.sizes[0] }),
         brand: { '@type': 'Brand', name: LEGAL.brand },
-        countryOfOrigin: product.origin,
+        countryOfOrigin: { '@type': 'Country', name: product.origin || 'India' },
+        audience: { '@type': 'PeopleAudience', suggestedMinAge: 18 },
         offers: {
           '@type': 'Offer',
           url,
           priceCurrency: 'INR',
-          price: product.price,
+          price: product.price.toFixed(2),
+          priceValidUntil,
           availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
           itemCondition: 'https://schema.org/NewCondition',
-          seller: { '@id': `${SITE_URL}/#store` },
+          seller: { '@type': 'Organization', '@id': `${SITE_URL}/#store`, name: LEGAL.brand },
+          ...(hasCompareAt && {
+            priceSpecification: [
+              {
+                '@type': 'UnitPriceSpecification',
+                priceType: 'https://schema.org/SalePrice',
+                price: product.price.toFixed(2),
+                priceCurrency: 'INR'
+              },
+              {
+                '@type': 'UnitPriceSpecification',
+                priceType: 'https://schema.org/StrikethroughPrice',
+                price: product.compareAtPrice!.toFixed(2),
+                priceCurrency: 'INR'
+              }
+            ]
+          }),
           shippingDetails: {
             '@type': 'OfferShippingDetails',
             shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
-            shippingRate: { '@type': 'MonetaryAmount', currency: 'INR', value: product.price >= LEGAL.freeShippingThreshold ? 0 : LEGAL.standardShippingFee },
+            shippingRate: { '@type': 'MonetaryAmount', currency: 'INR', value: shippingFee.toFixed(2) },
             deliveryTime: {
               '@type': 'ShippingDeliveryTime',
               handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
@@ -83,7 +121,8 @@ function productJsonLd(product: Product) {
             applicableCountry: 'IN',
             returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
             merchantReturnDays: LEGAL.returnWindowDays,
-            returnMethod: 'https://schema.org/ReturnByMail'
+            returnMethod: 'https://schema.org/ReturnByMail',
+            returnFees: 'https://schema.org/FreeReturn'
           }
         },
         ...(product.reviewCount > 0 && {

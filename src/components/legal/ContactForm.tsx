@@ -3,19 +3,6 @@
 import React, { useState } from 'react';
 import { LEGAL } from '@/lib/legal';
 
-const field = {
-  width: '100%',
-  padding: '0.75rem 0.9rem',
-  border: '1px solid var(--border-medium)',
-  borderRadius: '4px',
-  backgroundColor: '#FFFFFF',
-  color: 'var(--text-primary)',
-  fontSize: '0.9rem',
-  outline: 'none',
-} as const;
-const label = { display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.8rem', fontWeight: 500 } as const;
-
-/** No backend inbox yet: the form opens WhatsApp with the message pre-filled. */
 export default function ContactForm() {
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', subject: '', message: '' });
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -34,12 +21,27 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-      <label style={label}>First name *<input required value={form.firstName} onChange={set('firstName')} style={field} autoComplete="given-name" /></label>
-      <label style={label}>Last name *<input required value={form.lastName} onChange={set('lastName')} style={field} autoComplete="family-name" /></label>
-      <label style={{ ...label, gridColumn: '1 / -1' }}>Email *<input required type="email" value={form.email} onChange={set('email')} style={field} autoComplete="email" /></label>
-      <label style={{ ...label, gridColumn: '1 / -1' }}>Subject<input value={form.subject} onChange={set('subject')} style={field} /></label>
-      <label style={{ ...label, gridColumn: '1 / -1' }}>Message *<textarea required rows={5} value={form.message} onChange={set('message')} style={{ ...field, resize: 'vertical' }} /></label>
+      <div>
+        <label htmlFor="cf-first" className="ui-label">First name *</label>
+        <input id="cf-first" required value={form.firstName} onChange={set('firstName')} className="ui-input" autoComplete="given-name" />
+      </div>
+      <div>
+        <label htmlFor="cf-last" className="ui-label">Last name *</label>
+        <input id="cf-last" required value={form.lastName} onChange={set('lastName')} className="ui-input" autoComplete="family-name" />
+      </div>
       <div style={{ gridColumn: '1 / -1' }}>
+        <label htmlFor="cf-email" className="ui-label">Email *</label>
+        <input id="cf-email" required type="email" value={form.email} onChange={set('email')} className="ui-input" autoComplete="email" />
+      </div>
+      <div style={{ gridColumn: '1 / -1' }}>
+        <label htmlFor="cf-subject" className="ui-label">Subject</label>
+        <input id="cf-subject" value={form.subject} onChange={set('subject')} className="ui-input" />
+      </div>
+      <div style={{ gridColumn: '1 / -1' }}>
+        <label htmlFor="cf-message" className="ui-label">Message *</label>
+        <textarea id="cf-message" required rows={5} value={form.message} onChange={set('message')} className="ui-textarea" />
+      </div>
+      <div style={{ gridColumn: '1 / -1', marginTop: '0.25rem' }}>
         <button type="submit" className="btn-primary">Send on WhatsApp</button>
       </div>
     </form>
