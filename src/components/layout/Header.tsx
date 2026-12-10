@@ -128,7 +128,7 @@ export default function Header() {
                 src="/images/logo.png"
                 alt="Chikchik"
                 className="header-logo-img"
-                width={594}
+                width={1214}
                 height={483}
                 style={{ display: 'block', height: '54px', width: 'auto' }}
               />

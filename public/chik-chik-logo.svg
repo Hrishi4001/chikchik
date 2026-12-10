@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect width="600" height="600" fill="#f6e7c1"/>
+  <g stroke="#3b2314" stroke-width="10" stroke-linejoin="round">
+    <path d="M300 60 Q325 130 375 175 Q400 135 388 100 Q480 180 468 300 Q460 410 300 440 Q140 410 132 300 Q125 215 190 150 Q195 205 235 230 Q220 130 300 60Z" fill="#e8441e"/>
+    <path d="M325 200 L240 320 L295 320 L268 420 L372 285 L318 285Z" fill="#ffd23f"/>
+  </g>
+  <text x="300" y="530" text-anchor="middle" font-family="'Arial Rounded MT Bold','Chalkboard SE','Trebuchet MS',Arial,sans-serif" font-weight="900" font-size="80" letter-spacing="4" fill="#3b2314">CHIK CHIK</text>
+</svg>
