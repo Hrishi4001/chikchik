@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Badge, PageHeader } from '@/components/admin/ui';
 import { useStore } from '@/context/StoreContext';

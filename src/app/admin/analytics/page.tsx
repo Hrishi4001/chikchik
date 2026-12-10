@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useStore } from '@/context/StoreContext';
 import { BarList, ColumnChart, PageHeader, Segmented, StatTile } from '@/components/admin/ui';
 import { filterByDays, FULFILLMENT_FLOW, groupSum, inr, isSale, itemCount, pctChange, returningCustomers, salesByDay } from '@/lib/admin';

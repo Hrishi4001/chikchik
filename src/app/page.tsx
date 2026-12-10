@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
@@ -8,7 +8,6 @@ import ProductCard from '@/components/product/ProductCard';
 import ClawMachine from '@/components/home/ClawMachine';
 import type { Product } from '@/lib/types';
 import { FAQ_GROUPS } from '@/lib/faq';
-import { LEGAL } from '@/lib/legal';
 
 const MARQUEE_ITEMS = ['Solid metal build', 'Gift-ready packaging', 'Free shipping across India', 'Secure payments'];
 

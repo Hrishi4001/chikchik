@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, Plus, Minus, Pencil, Trash2, Download } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';

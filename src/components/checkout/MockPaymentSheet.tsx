@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X, ShieldCheck } from 'lucide-react';
 import type { PaymentMethod } from '@/lib/types';
 

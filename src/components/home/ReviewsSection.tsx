@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { averageRating, useReviews } from '@/lib/reviews';
 import { Stars } from '@/components/product/ProductReviews';

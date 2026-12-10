@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { X, Trash2, ArrowRight, ShieldCheck, Flame, Plus, Minus } from 'lucide-react';

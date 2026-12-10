@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import { getConsent, OPEN_PREFERENCES_EVENT, saveConsent } from '@/lib/consent';

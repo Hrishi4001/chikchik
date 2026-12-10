@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ImagePlus, Loader2, X, ArrowLeft, ArrowRight } from 'lucide-react';
 import styles from '@/app/admin/admin.module.css';
 

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { useStore } from '@/context/StoreContext';
 import { CheckCircle2, AlertCircle, Info } from 'lucide-react';
 

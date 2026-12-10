@@ -1,8 +1,8 @@
 'use client';
 
-import React, { use } from 'react';
+import { use } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Clock, Package, Truck, MapPin, Printer, ArrowRight, Sparkles } from 'lucide-react';
+import { CheckCircle2, MapPin, ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 
 interface PageProps {

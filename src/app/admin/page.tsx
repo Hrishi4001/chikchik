@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { IndianRupee, ShoppingBag, Truck, AlertTriangle, Plus, Database } from 'lucide-react';

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
 import { BarList, Badge, ColumnChart, PageHeader, Segmented, StatTile } from '@/components/admin/ui';
 import { downloadCsv, formatDateTime, groupSum, pctChange } from '@/lib/admin';

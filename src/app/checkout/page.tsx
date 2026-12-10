@@ -81,7 +81,6 @@ export default function CheckoutPage() {
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [pincode, setPincode] = useState('');
-  const country = 'India';
 
   const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard');
   const [errors, setErrors] = useState<Record<string, string>>({});

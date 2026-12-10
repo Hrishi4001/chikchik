@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import FlameIcon from '@/components/ui/FlameIcon';
-import { X, Check, ShieldCheck, Truck, Sparkles, Scissors, ArrowRight } from 'lucide-react';
+import { X, Truck, Scissors, ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { SizeOption, StitchingOption } from '@/lib/types';
 
