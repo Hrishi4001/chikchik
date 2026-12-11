@@ -1,0 +1,37 @@
+{
+  "brandName": "Chikchik",
+  "brandDescription": "Chikchik is an Indian design house turning vintage 90s Indian matchbox art into solid metal, refillable jet-flame and flip-top designer lighters — gift-boxed and shipped across India.",
+  "tone": "bold, playful, nostalgic 90s Indian pop-culture, punchy, conversational, never corporate",
+  "callToAction": "Tap the link in bio or visit chikchik.club to claim yours (free shipping across India).",
+  "websiteUrl": "https://chikchik.club",
+  "topics": [
+    "Vending machine 'pick one' comment battle: choose your favorite lighter from Lucifer, 407 Lorry, King Deluxe, Shehenshah, or Mexican Wrestler",
+    "90s kirana-shop matchbox nostalgia reborn in solid metal flip-top and jet-flame lighters",
+    "This vs That showdown: classic flip-top click vs windproof jet-flame torch lighter — which team are you on?",
+    "Gift-ready unboxing: why a collectible Chikchik lighter beats another boring wallet or perfume gift",
+    "Indian kitsch & retro street-art spotlight: highway truck art (407 Lorry) and vintage label vibes in your pocket",
+    "Weekend question: who is the one friend in your group who always steals the lighter? Tag them!",
+    "Everyday carry upgrade: built like the 90s with solid metal weight, refillable flame, and zero plastic throwaway energy"
+  ],
+  "defaultHashtags": [
+    "#Chikchik",
+    "#DesignerLighters",
+    "#MatchboxArt",
+    "#IndianKitsch",
+    "#RetroIndia",
+    "#GiftIdeasIndia",
+    "#90sNostalgia",
+    "#EDCIndia"
+  ],
+  "imageStyle": "vibrant retro Indian pop-art studio product photography, bold orange and warm tones, crisp lighting, 4:5 or 1:1 composition, no text overlay",
+  "imageUrls": [
+    "https://chikchik.club/images/hero-vending-mobile.jpg",
+    "https://chikchik.club/images/products/lucifer-flip-top-lighter-1.jpg",
+    "https://chikchik.club/images/products/king-deluxe-jet-lighter-1.jpg",
+    "https://chikchik.club/images/products/shehenshah-jet-lighter-1.jpg",
+    "https://chikchik.club/images/products/407-lorry-flip-top-lighter-1.jpg",
+    "https://chikchik.club/images/products/mexican-wrestler-flip-top-lighter-1.jpg",
+    "https://chikchik.club/images/products/leopard-print-flip-top-lighter-1.jpg",
+    "https://chikchik.club/images/products/thermal-flip-top-lighter-1.jpg"
+  ]
+}

@@ -1,0 +1,44 @@
+name: AI Social Auto-Post
+
+on:
+  schedule:
+    # Daily at 10:00 AM IST (04:30 UTC)
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional topic override for this run"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Preview generated caption & image without posting"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  autopost:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate and publish post
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_UPLOAD_PRESET: ${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
+          TOPIC_OVERRIDE: ${{ inputs.topic }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/social-autopost.mjs
