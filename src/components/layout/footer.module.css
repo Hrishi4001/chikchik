@@ -150,6 +150,13 @@
   color: rgba(255, 255, 255, 0.55);
 }
 
+.disclaimer {
+  margin: 0.75rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.42);
+}
+
 .srOnly {
   position: absolute;
   width: 1px;

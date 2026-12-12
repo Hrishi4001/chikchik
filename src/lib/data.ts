@@ -15,7 +15,7 @@ export const INITIAL_ORDERS: Order[] = [];
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
-    "price": 399,
+    "price": 499,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -48,7 +48,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "/images/products/king-deluxe-jet-lighter-3.jpg",
       "/images/products/king-deluxe-jet-lighter-4.jpg"
     ],
-    "description": "A turbaned king with a curled moustache, \"Delux Quality Match\" in chunky letters and a printed price of 15 paise. The King Deluxe brings back the grand, vintage look of old South Indian matchbox art for a lighter that rules every table it sits on. A jet-flame lighter that arrives gift-boxed.",
+    "description": "Look at this one—a turbaned king with a curled moustache, \"Delux Quality Match\" in fat vintage letters, and a printed price of 15 paise. Pure old South Indian matchbox royalty, put on solid metal so it rules whatever table you drop it on. Windproof jet flame, and I send it to you boxed and ready to gift.",
     "craftsmanshipDetails": [
       "Full-wrap print inspired by vintage Indian matchbox labels",
       "Matte metal case with textured honeycomb side panels",
@@ -59,7 +59,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": false
   },
   {
-    "price": 399,
+    "price": 499,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -92,7 +92,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "/images/products/407-lorry-flip-top-lighter-3.jpg",
       "/images/products/407-lorry-flip-top-lighter-4.jpg"
     ],
-    "description": "The front of a fully decked-out 407 goods carrier, \"ChikChik Fire Roadlines\" across the cabin, Road King on the grille and an OK on the bumper. Flip it over for a peacock-blue tailgate with Horn OK Please in fat highway lettering, and a carved jharokha door running down the side. Every dhaba stop and night-highway drive, in your pocket. A flip-top lighter that arrives gift-boxed.",
+    "description": "Hold this one up—the front of a fully decked-out 407 goods carrier, \"ChikChik Fire Roadlines\" across the cabin, Road King on the grille, and an OK right on the bumper. Turn it over: peacock-blue tailgate with Horn OK Please in thick highway lettering, plus a carved jharokha door running down the side. Every dhaba stop and midnight highway run, right in your pocket. Classic flip-top, packed in a gift box for you.",
     "craftsmanshipDetails": [
       "Full-wrap print inspired by classic Indian truck art",
       "Front, back and both sides printed: cabin, tailgate and side doors",
@@ -103,7 +103,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 399,
+    "price": 499,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -136,7 +136,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "/images/products/mexican-wrestler-flip-top-lighter-3.jpg",
       "/images/products/mexican-wrestler-flip-top-lighter-4.jpg"
     ],
-    "description": "A horned, green-masked luchador stares you down with glowing red eyes. Flip it over for the laced-up back of his mask, splattered after a hard bout, and look along the hinge edge for his pierced, chain-ringed ear. Bold comic-book colour wrapped around the whole case. A flip-top lighter that arrives gift-boxed.",
+    "description": "Careful, this guy stares right back—a horned, green-masked luchador with glowing red eyes. Turn it around and you'll see the laced-up back of his mask after a rough bout, and peek at the hinge edge for his pierced, chain-ringed ear. Loud comic-book ink wrapped all the way around solid metal. Classic flip-top, comes boxed and ready to hand over.",
     "craftsmanshipDetails": [
       "Full-wrap print in a bold comic-book style",
       "Front, back and both sides printed: mask face, laced back and pierced ear",
@@ -147,7 +147,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 399,
+    "price": 499,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -180,7 +180,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "/images/products/lucifer-flip-top-lighter-3.jpg",
       "/images/products/lucifer-flip-top-lighter-4.jpg"
     ],
-    "description": "Two faces of the devil, one lighter. On the front, a crimson goddess with a third eye blazing above a golden star, kohl-blue tears and jewelled earrings. Flip it over and a horned purple demon grins through a mouthful of gold teeth, clawing at a shower of dollar bills. Even the hinge edge is dressed in rubies and emeralds. A flip-top lighter that arrives gift-boxed.",
+    "description": "Two faces of trouble on one lighter—look closely. On the front, a crimson goddess with a third eye blazing above a golden star, kohl-blue tears and jewelled earrings. Flip it over and a horned purple demon grins back with gold teeth, clawing at flying dollar bills. Even the hinge edge is dressed in rubies and emeralds. Solid metal flip-top, comes in a gift box.",
     "craftsmanshipDetails": [
       "Full-wrap print in a rich, painterly dark-art style",
       "Front, back and hinge edge printed: third-eye goddess, money demon and jewelled trim",
@@ -191,7 +191,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 399,
+    "price": 499,
     "category": "90s-nostalgia",
     "categoryLabel": "90's Nostalgia",
     "origin": "India",
@@ -224,7 +224,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "/images/products/shehenshah-jet-lighter-3.jpg",
       "/images/products/shehenshah-jet-lighter-4.jpg"
     ],
-    "description": "Two legends of Hindi cinema on one pocket lighter. On the front, a vintage \"Shehenshah Safety Matches\" label starring Amitabh with the iconic line \"मैं आज भी फेंके हुए पैसे नहीं उठाता!\". Flip it over for a retro Bollywood Queen poster on bright yellow and crimson, framed by red honeycomb striker sides. A windproof jet-flame lighter that arrives gift-boxed.",
+    "description": "Two legends of Hindi cinema in the palm of your hand. On the front, a vintage \"Shehenshah Safety Matches\" label starring Amitabh with the classic line \"मैं आज भी फेंके हुए पैसे नहीं उठाता!\". Flip it over for a loud Bollywood Queen poster on bright yellow and crimson, framed by red honeycomb striker sides. Windproof jet flame, packed in a gift box for you.",
     "craftsmanshipDetails": [
       "Double-sided vintage Bollywood matchbox & poster print",
       "Matte metal case with red dotted matchbox striker side panels",
@@ -235,7 +235,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 399,
+    "price": 499,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -268,7 +268,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "/images/products/jager-bomb-flip-top-lighter-3.jpg",
       "/images/products/jager-bomb-flip-top-lighter-4.jpg"
     ],
-    "description": "Deep emerald bottle-green metal framed with raised oak leaves and the unmistakable stag-and-56-botanicals label on the front. Flip it over for a minimal bottle-back finish with the stag medallion and \"It's What's For Dinner\" badge, while embossed gothic lettering runs down the hinge side. Built for late-night tables and bar-top flexes. A flip-top lighter that arrives gift-boxed.",
+    "description": "Feel the shine on this one—deep emerald bottle-green metal with raised oak leaves and that unmistakable stag-and-56-botanicals label right up front. Turn it over for the clean bottle-back medallion and \"It's What's For Dinner\" badge, with embossed gothic script down the hinge. Made for late-night tables and bar-top flexes. Classic flip-top, arrives in a gift box.",
     "craftsmanshipDetails": [
       "Deep glossy bottle-green metal case with embossed oak-leaf border",
       "Front, back and hinge side detailed: classic stag label, back medallion and embossed side script",
@@ -279,7 +279,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "isNewArrival": true
   },
   {
-    "price": 399,
+    "price": 499,
     "category": "rogg",
     "categoryLabel": "Rogg",
     "origin": "India",
@@ -309,11 +309,9 @@ export const INITIAL_PRODUCTS: Product[] = [
     "images": [
       "/images/products/great-white-flip-top-lighter-1.jpg",
       "/images/products/great-white-flip-top-lighter-2.jpg",
-      "/images/products/great-white-flip-top-lighter-3.jpg",
-      "/images/products/great-white-flip-top-lighter-4.jpg",
-      "/images/products/great-white-flip-top-lighter-5.jpg"
+      "/images/products/great-white-flip-top-lighter-3.jpg"
     ],
-    "description": "Razor-sharp white teeth and a blood-red mouth wrap seamlessly around a brushed-chrome flip-top case, complete with black gill slits and a cold predator stare. Flick the lid back and the shark's jaws snap wide open around the flame. Minimalist steel with maximum bite. A flip-top lighter that arrives gift-boxed.",
+    "description": "Watch your fingers with this one—razor-sharp white teeth and a blood-red mouth wrap clean around a brushed-chrome case, black gill slits and all. Flick the lid back and the shark's jaws snap wide open around the flame. Clean steel, serious bite. Classic flip-top, comes boxed and ready to gift.",
     "craftsmanshipDetails": [
       "Wrap-around shark jaw graphic across front, side edge and back",
       "Interactive split-jaw design that opens wide when you flip the lid",

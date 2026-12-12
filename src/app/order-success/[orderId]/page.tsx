@@ -1,9 +1,37 @@
 'use client';
 
-import { use, useEffect, useRef } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, MapPin, ArrowRight } from 'lucide-react';
+import { CheckCircle2, MapPin, ArrowRight, Star } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
+import { useReviews } from '@/lib/reviews';
+
+const FEEDBACK_REACTIONS: Record<number, { src: string; caption: string }> = {
+  0: {
+    src: '/images/memes/ek-aur-le-lo.jpg',
+    caption: 'Ek 5-star thok do, please!'
+  },
+  1: {
+    src: '/images/memes/feedback-sad.jpg',
+    caption: 'Dil tod diya… batao kya gadbad hui!'
+  },
+  2: {
+    src: '/images/memes/feedback-sad.jpg',
+    caption: 'Oof! Batao kya fix karna hai, boss.'
+  },
+  3: {
+    src: '/images/memes/feedback-stars.jpg',
+    caption: 'Theek-thaak? Batao aur mast kaise banayein!'
+  },
+  4: {
+    src: '/images/memes/fresh-maal.jpg',
+    caption: '4 stars! Ek aur mil jaata toh maza aa jaata!'
+  },
+  5: {
+    src: '/images/memes/bohot-ameer.jpg?v=2',
+    caption: '5/5! Aap toh asli legend ho, boss!'
+  }
+};
 
 const GOOGLE_MERCHANT_ID = 5930758151;
 
@@ -44,10 +72,71 @@ interface PageProps {
 
 export default function OrderSuccessPage({ params }: PageProps) {
   const { orderId } = use(params);
-  const { orders, formatPrice, hydrated } = useStore();
+  const { orders, formatPrice, hydrated, showToast } = useStore();
+  const { addReview } = useReviews();
 
   const order = orders.find((o) => o.id === orderId);
   const optInTriggeredRef = useRef<string | null>(null);
+
+  const readSavedRating = (id: string): number | null => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const saved = window.localStorage.getItem(`chikchik-order-feedback-${id}`);
+      const parsed = saved ? Number(saved) : NaN;
+      return parsed >= 1 && parsed <= 5 ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const [submittedRating, setSubmittedRating] = useState<number | null>(() => readSavedRating(orderId));
+  const [rating, setRating] = useState<number>(() => readSavedRating(orderId) ?? 0);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [feedbackNote, setFeedbackNote] = useState('');
+  const [submittingFeedback, setSubmittingFeedback] = useState(false);
+
+  const handleFeedbackSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!order || rating < 1 || submittingFeedback) return;
+    setSubmittingFeedback(true);
+
+    const trimmedNote = feedbackNote.trim();
+    const comment =
+      trimmedNote.length >= 10
+        ? trimmedNote
+        : trimmedNote
+          ? `${trimmedNote} (Order ${order.orderNumber})`
+          : `Rated ${rating}/5 after completing order ${order.orderNumber}.`;
+
+    const hasValidEmail = Boolean(order.customerEmail && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(order.customerEmail));
+    let error: string | null = null;
+
+    if (hasValidEmail) {
+      error = await addReview({
+        author: order.customerName.trim() || 'Chik Chik Customer',
+        email: order.customerEmail.trim().toLowerCase(),
+        rating,
+        title: `Order ${order.orderNumber} feedback`,
+        comment
+      });
+    }
+
+    setSubmittingFeedback(false);
+
+    // If this email already submitted a store-level review earlier, still acknowledge gracefully.
+    if (error && !error.toLowerCase().includes('already')) {
+      showToast(error, 'error');
+      return;
+    }
+
+    setSubmittedRating(rating);
+    try {
+      window.localStorage.setItem(`chikchik-order-feedback-${order.id}`, String(rating));
+    } catch {
+      // Ignore storage write failures.
+    }
+    showToast('Shukriya! Feedback mil gaya, boss.', 'success');
+  };
 
   useEffect(() => {
     if (!order || !order.customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.customerEmail)) return;
@@ -133,13 +222,139 @@ export default function OrderSuccessPage({ params }: PageProps) {
         </span>
 
         <h1 className="page-title" style={{ marginTop: '0.35rem', marginBottom: '0.5rem' }}>
-          Thank You, {order.customerName.split(' ')[0]}
+          Ho gaya, {order.customerName.split(' ')[0]}!
         </h1>
 
         <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', marginTop: '0.4rem' }}>
-          Order reference: <strong>{order.orderNumber}</strong> • Keep this handy — we&apos;ll contact you on {order.customerPhone} with dispatch and tracking details
+          Order reference: <strong>{order.orderNumber}</strong> • Save this—I&apos;ll ping you on {order.customerPhone} the moment it leaves my desk with tracking.
         </p>
+
+        {/* Order complete celebration meme */}
+        <div className="order-complete-meme-wrap">
+          <img
+            src="/images/memes/order-complete.jpg"
+            alt="Cheers! Order confirmed"
+            className="order-complete-meme-img"
+          />
+          <div>
+            <p style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-primary)', marginBottom: '0.2rem' }}>
+              Cheers, {order.customerName.split(' ')[0]}! Order pakka ho gaya.
+            </p>
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+              Ab bas aaram se baitho—aapka lighter pack hoke nikalne wala hai!
+            </p>
+          </div>
+        </div>
       </div>
+
+      {/* Star Feedback & Reaction Meme Card */}
+      {(() => {
+        const activeStars = submittedRating ?? (hoverRating || rating);
+        const reaction = FEEDBACK_REACTIONS[activeStars] ?? FEEDBACK_REACTIONS[0];
+        return (
+          <div className="order-feedback-card">
+            <div className="order-feedback-grid">
+              <div style={{ flex: 1 }}>
+                <span style={{ fontSize: '0.72rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--color-orange)', fontWeight: 700 }}>
+                  Quick Feedback
+                </span>
+                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem', fontWeight: 600, marginTop: '0.2rem' }}>
+                  {submittedRating ? 'Shukriya for the rating!' : 'Checkout kaisa laga? Rate karo!'}
+                </h3>
+
+                {submittedRating ? (
+                  <div style={{ marginTop: '0.65rem' }}>
+                    <div className="order-feedback-stars" style={{ margin: '0.25rem 0 0.5rem' }} aria-label={`You rated ${submittedRating} out of 5 stars`}>
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          size={26}
+                          fill={star <= submittedRating ? '#F59E0B' : 'none'}
+                          color={star <= submittedRating ? '#F59E0B' : '#D1D5DB'}
+                        />
+                      ))}
+                    </div>
+                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                      You gave us <strong>{submittedRating}/5 stars</strong>. Dil khush kar diya!
+                    </p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleFeedbackSubmit}>
+                    <div
+                      className="order-feedback-stars"
+                      role="radiogroup"
+                      aria-label="Rate your order experience"
+                      onMouseLeave={() => setHoverRating(0)}
+                    >
+                      {[1, 2, 3, 4, 5].map((star) => {
+                        const filled = star <= (hoverRating || rating);
+                        return (
+                          <button
+                            key={star}
+                            type="button"
+                            className="order-feedback-star-btn"
+                            aria-label={`Rate ${star} out of 5 stars`}
+                            aria-checked={rating === star}
+                            role="radio"
+                            onMouseEnter={() => setHoverRating(star)}
+                            onFocus={() => setHoverRating(star)}
+                            onBlur={() => setHoverRating(0)}
+                            onClick={() => setRating(star)}
+                          >
+                            <Star
+                              size={30}
+                              fill={filled ? '#F59E0B' : 'none'}
+                              color={filled ? '#F59E0B' : '#CBD5E1'}
+                            />
+                          </button>
+                        );
+                      })}
+                      {rating > 0 && (
+                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', marginLeft: '0.35rem' }}>
+                          {rating}/5
+                        </span>
+                      )}
+                    </div>
+
+                    {rating > 0 && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                        <textarea
+                          className="order-feedback-input"
+                          placeholder="Kuch aur kehna hai? (optional)"
+                          value={feedbackNote}
+                          onChange={(e) => setFeedbackNote(e.target.value)}
+                          maxLength={400}
+                        />
+                        <div>
+                          <button
+                            type="submit"
+                            className="btn-primary"
+                            disabled={submittingFeedback}
+                            style={{ padding: '0.6rem 1.25rem', fontSize: '0.84rem' }}
+                          >
+                            {submittingFeedback ? 'Sending…' : 'Send Feedback'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </form>
+                )}
+              </div>
+
+              <div className="order-feedback-meme-box">
+                <img
+                  src={reaction.src}
+                  alt={reaction.caption}
+                  className="order-feedback-meme-img"
+                />
+                <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
+                  {reaction.caption}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Live Fulfillment Timeline Card */}
       <div

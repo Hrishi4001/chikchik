@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, ShoppingBag, Package, CreditCard, BarChart3, Users, ExternalLink, LogOut, Star } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Package, CreditCard, BarChart3, Users, ExternalLink, LogOut, Star, Palette } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import styles from './admin.module.css';
 
@@ -13,6 +13,7 @@ const NAV = [
   { href: '/admin/products', label: 'Products', icon: Package },
   { href: '/admin/payments', label: 'Payments', icon: CreditCard },
   { href: '/admin/reviews', label: 'Reviews', icon: Star },
+  { href: '/admin/custom-designs', label: 'Custom Designs', icon: Palette },
   { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/admin/visitors', label: 'Visitors', icon: Users }
 ];
@@ -21,17 +22,30 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const { orders, hydrated, syncAdminOrders } = useStore();
+  const [customDesignsCount, setCustomDesignsCount] = useState(0);
   const isLogin = pathname === '/admin/login';
 
-  // Orders live on the server; refresh them whenever staff open or return to the admin
+  // Orders & custom designs live on the server; refresh them whenever staff open or return to the admin
   useEffect(() => {
     if (!hydrated || isLogin) return;
+    const syncCustomDesignsCount = () => {
+      fetch('/api/admin/custom-designs', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { ideas?: unknown[] } | null) => {
+          if (Array.isArray(data?.ideas)) setCustomDesignsCount(data.ideas.length);
+        })
+        .catch(() => {});
+    };
     syncAdminOrders();
-    const onFocus = () => syncAdminOrders();
+    syncCustomDesignsCount();
+    const onFocus = () => {
+      syncAdminOrders();
+      syncCustomDesignsCount();
+    };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, isLogin]);
+  }, [hydrated, isLogin, pathname]);
 
   const toFulfil = orders.filter((o) => o.fulfillmentStatus === 'Processing' && (o.paymentStatus === 'Paid' || o.paymentMethod === 'COD')).length;
 
@@ -52,6 +66,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <Icon size={17} />
       <span>{label}</span>
       {href === '/admin/orders' && toFulfil > 0 && <span className={styles.navBadge}>{toFulfil}</span>}
+      {href === '/admin/custom-designs' && customDesignsCount > 0 && <span className={styles.navBadge}>{customDesignsCount}</span>}
     </Link>
   ));
 

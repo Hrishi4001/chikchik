@@ -243,11 +243,11 @@ export default function QuickViewModal() {
                 <div style={{ marginTop: '0.4rem', fontSize: '0.72rem' }}>
                   {pincodeResult.serviceable ? (
                     <p style={{ color: 'var(--accent-emerald)', fontWeight: 500 }}>
-                      ✓ Serviceable to {pincodeResult.city || 'your location'}. Delivery in {pincodeResult.days || 3} business days.
+                      ✓ Yes, I ship to {pincodeResult.city || 'your area'}—reaches you in about {pincodeResult.days || 3} working days.
                     </p>
                   ) : (
                     <p style={{ color: 'red' }}>
-                      Pincode not currently serviceable for direct express transit.
+                      Ah, can&apos;t ship express to that pincode right now.
                     </p>
                   )}
                 </div>
@@ -262,7 +262,7 @@ export default function QuickViewModal() {
                 style={{ flex: 1, padding: '0.9rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
               >
                 <FlameIcon count={2} size={18} />
-                Add to Shopping Bag
+                Put in My Bag
               </button>
               <Link
                 href={`/product/${quickViewProduct.slug}`}
@@ -271,7 +271,7 @@ export default function QuickViewModal() {
                 style={{ padding: '0.9rem 1.25rem' }}
                 title="View full product page with zoom and craftsmanship story"
               >
-                <span>Full Details</span>
+                <span>See Closer</span>
                 <ArrowRight size={14} />
               </Link>
             </div>

@@ -26,7 +26,7 @@ export default function AddedPopup() {
       <img src={product.images[0]} alt="" className="added-popup-thumb" />
       <span className="added-popup-text">
         <strong>{product.title}</strong>
-        <span>Added to your bag · {count} {count === 1 ? 'item' : 'items'}</span>
+        <span>Packed in your bag · {count} {count === 1 ? 'piece' : 'pieces'}</span>
       </span>
       <button
         type="button"
@@ -36,7 +36,7 @@ export default function AddedPopup() {
           setIsCartOpen(true);
         }}
       >
-        View bag
+        Open bag
       </button>
     </div>
   );

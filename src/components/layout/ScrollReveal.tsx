@@ -8,12 +8,8 @@ const TARGETS = [
   'h1', 'h2', 'h3',
   'section p',
   'picture',
-  '.hero-copy > *',
   '.product-card',
   '.review-card',
-  '.story-card',
-  '.cat-banner-frame',
-  '.cat-banner-images',
   'section > .container > a',
   'details'
 ].map((s) => `main ${s}`).join(',');

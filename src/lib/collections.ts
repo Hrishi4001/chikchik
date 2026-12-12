@@ -15,8 +15,8 @@ export interface Collection {
 export const ALL_COLLECTION: Collection = {
   id: 'all',
   label: 'All',
-  heading: 'All Designer Lighters',
+  heading: 'Aao dekho—Everything on the Table',
   seoTitle: 'Designer Lighters Online in India | Retro Jet & Flip-Top Lighters',
-  description: 'Shop designer lighters inspired by vintage Indian matchbox labels. Refillable jet-flame and flip-top lighters, gift-boxed and shipped across India.',
-  intro: 'Every Chikchik lighter wears a piece of 90s India: matchbox labels, filmy posters and kirana-shop graphics printed on a solid metal body. Pick one to carry, or a few to collect.'
+  description: 'Solid metal designer lighters inspired by vintage Indian matchbox labels. Refillable jet-flame and flip-top pieces, boxed and shipped across India.',
+  intro: 'Come have a proper look—every lighter here wears a piece of 90s India: matchbox labels, filmy posters, and highway art printed on solid metal. Pick one for your pocket, or grab a few for the gang.'
 };

@@ -22,6 +22,13 @@ export default function AdminOrderDetailPage() {
 
   const [courier, setCourier] = useState(order?.courier || '');
   const [tracking, setTracking] = useState(order?.trackingNumber || '');
+  const orderSyncKey = `${order?.courier ?? ''}|${order?.trackingNumber ?? ''}`;
+  const [lastOrderSyncKey, setLastOrderSyncKey] = useState(orderSyncKey);
+  if (lastOrderSyncKey !== orderSyncKey) {
+    setLastOrderSyncKey(orderSyncKey);
+    if (order?.courier !== undefined) setCourier(order.courier || '');
+    if (order?.trackingNumber !== undefined) setTracking(order.trackingNumber || '');
+  }
   const [note, setNote] = useState('');
   const [confirming, setConfirming] = useState<'cancel' | 'refund' | 'delhivery-cancel' | null>(null);
 
@@ -46,11 +53,6 @@ export default function AdminOrderDetailPage() {
       })
       .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (order?.courier !== undefined) setCourier(order.courier || '');
-    if (order?.trackingNumber !== undefined) setTracking(order.trackingNumber || '');
-  }, [order?.courier, order?.trackingNumber]);
 
   if (!order) {
     return (

@@ -10,9 +10,9 @@ import { cutoutFor } from '@/lib/cutouts';
 type Phase = 'idle' | 'down' | 'grab' | 'up' | 'carry' | 'release' | 'won' | 'missed';
 
 const CHUTE_X = 7; // % from the left: where prizes drop out
-const MIN_X = 16;
-const MAX_X = 94;
-const REACH = 6.5; // how close (in %) the claw must be to grab a lighter
+const MIN_X = 21; // stays clear of the 14% Prize chute on the left
+const MAX_X = 92;
+const REACH = 7.5; // how close (in %) the claw must be to grab a lighter
 const SLIP_CHANCE = 0.2; // the claw is a claw: sometimes it slips
 
 /** Arcade claw machine stocked with the product line. Move, drop, and whatever it grabs is your pick. */
@@ -38,38 +38,83 @@ export default function ClawMachine() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [taken, setTaken] = useState<string | null>(null); // id in the claw or already won
   const [prize, setPrize] = useState<Product | null>(null);
+  const clawXRef = useRef(50);
+  const busyRef = useRef(false);
   const moveTimer = useRef<number | null>(null);
   const timers = useRef<number[]>([]);
 
   const busy = phase !== 'idle' && phase !== 'missed';
-  const wait = (ms: number) => new Promise<void>((r) => timers.current.push(window.setTimeout(r, ms)));
+  useEffect(() => {
+    busyRef.current = busy;
+  }, [busy]);
 
-  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
+  const updateClawX = useCallback((next: number | ((prev: number) => number)) => {
+    setClawX((prev) => {
+      const val = typeof next === 'function' ? next(prev) : next;
+      clawXRef.current = val;
+      return val;
+    });
+  }, []);
+
+  const clearAllTimers = useCallback(() => {
+    timers.current.forEach(window.clearTimeout);
+    timers.current = [];
+  }, []);
+
+  const stopMove = useCallback(() => {
+    if (moveTimer.current !== null) {
+      window.clearInterval(moveTimer.current);
+      moveTimer.current = null;
+    }
+  }, []);
+
+  const wait = (ms: number) => new Promise<void>((r) => {
+    timers.current.push(window.setTimeout(r, ms));
+  });
+
+  useEffect(() => {
+    window.addEventListener('pointerup', stopMove);
+    window.addEventListener('pointercancel', stopMove);
+    return () => {
+      window.removeEventListener('pointerup', stopMove);
+      window.removeEventListener('pointercancel', stopMove);
+      stopMove();
+      clearAllTimers();
+    };
+  }, [stopMove, clearAllTimers]);
 
   const nudge = useCallback(
     (dir: -1 | 1) => {
-      if (busy) return;
+      if (busyRef.current) return;
       setPhase('idle');
-      setClawX((x) => Math.min(MAX_X, Math.max(MIN_X, x + dir * 2.5)));
+      updateClawX((x) => Math.min(MAX_X, Math.max(MIN_X, x + dir * 2.5)));
     },
-    [busy]
+    [updateClawX]
   );
 
   const startMove = (dir: -1 | 1) => {
+    if (busyRef.current) return;
     nudge(dir);
     stopMove();
-    moveTimer.current = window.setInterval(() => nudge(dir), 60);
-  };
-  const stopMove = () => {
-    if (moveTimer.current) window.clearInterval(moveTimer.current);
-    moveTimer.current = null;
+    moveTimer.current = window.setInterval(() => {
+      if (busyRef.current) {
+        stopMove();
+        return;
+      }
+      setPhase('idle');
+      updateClawX((x) => Math.min(MAX_X, Math.max(MIN_X, x + dir * 2.5)));
+    }, 60);
   };
 
   const drop = async () => {
-    if (busy || !pile.length) return;
+    if (busyRef.current || !pile.length) return;
+    stopMove();
+    busyRef.current = true;
+
+    const currentX = clawXRef.current;
     const target = pile
       .filter((l) => l.product.id !== taken)
-      .map((l) => ({ ...l, d: Math.abs(l.x - clawX) }))
+      .map((l) => ({ ...l, d: Math.abs(l.x - currentX) }))
       .sort((a, b) => a.d - b.d)[0];
     const hit = target && target.d <= REACH;
 
@@ -83,7 +128,7 @@ export default function ClawMachine() {
       setPhase('up');
       await wait(850);
       setPhase('carry');
-      setClawX(CHUTE_X);
+      updateClawX(CHUTE_X);
       await wait(1250);
       setPhase('release');
       await wait(650);
@@ -92,14 +137,18 @@ export default function ClawMachine() {
     } else {
       setPhase('up');
       await wait(850);
+      busyRef.current = false;
       setPhase('missed');
     }
   };
 
   const reset = () => {
+    stopMove();
+    clearAllTimers();
+    busyRef.current = false;
     setPrize(null);
     setTaken(null);
-    setClawX(50);
+    updateClawX(50);
     setPhase('idle');
   };
 
@@ -120,9 +169,12 @@ export default function ClawMachine() {
     <section id="play" className="claw-section" aria-labelledby="claw-title">
       <div className="container claw-layout">
         <div className="claw-copy">
-          <h2 id="claw-title" className="claw-title">Can&rsquo;t pick one? Let the claw decide.</h2>
-          <p className="claw-sub">Move the claw over a lighter and hit drop. Whatever it grabs is yours to take home, if it holds on.</p>
-          <p className="claw-keys">On a keyboard: arrow keys to move, space to drop.</p>
+          <h2 id="claw-title" className="claw-title title-with-meme">
+            <span>Aao aao, apna luck aazma lo!</span>
+            <img src="/images/memes/confused-claw.jpg" alt="" aria-hidden="true" className="title-meme" />
+          </h2>
+          <p className="claw-sub">Slide the claw over a lighter and hit drop. Jo pakda gaya, woh tumhara—if it doesn&rsquo;t slip on the way up!</p>
+          <p className="claw-keys">On a keyboard? Arrow keys to move, space to drop.</p>
         </div>
 
         <div className="claw-cabinet">
@@ -173,22 +225,22 @@ export default function ClawMachine() {
               return l ? <img src={cutoutFor(l.product)} alt="" className="claw-falling" style={{ left: `${CHUTE_X}%` }} aria-hidden="true" /> : null;
             })()}
 
-            {phase === 'missed' && <p className="claw-toast" role="status">So close. It slipped. Go again.</p>}
+            {phase === 'missed' && <p className="claw-toast" role="status">Arey, so close! It slipped. Go again, next one&rsquo;s yours.</p>}
 
             {phase === 'won' && prize && (
               <div className="claw-prize" role="dialog" aria-label={`You got ${prize.title}`}>
                 <img src={cutoutFor(prize)} alt="" className="claw-prize-img" />
                 <div className="claw-prize-body">
-                  <p className="claw-prize-kicker">The claw picked</p>
+                  <p className="claw-prize-kicker">Look what you pulled</p>
                   <p className="claw-prize-name">{prize.title}</p>
                   <p className="claw-prize-price">{formatPrice(prize.price)}</p>
                   <div className="claw-prize-actions">
                     <button type="button" className="claw-btn claw-btn--pink" onClick={() => addToCart(prize, prize.sizes[0])}>
-                      Add to bag
+                      Pack it up
                     </button>
-                    <Link href={`/product/${prize.slug}`} className="claw-btn claw-btn--paper">See it</Link>
+                    <Link href={`/product/${prize.slug}`} className="claw-btn claw-btn--paper">Have a look</Link>
                   </div>
-                  <button type="button" className="claw-again" onClick={reset}>Play again</button>
+                  <button type="button" className="claw-again" onClick={reset}>Try another round</button>
                 </div>
               </div>
             )}

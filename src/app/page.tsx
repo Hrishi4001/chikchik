@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import ProductCard from '@/components/product/ProductCard';
+import HeroBanner from '@/components/home/HeroBanner';
 import ClawMachine from '@/components/home/ClawMachine';
+import RoadKingHonk from '@/components/home/RoadKingHonk';
+import CustomDesignSection from '@/components/home/CustomDesignSection';
 import type { Product } from '@/lib/types';
 import { FAQ_GROUPS } from '@/lib/faq';
 
-const MARQUEE_ITEMS = ['Solid metal build', 'Gift-ready packaging', 'Free shipping across India', 'Secure payments'];
+const MARQUEE_ITEMS = ['Solid metal—feel the weight', 'Boxed & ready to gift', 'Take 2: shipping’s on me · Take 3+: 10% off', 'Safe & easy checkout'];
 
 export default function HomePage() {
   const { products } = useStore();
@@ -23,29 +26,11 @@ export default function HomePage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0, backgroundColor: '#FFFFFF' }}>
 
-      {/* 1. HERO: full-bleed artwork with a pill CTA */}
-      <section className="hero-section-full">
-        <Link href="/shop" className="hero-play-link" aria-label="Shop all lighters">
-        <picture className="hero-picture">
-          <source media="(max-width: 749px)" type="image/webp" srcSet="/images/hero-vending-mobile.webp" width={1080} height={1350} />
-          <source media="(max-width: 749px)" srcSet="/images/hero-vending-mobile.jpg" width={1080} height={1350} />
-          <source type="image/webp" srcSet="/images/hero-vending-desktop.webp" width={2400} height={1000} />
-          <img
-            src="/images/hero-vending-desktop.jpg"
-            alt="Orange Chikchik vending machine stocked with designer lighters: Lucifer, Road King, Mexican Wrestler and King Deluxe"
-            width={2400}
-            height={1000}
-            fetchPriority="high"
-          />
-        </picture>
-        </Link>
-
-        {/* Kept for search engines and screen readers; the hero shows artwork only */}
-        <h1 className="sr-only">Chikchik Designer Lighters</h1>
-      </section>
+      {/* 1. HERO: Vintage Indian matchbox label interactive showcase */}
+      <HeroBanner />
 
       {/* 3. ALL PRODUCTS: normal product grid */}
-      <ProductRail title="All Products" products={byStock} />
+      <ProductRail title="Aao dekho—Fresh Maal" memeSrc="/images/memes/fresh-maal-leo.jpg" products={byStock} />
 
       {/* Claw machine: play to pick a lighter */}
       <ClawMachine />
@@ -53,37 +38,34 @@ export default function HomePage() {
       {/* 5. FEATURED TEXT: brand one-liner */}
       <section className="home-statement">
         <div className="container">
-          <h2>The kitsch. The classic. The not boring. That’s who we are.</h2>
-          <Link href="/pages/about-us">And more &gt;&gt;&gt;</Link>
+          <h2>Loud, classic, bilkul boring nahi—that’s what I keep on my table.</h2>
+          <Link href="/pages/about-us">Hear my story &gt;&gt;&gt;</Link>
         </div>
       </section>
 
-      {/* 6. IMAGE WITH TEXT: label collage beside the brand statement */}
-      <section className="story-section">
-        <div className="container story-layout">
-          <div className="story-collage" aria-hidden="true">
-            <img className="story-card story-card--back" src="/images/labels/king.jpg" alt="" width={451} height={640} loading="lazy" />
-            <img className="story-card story-card--front" src="/images/labels/husn-ki-teeli.jpg" alt="" width={736} height={1308} loading="lazy" />
-            <span className="story-stamp">Est. 1995<br />in spirit</span>
-          </div>
-
-          <div className="story-copy">
-            <p className="story-eyebrow">Made to be kept</p>
-            <h2 className="story-title">Built like the 90s.</h2>
-            <p className="story-body">
-              Solid metal, honest mechanics and finishes you&rsquo;ll want to show off. Like a favourite mixtape, every design is meant to be kept, passed around and talked about.
-            </p>
-            <ul className="story-chips">
-              <li>Solid metal body</li>
-              <li>Flip-top click</li>
-              <li>Gift-boxed</li>
-            </ul>
-            <Link href="/shop" className="story-cta">
-              Press play on the range <ArrowRight size={16} />
-            </Link>
-          </div>
+      {/* 6. SPOTLIGHT BANNER: Mexican Wrestler feature */}
+      <section className="home-spotlight" aria-labelledby="spotlight-title">
+        <img
+          src="/images/spotlight-mexican-wrestler.jpg"
+          alt="Mexican Wrestler flip-top lighters in a wrestling ring with lit flame"
+          className="home-spotlight-img"
+          width={1024}
+          height={576}
+          loading="lazy"
+        />
+        <div className="home-spotlight-scrim" aria-hidden="true" />
+        <div className="container home-spotlight-content">
+          <h2 id="spotlight-title" className="home-spotlight-title">
+            Aaja ring mein—meet the Mexican Wrestler.
+          </h2>
+          <Link href="/product/mexican-wrestler-flip-top-lighter" className="home-spotlight-cta">
+            Check Out Mexican Wrestler <ArrowRight size={17} />
+          </Link>
         </div>
       </section>
+
+      {/* 6b. ROAD KING INTERACTIVE HONK FEATURE */}
+      <RoadKingHonk />
 
       {/* 7. SCROLLING CONTENT: promise marquee */}
       <div className="home-marquee" aria-label={MARQUEE_ITEMS.join(', ')}>
@@ -92,7 +74,7 @@ export default function HomePage() {
             MARQUEE_ITEMS.map((item) => (
               <span key={`${n}-${item}`}>
                 {item}
-                <i>✦</i>
+                <i>&bull;</i>
               </span>
             ))
           )}
@@ -103,12 +85,12 @@ export default function HomePage() {
       <section className="home-manifesto">
         <div className="container">
           <p>
-            We take fire seriously and everything else lightly. Our lighters are loud and nostalgic, kitsch and collectible, each one wearing a label from the kirana-shop matchboxes we grew up with. Flick it. Gift it. Show it off. Keep it forever.
+            Listen, I take fire seriously and everything else lightly. Every piece on my table is loud, nostalgic, and built to stay with you—wearing the same kirana-shop matchbox labels you and I grew up with. Flick it. Gift it. Show it off at the table. Keep it forever.
           </p>
         </div>
         <div className="container">
           <p>
-            Chikchik is a design house that turns India&rsquo;s vintage matchbox art into solid metal lighters. We believe the small things you carry every day should say something about you, so every piece pairs a proper mechanism with artwork worth talking about.
+            Every piece here starts with old Indian street art—matchboxes, highway trucks, filmy posters—printed onto heavy metal that actually feels good in your palm. Pull it out once and watch everyone at the table ask, &ldquo;Bhai, where did you get this?&rdquo;
           </p>
         </div>
       </section>
@@ -116,7 +98,10 @@ export default function HomePage() {
       {/* 9. COLLAPSIBLE ROWS: FAQ */}
       <section className="home-faq">
         <div className="container">
-          <h2>All your questions. Here.</h2>
+          <h2 className="title-with-meme title-with-meme--right">
+            <img src="/images/memes/koi-doubt.jpg" alt="" aria-hidden="true" className="title-meme" />
+            <span>Koi doubt hai? Ask me right here.</span>
+          </h2>
           <div className="home-faq-list">
             {productFaqs.map((f) => (
               <details key={f.q} className="faq-item">
@@ -126,10 +111,13 @@ export default function HomePage() {
                 </div>
               </details>
             ))}
-            <Link href="/pages/faq" className="home-faq-more">See all FAQs &gt;&gt;&gt;</Link>
+            <Link href="/pages/faq" className="home-faq-more">Read all questions &gt;&gt;&gt;</Link>
           </div>
         </div>
       </section>
+
+      {/* 9.5 CUSTOM DESIGN IDEAS: upload reference image + phone & email */}
+      <CustomDesignSection />
 
       {/* 10. SEO BLOCK: read more + shop links */}
       <SeoBlock />
@@ -138,13 +126,16 @@ export default function HomePage() {
   );
 }
 
-function ProductRail({ title, products }: { title?: string; products: Product[] }) {
+function ProductRail({ title, memeSrc, products }: { title?: string; memeSrc?: string; products: Product[] }) {
   return (
     <section className="home-rail">
       <div className="container">
         {title && (
           <div className="home-rail-head">
-            <h2 className="home-rail-title">{title}</h2>
+            <h2 className={`home-rail-title${memeSrc ? ' title-with-meme' : ''}`}>
+              <span>{title}</span>
+              {memeSrc && <img src={memeSrc} alt="" aria-hidden="true" className="title-meme" />}
+            </h2>
           </div>
         )}
         <div className="home-grid">
@@ -167,11 +158,11 @@ function SeoBlock() {
             <h2>Matchbox Art Lighters &amp; Gifts — Chikchik</h2>
             {expanded && (
               <p>
-                Chikchik makes solid metal jet-flame and flip-top lighters printed with bold retro artwork, from King Deluxe to Road King, Mexican Wrestler and Lucifer. Every lighter ships gift-boxed with free shipping across India.
+                I make solid metal jet-flame and flip-top lighters wrapped in bold retro artwork—from King Deluxe and Road King to Mexican Wrestler and Lucifer. Every single one comes in a gift box and ships across India. Take 2 and shipping&rsquo;s on me; take 3 or more and I&rsquo;ll knock 10% off too.
               </p>
             )}
             <button type="button" onClick={() => setExpanded((v) => !v)}>
-              {expanded ? 'Read less' : 'Read more...'}
+              {expanded ? 'Show less' : 'Read the full pitch...'}
             </button>
           </div>
         </div>

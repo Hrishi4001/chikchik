@@ -24,13 +24,12 @@ const loadOneClick = () =>
     }))
     .catch(() => ({ oneClick: false })));
 
-/** One Click Checkout: mobile number here, then OTP login, saved address and payment inside Razorpay Magic / Cashfree. */
+/** One Click Checkout: Razorpay Magic / Cashfree collects mobile number, OTP login, saved address and payment directly. */
 /** `fallback` renders instead when One Click Checkout is switched off, so the store always has a checkout. */
 export default function ExpressCheckout({ disabled, fallback }: { disabled?: boolean; fallback?: React.ReactNode }) {
   const router = useRouter();
   const { cart, promoCode, clearCart, recordOrder, commitOrderStock, setIsCartOpen } = useStore();
   const [config, setConfig] = useState<OneClickConfig | null>(null);
-  const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,17 +44,12 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
   if (config?.oneClick === false) return <>{fallback}</>;
 
   const start = async () => {
-    if (phone.replace(/\D/g, '').length < 10) {
-      setError('Enter your 10-digit mobile number');
-      return;
-    }
     setBusy(true);
     setError(null);
 
     let started: Awaited<ReturnType<typeof placeOneClickOrder>>;
     try {
       started = await placeOneClickOrder({
-        phone,
         promoCode: promoCode || undefined,
         items: cart.map((item) => ({ productId: item.product.id, size: String(item.selectedSize), quantity: item.quantity }))
       });
@@ -74,7 +68,6 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
               gatewayOrderId: gateway.gatewayOrderId,
               amount: gateway.amount,
               description: `Order ${order.orderNumber}`,
-              prefill: { name: '', email: '', contact: phone },
               oneClick: true,
               showCoupons: false
             })
@@ -106,18 +99,6 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
 
   return (
     <div>
-      <input
-        type="tel"
-        inputMode="numeric"
-        autoComplete="tel-national"
-        placeholder="Mobile number"
-        aria-label="Mobile number for checkout"
-        value={phone}
-        maxLength={14}
-        onChange={(e) => setPhone(e.target.value.replace(/[^\d+ ]/g, ''))}
-        onKeyDown={(e) => e.key === 'Enter' && !busy && !disabled && start()}
-        style={{ width: '100%', padding: '0.85rem', marginBottom: '0.6rem', border: '1px solid var(--border-color, #d9d3c9)', fontSize: '0.9rem', background: '#fff' }}
-      />
       <button
         type="button"
         onClick={start}

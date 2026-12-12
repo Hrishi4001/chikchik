@@ -41,7 +41,7 @@ export default function PolicyPage({
 export function ContactNote() {
   return (
     <div style={{ marginTop: '3rem', padding: '1.5rem', backgroundColor: 'var(--bg-subtle)', borderRadius: '4px', fontSize: '0.9rem' }}>
-      Questions? WhatsApp us at <strong>{LEGAL.whatsapp}</strong> or email{' '}
+      Still got doubts? Ping me on WhatsApp at <strong>{LEGAL.whatsapp}</strong> or drop an email to{' '}
       <a href={`mailto:${LEGAL.email}`} style={{ textDecoration: 'underline' }}>{LEGAL.email}</a>.
     </div>
   );

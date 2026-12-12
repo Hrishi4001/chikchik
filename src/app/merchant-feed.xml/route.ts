@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { listProducts } from '@/lib/products.server';
-import { STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
+import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
+import { LEGAL } from '@/lib/legal';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const SITE_URL = 'https://chikchik.club';
+const GOOGLE_PRODUCT_CATEGORY = 'Hardware > Tools > Lighters & Matches';
 
 function escapeXml(value: string): string {
   return value
@@ -26,20 +28,37 @@ export async function GET() {
 
   const itemsXml = products
     .map((product) => {
-      const title = `Chikchik ${product.title}${product.subtitle ? ` - ${product.subtitle}` : ''}`.slice(0, 150);
+      const title = `${LEGAL.brand} ${product.title}${product.subtitle ? ` - ${product.subtitle}` : ''}`.slice(0, 150);
       const description = (product.description || product.subtitle || product.title).slice(0, 5000);
       const link = `${SITE_URL}/product/${product.slug}`;
-      const primaryImage = product.images[0] ? toAbsoluteUrl(product.images[0]) : `${SITE_URL}/images/og.jpg`;
+      const primaryImage = product.images[0] ? toAbsoluteUrl(product.images[0]) : `${SITE_URL}/chik-chik-logo.png`;
       const additionalImages = Array.from(new Set(product.images.slice(1)))
-        .slice(0, 9)
+        .slice(0, 10)
         .map((img) => `      <g:additional_image_link>${escapeXml(toAbsoluteUrl(img))}</g:additional_image_link>`)
         .join('\n');
 
       const availability = product.inStock && product.stockCount > 0 ? 'in_stock' : 'out_of_stock';
-      const regularPrice = `${Number(product.price).toFixed(2)} INR`;
-      const shippingPrice = `${STANDARD_SHIPPING_FEE.toFixed(2)} INR`;
+      const hasSale = !!product.compareAtPrice && product.compareAtPrice > product.price;
+      const regularPrice = `${Number(hasSale ? product.compareAtPrice : product.price).toFixed(2)} INR`;
+      const salePriceXml = hasSale
+        ? `\n      <g:sale_price>${escapeXml(`${Number(product.price).toFixed(2)} INR`)}</g:sale_price>`
+        : '';
+      const standardShippingPrice = `${STANDARD_SHIPPING_FEE.toFixed(2)} INR`;
+      const expressShippingPrice = `${EXPRESS_SHIPPING_FEE.toFixed(2)} INR`;
       const productType = `Lighters > ${product.categoryLabel || 'Designer Lighters'}`;
       const colorXml = product.color ? `\n      <g:color>${escapeXml(product.color)}</g:color>` : '';
+      const materialXml = product.fabric ? `\n      <g:material>${escapeXml(product.fabric.slice(0, 200))}</g:material>` : '';
+      const sizeXml = product.sizes?.[0] ? `\n      <g:size>${escapeXml(product.sizes[0])}</g:size>` : '';
+      const highlights = (product.craftsmanshipDetails ?? [])
+        .map((item) => item.trim().slice(0, 150))
+        .filter(Boolean)
+        .slice(0, 10);
+      const highlightsXml =
+        highlights.length >= 2
+          ? `\n${highlights.map((h) => `      <g:product_highlight>${escapeXml(h)}</g:product_highlight>`).join('\n')}`
+          : '';
+      const customLabel0 = product.categoryLabel || product.category || 'Designer Lighters';
+      const customLabel1 = product.isBestseller ? 'bestseller' : product.isNewArrival ? 'new_arrival' : 'catalog';
 
       return `    <item>
       <g:id>${escapeXml(product.id)}</g:id>
@@ -48,15 +67,31 @@ export async function GET() {
       <g:link>${escapeXml(link)}</g:link>
       <g:image_link>${escapeXml(primaryImage)}</g:image_link>${additionalImages ? `\n${additionalImages}` : ''}
       <g:availability>${availability}</g:availability>
-      <g:price>${escapeXml(regularPrice)}</g:price>
-      <g:brand>Chikchik</g:brand>
+      <g:price>${escapeXml(regularPrice)}</g:price>${salePriceXml}
+      <g:brand>${escapeXml(LEGAL.brand)}</g:brand>
       <g:condition>new</g:condition>
       <g:identifier_exists>no</g:identifier_exists>
-      <g:product_type>${escapeXml(productType)}</g:product_type>${colorXml}
+      <g:google_product_category>${escapeXml(GOOGLE_PRODUCT_CATEGORY)}</g:google_product_category>
+      <g:product_type>${escapeXml(productType)}</g:product_type>${colorXml}${materialXml}${sizeXml}${highlightsXml}
+      <g:custom_label_0>${escapeXml(customLabel0)}</g:custom_label_0>
+      <g:custom_label_1>${escapeXml(customLabel1)}</g:custom_label_1>
       <g:shipping>
         <g:country>IN</g:country>
         <g:service>Standard</g:service>
-        <g:price>${escapeXml(shippingPrice)}</g:price>
+        <g:price>${escapeXml(standardShippingPrice)}</g:price>
+        <g:min_handling_time>1</g:min_handling_time>
+        <g:max_handling_time>2</g:max_handling_time>
+        <g:min_transit_time>3</g:min_transit_time>
+        <g:max_transit_time>7</g:max_transit_time>
+      </g:shipping>
+      <g:shipping>
+        <g:country>IN</g:country>
+        <g:service>Priority Delivery</g:service>
+        <g:price>${escapeXml(expressShippingPrice)}</g:price>
+        <g:min_handling_time>0</g:min_handling_time>
+        <g:max_handling_time>1</g:max_handling_time>
+        <g:min_transit_time>2</g:min_transit_time>
+        <g:max_transit_time>5</g:max_transit_time>
       </g:shipping>
     </item>`;
     })

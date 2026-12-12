@@ -18,14 +18,15 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const phone = normalisePhone(String(body?.phone ?? ''));
   if (!phone) return NextResponse.json({ error: 'Enter a valid 10-digit mobile number' }, { status: 400 });
-  // Explicit, unbundled consent is required before we store a number for marketing
-  if (body?.consent !== true) return NextResponse.json({ error: 'Please agree to be contacted' }, { status: 400 });
+
+  const marketingOptIn = body?.consent === true;
 
   await recordLead({
     phone,
-    name: typeof body.name === 'string' ? body.name.trim().slice(0, 80) || undefined : undefined,
-    source: typeof body.source === 'string' ? body.source.slice(0, 40) : 'popup',
-    whatsappOptIn: body.whatsapp === true,
+    name: typeof body?.name === 'string' ? body.name.trim().slice(0, 80) || undefined : undefined,
+    source: typeof body?.source === 'string' ? body.source.slice(0, 40) : 'popup',
+    marketingOptIn,
+    whatsappOptIn: marketingOptIn && body?.whatsapp === true,
     country: geoFromHeaders(request.headers).country,
     policyVersion: CONSENT_VERSION,
   });

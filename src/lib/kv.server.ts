@@ -94,3 +94,12 @@ export async function kvGetBytes(store: string, key: string): Promise<Buffer | n
     return null;
   }
 }
+
+export async function kvDeleteBytes(store: string, key: string) {
+  const blobs = blobStore(store);
+  if (blobs) {
+    await blobs.delete(safeKey(key));
+    return;
+  }
+  await rm(path.join(DATA_DIR, store, `${safeKey(key)}.bin`), { force: true });
+}

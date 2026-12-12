@@ -177,25 +177,9 @@ export interface Order {
   oneClick?: boolean;
 }
 
-export interface UserProfile {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  provider: 'google' | 'apple' | 'otp' | 'email';
-  avatar?: string;
-  addresses: UserAddress[];
-  savedMeasurements?: {
-    bust: string;
-    waist: string;
-    hips: string;
-    shoulder: string;
-  };
-}
-
 /** Checkout request; the server looks up prices itself and never trusts amounts from the browser. */
 export interface OneClickOrderInput {
-  phone: string;
+  phone?: string;
   items: { productId: string; size: string; quantity: number }[];
   promoCode?: string;
 }

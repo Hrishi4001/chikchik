@@ -1,19 +1,19 @@
 import type { Metadata } from 'next';
-import { Bricolage_Grotesque, Hanken_Grotesk } from 'next/font/google';
+import { Khand, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 import ToastContainer from '@/components/ui/ToastContainer';
 import SiteChrome from '@/components/layout/SiteChrome';
 import { LEGAL } from '@/lib/legal';
 
-// Display: Bricolage Grotesque (quirky, inky, sticker-shop energy). Text: Hanken Grotesk (quiet, legible).
-const bricolage = Bricolage_Grotesque({
+// Display: Khand (Indian street signboard & matchbox poster energy). Text: Plus Jakarta Sans (crisp, legible).
+const khand = Khand({
   variable: '--font-heading',
-  subsets: ['latin'],
-  weight: ['300', '500', '700', '800']
+  subsets: ['latin', 'devanagari'],
+  weight: ['400', '500', '600', '700']
 });
 
-const hanken = Hanken_Grotesk({
+const plusJakarta = Plus_Jakarta_Sans({
   variable: '--font-body',
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
@@ -22,7 +22,7 @@ const hanken = Hanken_Grotesk({
 
 const SITE_URL = 'https://chikchik.club';
 const SITE_TITLE = 'Chikchik | Designer Lighters India – Retro Matchbox Art Jet Lighters';
-const SITE_DESCRIPTION = 'Shop designer lighters with a 90s soul. Vintage Indian matchbox art on refillable jet-flame and flip-top lighters, gift-boxed and shipped across India.';
+const SITE_DESCRIPTION = 'Aao dekho—solid metal jet-flame & flip-top lighters in vintage Indian matchbox art. Desi 90s vibe, bilkul boring nahi—gift-boxed & shipped across India.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -125,7 +125,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en-IN" className={`${hanken.variable} ${bricolage.variable}`}>
+    <html lang="en-IN" className={`${plusJakarta.variable} ${khand.variable}`}>
       <head>
         <script
           type="application/ld+json"

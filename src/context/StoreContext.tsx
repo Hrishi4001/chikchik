@@ -26,6 +26,7 @@ interface StoreContextType {
   removeFromCart: (cartItemId: string) => void;
   updateQuantity: (cartItemId: string, quantity: number) => void;
   cartSubtotal: number;
+  cartItemCount: number;
   cartDiscount: number; // promo + milestone
   promoDiscount: number;
   milestoneDiscount: number;
@@ -179,7 +180,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = (product: Product, size: SizeOption, stitching?: StitchingOption, quantity = 1, openCart = false) => {
     if (!isPurchasable(product)) {
-      showToast(`"${product.title}" is sold out`, 'error');
+      showToast(`Ah, "${product.title}" just sold out!`, 'error');
       return;
     }
     const cartItemId = `${product.id}-${size}-${stitching?.id || 'none'}`;
@@ -217,7 +218,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const removeFromCart = (cartItemId: string) => {
     const updated = storedCart.filter((item) => item.id !== cartItemId);
     saveCartToStorage(updated);
-    showToast('Item removed from shopping bag', 'info');
+    showToast('Took that one out of your bag', 'info');
   };
 
   const updateQuantity = (cartItemId: string, quantity: number) => {
@@ -240,7 +241,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const clean = code.trim().toUpperCase();
     const promo = PROMO_CODES[clean];
     if (!promo) {
-      showToast(`"${clean}" isn't a valid code`, 'error');
+      showToast(`"${clean}" doesn’t work, friend—check the code`, 'error');
       return false;
     }
     setPromoCode(clean);
@@ -255,18 +256,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Sold-out lines stay visible in the bag but are never charged
   const cartSubtotal = availableCart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+  const cartItemCount = availableCart.reduce((sum, item) => sum + item.quantity, 0);
   const promoDiscount = Math.round(cartSubtotal * (PROMO_CODES[promoCode]?.pct ?? 0));
-  const milestoneDiscount = getCartRewards(cartSubtotal).discount;
+  const milestoneDiscount = getCartRewards(cartSubtotal, cartItemCount).discount;
   const cartDiscount = promoDiscount + milestoneDiscount;
 
   const toggleWishlist = (productId: string) => {
     let updated: string[];
     if (wishlist.includes(productId)) {
       updated = wishlist.filter((id) => id !== productId);
-      showToast('Removed from wishlist', 'info');
+      showToast('Put it back on the shelf', 'info');
     } else {
       updated = [...wishlist, productId];
-      showToast('Added to wishlist', 'success');
+      showToast('Kept aside in your saved picks!', 'success');
     }
     setWishlist(updated);
     try {
@@ -416,6 +418,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         removeFromCart,
         updateQuantity,
         cartSubtotal,
+        cartItemCount,
         cartDiscount,
         promoDiscount,
         milestoneDiscount,

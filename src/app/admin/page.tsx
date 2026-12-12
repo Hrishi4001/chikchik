@@ -1,10 +1,12 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { IndianRupee, ShoppingBag, Truck, AlertTriangle, Plus, Database } from 'lucide-react';
+import { IndianRupee, ShoppingBag, Truck, AlertTriangle, Plus, Database, Palette, X, ExternalLink, Download } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, BarList, ColumnChart, PageHeader, StatTile } from '@/components/admin/ui';
+import type { CustomDesignIdea } from '@/lib/customDesigns.server';
 import {
   filterByDays,
   fulfillmentTone,
@@ -19,9 +21,35 @@ import {
 } from '@/lib/admin';
 import styles from './admin.module.css';
 
+function fmtShortDate(iso: string) {
+  try {
+    return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+  } catch {
+    return iso;
+  }
+}
+
 export default function AdminDashboard() {
   const router = useRouter();
   const { orders, products, loadSampleOrders, clearSampleOrders } = useStore();
+  const [customDesigns, setCustomDesigns] = useState<CustomDesignIdea[] | null>(null);
+  const [preview, setPreview] = useState<CustomDesignIdea | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/custom-designs', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data: { ideas: CustomDesignIdea[] }) => setCustomDesigns(data.ideas))
+      .catch(() => setCustomDesigns([]));
+  }, []);
+
+  useEffect(() => {
+    if (!preview) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreview(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [preview]);
 
   const current = filterByDays(orders, 30);
   const previous = filterByDays(orders, 30, 30);
@@ -77,7 +105,49 @@ export default function AdminDashboard() {
         <StatTile label="Orders" value={sales.length} delta={pctChange(sales.length, prevSales.length)} hint="vs previous 30d" icon={<ShoppingBag size={16} />} />
         <StatTile label="Avg. order value" value={inr(aov)} delta={pctChange(aov, prevAov)} hint="vs previous 30d" />
         <StatTile label="To fulfil" value={toFulfil.length} hint={`${failedPayments} failed payment${failedPayments === 1 ? '' : 's'} in 30d`} icon={<Truck size={16} />} />
+        <StatTile
+          label="Custom designs"
+          value={customDesigns ? customDesigns.length : '—'}
+          hint="Uploaded lighter designs"
+          icon={<Palette size={16} />}
+        />
       </div>
+
+      <section className={styles.card} style={{ marginBottom: '1rem' }}>
+        <div className={styles.cardHeader}>
+          <h2>Custom lighter designs</h2>
+          <Link href="/admin/custom-designs">All custom designs →</Link>
+        </div>
+        {!customDesigns ? (
+          <div className={styles.empty}>Loading custom lighter designs…</div>
+        ) : customDesigns.length === 0 ? (
+          <div className={styles.empty}>
+            No custom lighter designs uploaded yet. Customer uploads from the storefront appear here automatically.
+          </div>
+        ) : (
+          <div className={styles.designStrip}>
+            {customDesigns.slice(0, 6).map((item) => (
+              <div key={item.id} className={styles.designCard}>
+                <button
+                  type="button"
+                  className={styles.designPreviewBtn}
+                  onClick={() => setPreview(item)}
+                  title="Preview full custom lighter design"
+                >
+                  <img src={item.imageUrl} alt={item.originalFileName} />
+                </button>
+                <div className={styles.designBody}>
+                  <div className={styles.designMeta}>
+                    <strong>{item.phone}</strong>
+                    <span className={styles.muted}>{fmtShortDate(item.createdAt)}</span>
+                  </div>
+                  {item.idea && <p className={styles.designNote}>{item.idea}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <div className={styles.twoCol}>
         <section className={styles.card}>
@@ -177,6 +247,37 @@ export default function AdminDashboard() {
           )}
         </section>
       </div>
+      {preview && (
+        <div className={styles.lightboxBackdrop} onClick={() => setPreview(null)} role="dialog" aria-modal="true" aria-label="Custom lighter design preview">
+          <div className={styles.lightboxPanel} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.lightboxHeader}>
+              <div>
+                <strong>{preview.originalFileName}</strong>
+                <div className={styles.muted}>
+                  {preview.phone} · {preview.email}
+                </div>
+              </div>
+              <button type="button" className={styles.iconBtn} onClick={() => setPreview(null)} aria-label="Close preview">
+                <X size={18} />
+              </button>
+            </div>
+            <div className={styles.lightboxImageWrap}>
+              <img src={preview.imageUrl} alt={preview.originalFileName} />
+            </div>
+            <div className={styles.lightboxDetails}>
+              <div>{preview.idea ? preview.idea : <span className={styles.muted}>No note added</span>}</div>
+              <div className={styles.designActions}>
+                <a href={preview.imageUrl} download={`${preview.imageKey}.webp`} className={styles.btn}>
+                  <Download size={14} /> Download
+                </a>
+                <a href={preview.imageUrl} target="_blank" rel="noreferrer" className={styles.btn}>
+                  <ExternalLink size={14} /> Open
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

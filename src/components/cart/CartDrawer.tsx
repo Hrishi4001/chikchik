@@ -1,10 +1,41 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { X, Trash2, ArrowRight, ShieldCheck, Flame, Plus, Minus } from 'lucide-react';
+import { X, Trash2, ArrowRight, ShieldCheck, Plus, Minus, CheckCircle2, Truck } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
+import { computeTotals, getCartRewards } from '@/lib/cartRewards';
 import ExpressCheckout from '@/components/checkout/ExpressCheckout';
+
+const MONEY_SHOWER_PIECES: Array<{
+  src: string;
+  left: string;
+  width: number;
+  duration: string;
+  delay: string;
+  sway: string;
+  spinStart: string;
+  spinMid: string;
+  spinEnd: string;
+}> = [
+  { src: '/images/money/note-500.svg', left: '4%', width: 50, duration: '3.4s', delay: '-0.4s', sway: '22px', spinStart: '-24deg', spinMid: '18deg', spinEnd: '150deg' },
+  { src: '/images/money/rupee-coin.svg', left: '12%', width: 30, duration: '2.9s', delay: '-1.8s', sway: '-16px', spinStart: '0deg', spinMid: '180deg', spinEnd: '360deg' },
+  { src: '/images/money/note-2000.svg', left: '20%', width: 54, duration: '4.1s', delay: '-2.6s', sway: '28px', spinStart: '15deg', spinMid: '-28deg', spinEnd: '-165deg' },
+  { src: '/images/money/note-bundle.svg', left: '28%', width: 46, duration: '3.7s', delay: '-0.9s', sway: '-20px', spinStart: '-12deg', spinMid: '25deg', spinEnd: '120deg' },
+  { src: '/images/money/note-500.svg', left: '36%', width: 48, duration: '3.2s', delay: '-2.1s', sway: '18px', spinStart: '22deg', spinMid: '-20deg', spinEnd: '175deg' },
+  { src: '/images/money/rupee-coin.svg', left: '44%', width: 28, duration: '2.7s', delay: '-0.2s', sway: '14px', spinStart: '10deg', spinMid: '-160deg', spinEnd: '-340deg' },
+  { src: '/images/money/note-2000.svg', left: '52%', width: 52, duration: '4.4s', delay: '-3.1s', sway: '-26px', spinStart: '-18deg', spinMid: '30deg', spinEnd: '190deg' },
+  { src: '/images/money/note-500.svg', left: '60%', width: 46, duration: '3.5s', delay: '-1.3s', sway: '24px', spinStart: '8deg', spinMid: '-22deg', spinEnd: '-140deg' },
+  { src: '/images/money/note-bundle.svg', left: '68%', width: 44, duration: '3.9s', delay: '-2.9s', sway: '-18px', spinStart: '-30deg', spinMid: '16deg', spinEnd: '130deg' },
+  { src: '/images/money/rupee-coin.svg', left: '76%', width: 32, duration: '3.0s', delay: '-1.1s', sway: '20px', spinStart: '0deg', spinMid: '190deg', spinEnd: '380deg' },
+  { src: '/images/money/note-2000.svg', left: '83%', width: 50, duration: '3.8s', delay: '-0.6s', sway: '-22px', spinStart: '20deg', spinMid: '-26deg', spinEnd: '-160deg' },
+  { src: '/images/money/note-500.svg', left: '90%', width: 48, duration: '4.2s', delay: '-2.4s', sway: '-16px', spinStart: '-14deg', spinMid: '24deg', spinEnd: '165deg' },
+  { src: '/images/money/note-bundle.svg', left: '16%', width: 42, duration: '4.5s', delay: '-3.6s', sway: '20px', spinStart: '12deg', spinMid: '-18deg', spinEnd: '145deg' },
+  { src: '/images/money/note-500.svg', left: '48%', width: 44, duration: '3.6s', delay: '-1.7s', sway: '-24px', spinStart: '-20deg', spinMid: '22deg', spinEnd: '-150deg' },
+  { src: '/images/money/note-2000.svg', left: '72%', width: 48, duration: '4.0s', delay: '-3.3s', sway: '16px', spinStart: '18deg', spinMid: '-24deg', spinEnd: '170deg' },
+  { src: '/images/money/rupee-coin.svg', left: '87%', width: 26, duration: '2.8s', delay: '-1.5s', sway: '-14px', spinStart: '0deg', spinMid: '-180deg', spinEnd: '-360deg' },
+];
 
 export default function CartDrawer() {
   const router = useRouter();
@@ -15,9 +46,7 @@ export default function CartDrawer() {
     removeFromCart, 
     updateQuantity, 
     cartSubtotal, 
-    cartDiscount, 
-    promoDiscount,
-    milestoneDiscount,
+    cartItemCount,
     promoCode, 
     products,
     addToCart,
@@ -27,7 +56,14 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const finalTotal = Math.max(0, cartSubtotal - cartDiscount);
+  const rewards = getCartRewards(cartSubtotal, cartItemCount);
+  const { promoDiscount, milestoneDiscount, shippingFee, total: finalTotal } = computeTotals(
+    cartSubtotal,
+    cartItemCount,
+    promoCode || undefined,
+    'standard'
+  );
+  const rewardProgress = Math.min(100, Math.round((cartItemCount / 3) * 100));
 
   // Cross-sell: in-stock items not in the bag, bestsellers first.
   const cartProductIds = new Set(cart.map((i) => i.product.id));
@@ -41,6 +77,29 @@ export default function CartDrawer() {
     .sort((a, b) => a.score - b.score || a.p.price - b.p.price)
     .slice(0, 6)
     .map((r) => r.p);
+
+  const totalQty = cart.reduce((s, i) => s + i.quantity, 0);
+  const isMoneyShower = totalQty > 6;
+  const cartReaction =
+    totalQty > 6
+      ? {
+          text: 'Paisa hi paisa! Poori dukaan hi le lo fir!',
+          src: '/images/memes/ambani-level.jpg',
+        }
+      : totalQty >= 3
+      ? {
+          text: '10% off unlocked! Ab toh rukna mat, boss!',
+          src: '/images/memes/fresh-maal.jpg',
+        }
+      : totalQty === 2
+      ? {
+          text: 'Aap toh bohot ameer ho, ye bhi le lo fir!',
+          src: '/images/memes/bohot-ameer.jpg?v=2',
+        }
+      : {
+          text: 'Ek aur le lo, bhaiya / bhabhi?',
+          src: '/images/memes/ek-aur-le-lo.jpg',
+        };
 
   const proceedToCheckout = () => {
     setIsCartOpen(false);
@@ -66,6 +125,33 @@ export default function CartDrawer() {
           animation: 'slideInRight 0.3s var(--ease-luxury) forwards'
         }}
       >
+        {/* Money Shower Overlay (triggers after 6 items) */}
+        {isMoneyShower && (
+          <div className="money-shower-overlay" aria-hidden="true">
+            {MONEY_SHOWER_PIECES.map((piece, idx) => (
+              <img
+                key={idx}
+                src={piece.src}
+                alt=""
+                className="money-shower-piece"
+                style={
+                  {
+                    left: piece.left,
+                    width: `${piece.width}px`,
+                    height: 'auto',
+                    animationDuration: piece.duration,
+                    animationDelay: piece.delay,
+                    '--sway': piece.sway,
+                    '--spin-start': piece.spinStart,
+                    '--spin-mid': piece.spinMid,
+                    '--spin-end': piece.spinEnd,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </div>
+        )}
+
         {/* Drawer Header */}
         <div
           style={{
@@ -86,10 +172,10 @@ export default function CartDrawer() {
                 color: 'var(--text-primary)'
               }}
             >
-              Your Shopping Bag
+              Your Bag, Boss
             </h2>
             <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              {cart.length === 0 ? 'Bag is empty' : `${cart.reduce((s, i) => s + i.quantity, 0)} ${cart.reduce((s, i) => s + i.quantity, 0) === 1 ? 'item' : 'items'}`}
+              {cart.length === 0 ? 'Nothing packed yet' : `${cart.reduce((s, i) => s + i.quantity, 0)} ${cart.reduce((s, i) => s + i.quantity, 0) === 1 ? 'piece' : 'pieces'}`}
             </p>
           </div>
           <button
@@ -101,6 +187,52 @@ export default function CartDrawer() {
             <X size={20} />
           </button>
         </div>
+
+        {/* Bundle & Free Shipping Progress Banner */}
+        {cart.length > 0 && (
+          <div
+            style={{
+              padding: '0.8rem 1.5rem',
+              backgroundColor: rewards.discountPct > 0 ? '#EDF7F1' : '#FFF8ED',
+              borderBottom: '1px solid var(--border-subtle)'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.78rem', color: 'var(--text-primary)', lineHeight: 1.35 }}>
+              {rewards.discountPct > 0 ? (
+                <CheckCircle2 size={15} color="#1F7A4D" style={{ flexShrink: 0 }} />
+              ) : (
+                <Truck size={15} color="var(--color-fire)" style={{ flexShrink: 0 }} />
+              )}
+              <span>
+                {cartItemCount < 2 ? (
+                  <>Toss in <strong>1 more lighter</strong> and shipping&apos;s on me · Grab <strong>2 more</strong> for <strong>10% off + FREE shipping</strong></>
+                ) : cartItemCount === 2 ? (
+                  <><strong>Shipping&apos;s on me!</strong> Take <strong>1 more lighter</strong> and I&apos;ll knock <strong>10% off</strong> the whole lot</>
+                ) : (
+                  <><strong>Done deal—10% off + FREE shipping</strong> on the house!</>
+                )}
+              </span>
+            </div>
+            <div
+              style={{
+                marginTop: '0.5rem',
+                height: '5px',
+                borderRadius: '999px',
+                backgroundColor: 'rgba(17, 17, 17, 0.1)',
+                overflow: 'hidden'
+              }}
+            >
+              <div
+                style={{
+                  width: `${rewardProgress}%`,
+                  height: '100%',
+                  backgroundColor: rewards.discountPct > 0 ? '#1F7A4D' : 'var(--color-fire)',
+                  transition: 'width 0.25s ease'
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Items List */}
         <div
@@ -125,26 +257,26 @@ export default function CartDrawer() {
                 padding: '3rem 1rem'
               }}
             >
-              <div
-                style={{
-                  width: '64px',
-                  height: '64px',
-                  borderRadius: '50%',
-                  backgroundColor: '#FFF1EA',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: '1rem'
-                }}
-              >
-                <Flame size={24} color="var(--color-fire)" />
-              </div>
               <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', marginBottom: '0.5rem' }}>
-                Your bag is as empty as a summer-vacation diary
+                Bag khaali hai, friend
               </h3>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.5rem', maxWidth: '280px' }}>
-                Add a little 90s spark: jet-flame and flip-top lighters with vintage matchbox art.
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem', maxWidth: '280px' }}>
+                Come look at what&apos;s on the table—solid metal jet-flame and flip-top lighters wrapped in vintage matchbox art.
               </p>
+              <img
+                src="/images/memes/empty-cart.jpg"
+                alt=""
+                aria-hidden="true"
+                style={{
+                  width: '124px',
+                  height: '124px',
+                  objectFit: 'cover',
+                  objectPosition: 'center 20%',
+                  borderRadius: '14px',
+                  transform: 'rotate(-3deg)',
+                  marginBottom: '1.5rem',
+                }}
+              />
               <button
                 onClick={() => {
                   setIsCartOpen(false);
@@ -152,7 +284,7 @@ export default function CartDrawer() {
                 }}
                 className="btn-primary"
               >
-                Explore Collections
+                See What&apos;s on the Table
               </button>
             </div>
           ) : (
@@ -277,11 +409,35 @@ export default function CartDrawer() {
             ))
           )}
 
-          {cart.length > 0 && recommendations.length > 0 && (
+          {cart.length > 0 && (
             <div>
-              <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', fontWeight: 600, marginBottom: '0.2rem' }}>
-                Add to Your Collection
+              <p
+                key={cartReaction.text}
+                style={{
+                  fontFamily: 'var(--font-serif)',
+                  fontSize: '1.05rem',
+                  fontWeight: 600,
+                  marginBottom: '0.2rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.55rem',
+                }}
+              >
+                <span>{cartReaction.text}</span>
+                <img
+                  src={cartReaction.src}
+                  alt=""
+                  aria-hidden="true"
+                  style={{
+                    width: '48px',
+                    height: '48px',
+                    objectFit: 'cover',
+                    borderRadius: '8px',
+                    flexShrink: 0,
+                  }}
+                />
               </p>
+              {recommendations.length > 0 && (
               <div style={{ display: 'flex', gap: '0.75rem', overflowX: 'auto', paddingBottom: '0.5rem', marginTop: '0.6rem' }}>
                 {recommendations.map((p) => (
                   <div key={p.id} style={{ width: '128px', flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
@@ -320,6 +476,7 @@ export default function CartDrawer() {
                   </div>
                 ))}
               </div>
+              )}
             </div>
           )}
         </div>
@@ -346,11 +503,17 @@ export default function CartDrawer() {
                 </div>
               )}
               {milestoneDiscount > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--color-earth-brown)' }}>
-                  <span>Milestone Reward</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#1F7A4D', fontWeight: 600 }}>
+                  <span>Bundle Offer ({Math.round(rewards.discountPct * 100)}% off)</span>
                   <span>- {formatPrice(milestoneDiscount)}</span>
                 </div>
               )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                <span>Shipping</span>
+                <span style={{ color: shippingFee === 0 ? '#1F7A4D' : undefined, fontWeight: shippingFee === 0 ? 600 : undefined }}>
+                  {shippingFee === 0 ? 'FREE' : formatPrice(shippingFee)}
+                </span>
+              </div>
               <div
                 style={{
                   display: 'flex',
@@ -401,7 +564,7 @@ export default function CartDrawer() {
               }}
             >
               <ShieldCheck size={13} color="#1F7A4D" />
-              <span>Insured shipping · 7-day easy returns</span>
+              <span>Insured delivery · 7-day easy returns if unused</span>
             </div>
           </div>
         )}

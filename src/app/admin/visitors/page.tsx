@@ -32,6 +32,7 @@ interface Lead {
   phone: string;
   name?: string;
   source: string;
+  marketingOptIn?: boolean;
   whatsappOptIn: boolean;
   country: string;
   policyVersion: string;
@@ -155,8 +156,17 @@ export default function AdminVisitorsPage() {
   const exportLeads = () => {
     if (!data) return;
     downloadCsv(`chikchik-phone-leads-${new Date().toISOString().slice(0, 10)}.csv`, [
-      ['Phone', 'Name', 'WhatsApp opt-in', 'Source', 'Country', 'Consent given', 'Policy version'],
-      ...data.leads.map((l) => [l.phone, l.name || '', l.whatsappOptIn ? 'Yes' : 'No', l.source, l.country, new Date(l.t).toISOString(), l.policyVersion])
+      ['Phone', 'Name', 'Ping allowed', 'WhatsApp opt-in', 'Source', 'Country', 'Saved at', 'Policy version'],
+      ...data.leads.map((l) => [
+        l.phone,
+        l.name || '',
+        l.marketingOptIn === false ? 'No (Do not ping)' : 'Yes',
+        l.whatsappOptIn ? 'Yes' : 'No',
+        l.source,
+        l.country,
+        new Date(l.t).toISOString(),
+        l.policyVersion
+      ])
     ]);
   };
 
@@ -290,7 +300,11 @@ export default function AdminVisitorsPage() {
                         <td className={styles.mono}>{l.phone}</td>
                         <td>{l.name || <span className={styles.muted}>—</span>}</td>
                         <td>
-                          <Badge tone={l.whatsappOptIn ? 'good' : 'neutral'}>{l.whatsappOptIn ? 'WhatsApp + SMS' : 'SMS'}</Badge>
+                          {l.marketingOptIn === false ? (
+                            <Badge tone="warning">Do not ping</Badge>
+                          ) : (
+                            <Badge tone={l.whatsappOptIn ? 'good' : 'neutral'}>{l.whatsappOptIn ? 'WhatsApp + SMS' : 'SMS'}</Badge>
+                          )}
                         </td>
                         <td>{countryName(l.country)}</td>
                         <td>

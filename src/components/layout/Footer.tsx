@@ -15,10 +15,10 @@ export default function Footer() {
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !email.includes('@')) {
-      showToast('Please enter a valid email address', 'error');
+      showToast('Drop a proper email address, friend', 'error');
       return;
     }
-    showToast('You’re on the mailing list. Stay tuned!', 'success');
+    showToast('You’re on my list—I’ll shout when fresh pieces land!', 'success');
     setEmail('');
   };
 
@@ -56,9 +56,9 @@ export default function Footer() {
           </div>
 
           <div className={styles.subscribe}>
-            <p className={styles.heading}>Stay in the loop</p>
+            <p className={styles.heading}>Stranger mat bano—Stay in Touch</p>
             <p className={styles.subscribeCopy}>
-              Join the Chikchik mailing list for new launches, drops and sales.
+              Leave your email and I&rsquo;ll shout first whenever fresh lighters hit the table.
             </p>
             <form onSubmit={handleSubscribe} className={styles.form} noValidate>
               <label htmlFor="footer-email" className={styles.srOnly}>
@@ -68,7 +68,7 @@ export default function Footer() {
                 id="footer-email"
                 type="email"
                 autoComplete="email"
-                placeholder="Email address"
+                placeholder="Your email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className={styles.input}
@@ -82,8 +82,12 @@ export default function Footer() {
 
         <div className={styles.bottom}>
           <span>© {new Date().getFullYear()} Chikchik. All rights reserved.</span>
-          <span>Designer lighters with a 90s soul · Free shipping across India</span>
+          <span>Solid metal lighters with a 90s soul · Take 2: shipping&rsquo;s on me · Take 3+: 10% off</span>
         </div>
+
+        <p className={styles.disclaimer}>
+          Disclaimer: All memes and jokes on this site are strictly for entertainment only—please don&rsquo;t take them seriously. But buy the products seriously.
+        </p>
       </div>
     </footer>
   );

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, X, ArrowUpRight, Flame } from 'lucide-react';
+import { Search, X, ArrowUpRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 
 export default function SearchModal() {
@@ -26,14 +26,6 @@ export default function SearchModal() {
         );
       });
 
-  // Suggest only materials that are actually in the catalogue, most-stocked first
-  const fabricCounts = products.reduce<Record<string, number>>((acc, p) => {
-    const key = p.fabric.split(',')[0].replace(/\s*\(.*\)/, '').trim();
-    if (key) acc[key] = (acc[key] || 0) + 1;
-    return acc;
-  }, {});
-  const popularSearches = ['Flip-top', 'Gift', ...Object.keys(fabricCounts).sort((a, b) => fabricCounts[b] - fabricCounts[a]).slice(0, 6)];
-
   // On a product page, recommend pieces like the one being viewed; elsewhere, bestsellers and new arrivals
   const currentSlug = pathname.startsWith('/product/') ? decodeURIComponent(pathname.split('/')[2] || '') : '';
   const current = products.find((p) => p.slug === currentSlug);
@@ -43,7 +35,7 @@ export default function SearchModal() {
       ? (p.fabric === current.fabric ? 2 : 0) + (Math.abs(p.price - current.price) <= current.price * 0.3 ? 1 : 0)
       : (p.isBestseller ? 2 : 0) + (p.isNewArrival ? 1 : 0);
   const recommended = [...available].sort((a, b) => score(b) - score(a)).slice(0, 6);
-  const recommendedTitle = current ? 'Similar to this piece' : 'Recommended for you';
+  const recommendedTitle = current ? 'If you like this one, look at these' : 'My top picks for you';
 
   const renderProduct = (product: (typeof products)[number]) => (
     <Link
@@ -113,7 +105,7 @@ export default function SearchModal() {
   };
 
   const recommendations = recommended.length > 0 && (
-    <div style={{ order: current ? -1 : 0, marginTop: current ? 0 : '1.75rem', marginBottom: current ? '1.75rem' : 0 }}>
+    <div>
       <p style={sectionLabel}>{recommendedTitle}</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>{recommended.map(renderProduct)}</div>
     </div>
@@ -151,7 +143,7 @@ export default function SearchModal() {
           <Search size={22} color="var(--text-secondary)" />
           <input
             type="text"
-            placeholder="Search lighters, finishes, materials…"
+            placeholder="Tell me what you’re looking for—Road King, flip-top, jet…"
             aria-label="Search products"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -194,31 +186,6 @@ export default function SearchModal() {
         <div style={{ overflowY: 'auto', padding: '1.5rem' }}>
           {searchQuery.trim() === '' ? (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <p style={sectionLabel}>Popular searches</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
-                {popularSearches.map((term) => (
-                  <button
-                    key={term}
-                    onClick={() => setSearchQuery(term)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      padding: '0.5rem 1rem',
-                      backgroundColor: 'var(--bg-subtle)',
-                      borderRadius: 'var(--radius-full)',
-                      fontSize: '0.82rem',
-                      color: 'var(--text-primary)',
-                      transition: 'all 0.2s ease'
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-sand)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-subtle)')}
-                  >
-                    <Flame size={12} color="var(--color-fire)" />
-                    <span>{term}</span>
-                  </button>
-                ))}
-              </div>
               {recommendations}
             </div>
           ) : (
@@ -232,12 +199,12 @@ export default function SearchModal() {
               {filteredProducts.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '2.5rem 1rem' }}>
                   <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', marginBottom: '0.5rem' }}>
-                    No creations found for &quot;{searchQuery}&quot;
+                    Nothing on the table matches &quot;{searchQuery}&quot;
                   </p>
                   <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                    Try a design, like &quot;{popularSearches[2] || 'road king'}&quot; or &quot;flip-top&quot;
+                    Try asking for &quot;road king&quot;, &quot;wrestler&quot;, or &quot;flip-top&quot;
                   </p>
-                  <div style={{ textAlign: 'left' }}>{recommendations}</div>
+                  <div style={{ textAlign: 'left', marginTop: '1.75rem' }}>{recommendations}</div>
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

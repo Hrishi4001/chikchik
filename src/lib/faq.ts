@@ -12,42 +12,42 @@ export const FAQ_GROUPS: { heading: string; items: Faq[] }[] = [
   {
     heading: 'Orders & Payments',
     items: [
-      { q: 'How do I place an order?', a: 'Choose your product, add it to your bag and proceed to checkout. Enter your shipping details, pick a payment method and confirm. You will receive an order confirmation by SMS/email.' },
-      { q: 'Which payment methods do you accept?', a: 'We accept UPI, credit and debit cards, net banking and popular wallets through our secure payment gateway.' },
-      { q: 'Can I cancel or change my order?', a: `You can cancel or change an order before it is dispatched by messaging us on WhatsApp at ${LEGAL.whatsapp}.` },
+      { q: 'How do I order?', a: 'Pick the lighter you want, toss it in your bag, and head to checkout. Drop your address, pay however you like, and I’ll send your confirmation straight over SMS/email.' },
+      { q: 'How can I pay?', a: 'UPI, credit or debit cards, net banking, and all the usual wallets—all handled through our secure checkout.' },
+      { q: 'Can I change or cancel my order?', a: `Sure—just ping me on WhatsApp at ${LEGAL.whatsapp} before I hand your parcel to the courier.` },
     ],
   },
   {
     heading: 'Shipping & Delivery',
     items: [
-      { q: 'How much does shipping cost?', a: `Standard shipping is free on all orders across India. Priority Delivery is available for ${inr(LEGAL.expressShippingFee)}.`, link: { href: '/pages/shipping-policy', label: 'Read the Shipping Policy' } },
-      { q: 'How long will my order take to arrive?', a: 'Ready-to-ship orders are dispatched within 1–2 business days and usually arrive within 3–7 business days.' },
-      { q: 'How can I track my order?', a: 'Once your order ships, we send the courier name and tracking number by SMS/email so you can follow it until delivery.' },
-      { q: 'Do you ship internationally?', a: `We currently ship across India. For international orders, please contact us on WhatsApp at ${LEGAL.whatsapp} before ordering.` },
+      { q: 'What do you charge for shipping?', a: `Standard shipping is ${inr(LEGAL.standardShippingFee)} if you’re taking one lighter. Take ${LEGAL.freeShippingMinQty} or more and shipping’s on me. Take ${LEGAL.bundleDiscountMinQty} or more and I’ll knock ${LEGAL.bundleDiscountPct}% off on top of free shipping. In a rush? Priority Delivery is ${inr(LEGAL.expressShippingFee)}.`, link: { href: '/pages/shipping-policy', label: 'Read the full Shipping Policy' } },
+      { q: 'How fast will it reach me?', a: 'I pack and dispatch ready stock within 1–2 working days, and it usually lands at your door in 3–7 working days.' },
+      { q: 'How do I track my parcel?', a: 'The moment it leaves my desk, I’ll send you the courier name and tracking link on SMS/email so you can watch it all the way home.' },
+      { q: 'Do you ship outside India?', a: `Right now I ship all across India. If you’re ordering from abroad, message me on WhatsApp at ${LEGAL.whatsapp} first and let’s work it out.` },
     ],
   },
   {
     heading: 'Products & Gifting',
     items: [
-      { q: 'What are your lighters made of?', a: 'Our lighters have solid metal bodies with a full-wrap matte print of a vintage matchbox label. The material and finish are listed on every product page.' },
-      { q: 'Do your lighters come filled?', a: 'Check the Care & safety section on each product page for whether it ships filled and which fuel or refill to use.' },
-      { q: 'Can I buy a lighter as a gift?', a: 'Yes. Every lighter comes in a gift-ready box. Message us on WhatsApp if you need help picking a design.' },
-      { q: 'Is there an age limit?', a: 'Yes. Our lighters are sold only to customers aged 18 and above.' },
+      { q: 'What are these lighters made of?', a: 'Proper solid metal bodies—none of that disposable plastic—wrapped full-body in matte or gloss prints of vintage matchbox and street art. Exact finish is listed right on each lighter’s page.' },
+      { q: 'Do they come filled with fuel?', a: 'Check the Care & safety tab on the product page—I list right there whether it ships filled and which refill to pick up.' },
+      { q: 'Are they good for gifting?', a: 'Oh, they’re made for it. Every single lighter comes in a gift-ready box. Not sure which one fits your friend? Ping me on WhatsApp and I’ll help you pick.' },
+      { q: 'Any age limit?', a: 'Yes, friend—I only sell lighters to folks aged 18 and above.' },
     ],
   },
   {
     heading: 'Returns & Exchanges',
     items: [
-      { q: 'What is your return policy?', a: `For safety reasons, lighters that have been filled, lit or used cannot be returned. Unused lighters in their original packaging can be returned within ${LEGAL.returnWindowDays} days of delivery.`, link: { href: '/pages/return-exchange-policy', label: 'Read the Return & Exchange Policy' } },
-      { q: 'How long do refunds take?', a: 'Refunds for prepaid orders reach your original payment method within 5–7 business days after the returned item passes quality check.' },
-      { q: 'What if I receive a damaged or wrong item?', a: 'Tell us within 48 hours of delivery with photos (an unboxing video helps). We will send a free replacement or a full refund.' },
+      { q: 'What’s your return policy?', a: `For safety reasons, once a lighter’s been filled, lit, or used, I can’t take it back. If it’s unused and still in its original box, you can send it back within ${LEGAL.returnWindowDays} days of delivery.`, link: { href: '/pages/return-exchange-policy', label: 'Read the Return & Exchange Policy' } },
+      { q: 'How long do refunds take?', a: 'Once your returned lighter passes a quick check at my end, your refund lands back in your original payment account in 5–7 working days.' },
+      { q: 'What if it arrives damaged or I got the wrong one?', a: 'Message me within 48 hours of delivery with a few photos (an unboxing clip helps loads). I’ll send you a fresh replacement or give you a full refund, no drama.' },
     ],
   },
   {
     heading: 'Care & Safety',
     items: [
-      { q: 'How should I store my lighter?', a: 'Keep it in a cool, dry place away from direct sunlight, heat and flammable materials, and out of reach of children.' },
-      { q: 'How do I keep the print looking new?', a: 'Wipe your lighter with a soft, dry cloth and avoid keeping it loose with keys or coins, which can scratch the printed finish.' },
+      { q: 'How should I store it?', a: 'Keep it somewhere cool and dry, away from harsh sun, heat, and anything flammable—and definitely out of reach of kids.' },
+      { q: 'How do I keep the print looking sharp?', a: 'Give it a quick wipe with a soft, dry cloth now and then, and try not to toss it in the same pocket as your keys and coins—they’ll scratch up the art.' },
     ],
   },
 ];

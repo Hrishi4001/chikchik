@@ -106,11 +106,13 @@ export async function openRazorpayCheckout(opts: {
   gatewayOrderId: string;
   amount: number; // paise
   description: string;
-  prefill: { name: string; email: string; contact: string };
+  prefill?: { name?: string; email?: string; contact?: string };
   oneClick?: boolean;
   showCoupons?: boolean;
 }): Promise<GatewaySuccess> {
   await loadRazorpayScript();
+  const hasPrefill = Boolean(opts.prefill && (opts.prefill.name || opts.prefill.email || opts.prefill.contact));
+  const hasCustomerDetails = Boolean(opts.prefill && (opts.prefill.contact || opts.prefill.email));
   return new Promise((resolve, reject) => {
     const rzp = new window.Razorpay!({
       key: opts.keyId,
@@ -119,14 +121,16 @@ export async function openRazorpayCheckout(opts: {
       currency: 'INR',
       name: 'Chikchik',
       description: opts.description,
-      prefill: opts.prefill,
+      ...(hasPrefill && { prefill: opts.prefill }),
       ...(opts.oneClick && {
         one_click_checkout: true,
         show_coupons: opts.showCoupons ?? false,
-        customer_details: {
-          contact: opts.prefill.contact,
-          ...(opts.prefill.email && { email: opts.prefill.email })
-        }
+        ...(hasCustomerDetails && {
+          customer_details: {
+            ...(opts.prefill?.contact && { contact: opts.prefill.contact }),
+            ...(opts.prefill?.email && { email: opts.prefill.email })
+          }
+        })
       }),
       theme: { color: '#EA5B29' },
       handler: (resp: { razorpay_payment_id: string; razorpay_signature: string }) =>

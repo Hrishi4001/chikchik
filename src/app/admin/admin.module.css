@@ -806,3 +806,169 @@
   opacity: 0.35;
   cursor: default;
 }
+
+/* Custom lighter designs gallery & lightbox */
+.designGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.designCard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--a-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--a-surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.designCard:hover {
+  border-color: var(--a-muted);
+  box-shadow: 0 4px 14px rgba(43, 36, 24, 0.06);
+}
+
+.designPreviewBtn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: none;
+  background: var(--a-bg);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.designPreviewBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.designPreviewBtn:hover img {
+  transform: scale(1.03);
+}
+
+.designBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.85rem;
+  flex: 1;
+}
+
+.designMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.82rem;
+}
+
+.designMeta strong {
+  color: var(--a-ink);
+  word-break: break-word;
+}
+
+.designMeta a {
+  color: var(--a-ink-2);
+  word-break: break-all;
+}
+
+.designMeta a:hover {
+  color: var(--a-brand);
+  text-decoration: underline;
+}
+
+.designNote {
+  font-size: 0.82rem;
+  color: var(--a-ink);
+  background: var(--a-bg);
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  margin: 0.15rem 0;
+  word-break: break-word;
+}
+
+.designFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--a-border);
+}
+
+.designActions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.designStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.85rem;
+}
+
+.lightboxBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(17, 17, 17, 0.78);
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+.lightboxPanel {
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--a-surface);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.lightboxHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--a-border);
+}
+
+.lightboxImageWrap {
+  background: var(--a-bg);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow: auto;
+  max-height: 62vh;
+}
+
+.lightboxImageWrap img {
+  max-width: 100%;
+  max-height: 58vh;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.lightboxDetails {
+  padding: 0.9rem 1.1rem;
+  border-top: 1px solid var(--a-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+}

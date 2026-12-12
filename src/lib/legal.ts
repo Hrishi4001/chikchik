@@ -4,14 +4,16 @@ import { CART_MILESTONES, EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from './
 export const LEGAL = {
   brand: 'Chikchik',
   website: 'chikchik.club',
-  whatsapp: '+91 9663211070',
-  email: 'hello@chikchik.in',
+  whatsapp: '+91 7892683961',
+  email: 'info@chikchik.club',
   address: 'India', // TODO: registered business address
   jurisdiction: 'India', // TODO: city for courts' jurisdiction, e.g. "Hyderabad, Telangana"
   grievanceOfficer: 'Customer Care Team', // TODO: name of Grievance Officer (IT Rules 2021 / DPDP Act 2023)
   lastUpdated: '7 October 2026',
-  // Same threshold the cart and server use to waive shipping
-  freeShippingThreshold: CART_MILESTONES.find((m) => m.freeShipping)!.threshold,
+  // Same thresholds the cart and server use to waive shipping & apply bundle discounts
+  freeShippingMinQty: CART_MILESTONES.find((m) => m.freeShipping)!.minQuantity,
+  bundleDiscountMinQty: CART_MILESTONES.find((m) => m.discountPct > 0)!.minQuantity,
+  bundleDiscountPct: Math.round(CART_MILESTONES.find((m) => m.discountPct > 0)!.discountPct * 100),
   standardShippingFee: STANDARD_SHIPPING_FEE,
   expressShippingFee: EXPRESS_SHIPPING_FEE,
   returnWindowDays: 7,

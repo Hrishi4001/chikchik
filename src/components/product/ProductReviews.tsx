@@ -29,11 +29,11 @@ export default function ProductReviews({ product, reviews, onSubmit }: Props) {
   const validate = () => {
     const next: typeof errors = {};
     const email = form.email.trim().toLowerCase();
-    if (form.author.trim().length < 2) next.author = 'Please enter your name';
-    if (!email) next.email = 'Email is required';
-    else if (!EMAIL_RE.test(email)) next.email = 'Enter a valid email address (e.g. name@example.com)';
-    if (form.rating < 1) next.rating = 'Please select a rating';
-    if (form.comment.trim().length < 10) next.comment = 'Review must be at least 10 characters';
+    if (form.author.trim().length < 2) next.author = 'Tell me your name first';
+    if (!email) next.email = 'Drop your email too';
+    else if (!EMAIL_RE.test(email)) next.email = 'That email looks off (try name@example.com)';
+    if (form.rating < 1) next.rating = 'Tap a star rating first';
+    if (form.comment.trim().length < 10) next.comment = 'Write at least 10 characters, friend';
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -62,7 +62,7 @@ export default function ProductReviews({ product, reviews, onSubmit }: Props) {
     setForm(EMPTY_FORM);
     setErrors({});
     setIsFormOpen(false);
-    showToast('Thank you! Your review has been posted.', 'success');
+    showToast('Appreciate it! Your review is up on the board.', 'success');
   };
 
   const update = (field: keyof typeof EMPTY_FORM, value: string | number) => {
@@ -85,13 +85,13 @@ export default function ProductReviews({ product, reviews, onSubmit }: Props) {
             </span>
           </>
         ) : (
-          <span style={{ color: '#5C5852', fontSize: '0.85rem' }}>No reviews yet. Be the first to review this piece.</span>
+          <span style={{ color: '#5C5852', fontSize: '0.85rem' }}>Nobody&apos;s reviewed this one yet—go on, be the first to tell folks how it feels.</span>
         )}
       </div>
 
       {!isFormOpen && (
         <button type="button" className="reviews-cta" onClick={() => setIsFormOpen(true)} style={{ marginBottom: '1rem' }}>
-          Write a Review
+          Leave a Review
         </button>
       )}
 

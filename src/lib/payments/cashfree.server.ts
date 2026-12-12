@@ -51,13 +51,14 @@ export interface CashfreeOrder {
 export async function createCashfreeOrder(input: {
   orderId: string; // our gateway order id: alphanumeric, '_' or '-', max 45 chars
   amount: number; // rupees
-  customer: { id: string; name: string; email: string; phone: string };
+  customer: { id: string; name: string; email: string; phone?: string };
   returnUrl?: string;
   notifyUrl?: string;
   note?: string;
   /** Hand address collection, OTP login and payment to Cashfree One Click Checkout. */
   oneClick?: { cartItems: CashfreeCartItem[] };
 }): Promise<CashfreeOrder> {
+  const cleanPhone = input.customer.phone?.replace(/\D/g, '').slice(-10);
   const res = await fetch(`${apiBase()}/orders`, {
     method: 'POST',
     headers: headers(input.oneClick ? OCC_API_VERSION : API_VERSION),
@@ -67,9 +68,9 @@ export async function createCashfreeOrder(input: {
       order_currency: 'INR',
       customer_details: {
         customer_id: input.customer.id,
-        customer_name: input.customer.name,
-        customer_email: input.customer.email,
-        customer_phone: input.customer.phone.replace(/\D/g, '').slice(-10)
+        ...(input.customer.name && { customer_name: input.customer.name }),
+        ...(input.customer.email && { customer_email: input.customer.email }),
+        ...(cleanPhone && { customer_phone: cleanPhone })
       },
       order_meta: {
         ...(input.returnUrl && { return_url: input.returnUrl }),

@@ -20,7 +20,7 @@ export default function FaqPage() {
   };
 
   return (
-    <PageShell title="Frequently Asked Questions" currentHref="/pages/faq">
+    <PageShell title="Sawaal Jawaab — FAQs" currentHref="/pages/faq">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <FaqGroups />
       <ContactNote />

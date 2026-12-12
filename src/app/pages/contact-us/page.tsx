@@ -18,10 +18,10 @@ export default function ContactUsPage() {
   ];
 
   return (
-    <PageShell title="Contact Us" currentHref="/pages/contact-us">
+    <PageShell title="Bolo—Talk to Me" currentHref="/pages/contact-us">
       <p style={{ marginBottom: '2rem' }}>
-        Have a question about an order, a finish, or which lighter makes the right gift? We&rsquo;re happy to help. Reach us directly or send a message
-        below — we usually reply within one business day (Monday–Saturday, 10 AM–7 PM IST).
+        Got a question about your order, a finish, or which lighter makes the best gift? Just shout—ping me straight on WhatsApp or drop a message
+        below. I usually get back to you within a working day (Monday–Saturday, 10 AM–7 PM IST).
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2.5rem' }}>
@@ -38,7 +38,7 @@ export default function ContactUsPage() {
         ))}
       </div>
 
-      <h2 style={{ fontFamily: 'var(--font-heading-family)', fontSize: '1.2rem', fontWeight: 500, marginBottom: '1rem' }}>Send Us a Message</h2>
+      <h2 style={{ fontFamily: 'var(--font-heading-family)', fontSize: '1.2rem', fontWeight: 500, marginBottom: '1rem' }}>Drop Me a Message, Yaar</h2>
       <ContactForm />
     </PageShell>
   );

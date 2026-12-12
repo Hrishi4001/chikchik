@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import type { Order } from '@/lib/types';
-import { EXPRESS_SHIPPING_FEE, computeTotals } from '@/lib/cartRewards';
+import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE, computeTotals } from '@/lib/cartRewards';
 import {
   openCashfreeCheckout,
   openRazorpayCheckout,
@@ -60,6 +60,7 @@ export default function CheckoutPage() {
   const {
     cart,
     cartSubtotal,
+    cartItemCount,
     promoCode,
     unavailableItems,
     removeFromCart,
@@ -108,7 +109,14 @@ export default function CheckoutPage() {
   const fallbackPinInfo = /^\d{6}$/.test(pincode) ? checkPincode(pincode) : null;
   const pinInfo = livePinInfo?.pincode === pincode ? livePinInfo : fallbackPinInfo;
   const hasStitching = cart.some((i) => i.selectedStitching && i.selectedStitching.price > 0);
-  const { promoDiscount, milestoneDiscount, shippingFee: shippingCost, total: grandTotal } = computeTotals(cartSubtotal, promoCode, shippingMethod);
+  const {
+    promoDiscount,
+    milestoneDiscount,
+    discountPct,
+    freeShipping,
+    shippingFee: shippingCost,
+    total: grandTotal
+  } = computeTotals(cartSubtotal, cartItemCount, promoCode, shippingMethod);
   const transitDays = (pinInfo?.days ?? 4) + (shippingMethod === 'express' ? 0 : 2) + (hasStitching ? 5 : 0);
 
   // Autofill city/state from live Delhivery serviceability (falling back to local lookup)
@@ -440,10 +448,14 @@ export default function CheckoutPage() {
                           <input type="radio" name="shippingMethod" checked={shippingMethod === 'standard'} onChange={() => setShippingMethod('standard')} style={{ accentColor: 'var(--text-primary)' }} />
                           <span>
                             <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600 }}>Standard Insured Delivery</span>
-                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Free across India</span>
+                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                              {freeShipping ? 'Free on 2+ lighters' : 'Free when you buy 2+ lighters'}
+                            </span>
                           </span>
                         </span>
-                        <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>FREE</span>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: freeShipping ? '#1F7A4D' : undefined }}>
+                          {freeShipping ? 'FREE' : formatPrice(STANDARD_SHIPPING_FEE)}
+                        </span>
                       </label>
                       <label style={optionStyle(shippingMethod === 'express')}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
@@ -548,8 +560,8 @@ export default function CheckoutPage() {
                 </div>
               )}
               {milestoneDiscount > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  <span>Milestone Reward</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#1F7A4D', fontWeight: 600 }}>
+                  <span>Bundle Offer ({Math.round(discountPct * 100)}% off)</span>
                   <span>- {formatPrice(milestoneDiscount)}</span>
                 </div>
               )}

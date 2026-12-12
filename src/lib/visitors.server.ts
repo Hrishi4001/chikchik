@@ -38,6 +38,8 @@ export interface Lead {
   phone: string;
   name?: string;
   source: string;
+  /** False when the visitor submitted their number without ticking the ping/marketing box. */
+  marketingOptIn?: boolean;
   whatsappOptIn: boolean;
   country: string;
   policyVersion: string;

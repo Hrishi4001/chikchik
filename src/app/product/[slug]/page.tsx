@@ -9,7 +9,7 @@ interface PageProps {
 }
 
 const SITE_URL = 'https://chikchik.club';
-const GOOGLE_PRODUCT_CATEGORY = 'Home & Garden > Smoking Accessories > Lighters';
+const GOOGLE_PRODUCT_CATEGORY = 'Hardware > Tools > Lighters & Matches';
 const absolute = (src: string) => (src.startsWith('http') ? src : `${SITE_URL}${src}`);
 
 // Search snippets cut off around 160 characters; end on a whole word
@@ -59,7 +59,7 @@ function productJsonLd(product: Product) {
   const inStock = product.inStock && product.stockCount > 0;
   const sku = product.id.toUpperCase();
   const hasCompareAt = !!product.compareAtPrice && product.compareAtPrice > product.price;
-  const shippingFee = product.price >= LEGAL.freeShippingThreshold ? 0 : LEGAL.standardShippingFee;
+  const shippingFee = LEGAL.standardShippingFee;
   const validFrom = new Date().toISOString().slice(0, 10);
   const priceValidUntil = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
 
@@ -114,7 +114,7 @@ function productJsonLd(product: Product) {
             shippingRate: { '@type': 'MonetaryAmount', currency: 'INR', value: shippingFee.toFixed(2) },
             deliveryTime: {
               '@type': 'ShippingDeliveryTime',
-              handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
+              handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
               transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 7, unitCode: 'DAY' }
             }
           },

@@ -18,10 +18,10 @@ export default function WishlistPage() {
       </nav>
 
       <header style={{ marginBottom: '2rem' }}>
-        <h1 className="page-title">Wishlist</h1>
+        <h1 className="page-title">Your Saved Picks, Boss</h1>
         {wishlistProducts.length > 0 && (
           <p className="page-subtitle">
-            {wishlistProducts.length} saved {wishlistProducts.length === 1 ? 'lighter' : 'lighters'}
+            I&apos;m keeping {wishlistProducts.length} {wishlistProducts.length === 1 ? 'lighter' : 'lighters'} aside for you
           </p>
         )}
       </header>
@@ -29,12 +29,12 @@ export default function WishlistPage() {
       {wishlistProducts.length === 0 ? (
         <div className="ui-empty-state">
           <Heart size={36} color="var(--text-muted)" />
-          <h2 style={{ fontSize: '1.5rem' }}>Your wishlist is a blank slam book</h2>
+          <h2 style={{ fontSize: '1.5rem' }}>Kuch save nahi kiya yet, friend?</h2>
           <p className="page-subtitle" style={{ marginBottom: '0.75rem' }}>
-            Add your favourites here, like writing names in a friendship band.
+            Tap the heart on any lighter you fancy and I&apos;ll hold it right here for you.
           </p>
           <Link href="/shop" className="btn-primary">
-            Explore Collections
+            Come See the Table
           </Link>
         </div>
       ) : (

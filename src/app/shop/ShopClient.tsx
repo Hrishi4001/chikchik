@@ -149,8 +149,8 @@ function ShopContent() {
       <section aria-label="Products">
         {filteredProducts.length === 0 ? (
           <div className="ui-empty-state">
-            <h2 style={{ fontSize: '1.5rem' }}>No products here yet</h2>
-            <p className="page-subtitle">New designs are on the way.</p>
+            <h2 style={{ fontSize: '1.5rem' }}>Table khaali hai right now</h2>
+            <p className="page-subtitle">Fresh pieces are on their way—check back soon.</p>
           </div>
         ) : (
           <div className={columns === 3 ? 'product-grid product-grid--3' : 'product-grid'}>

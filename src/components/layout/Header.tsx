@@ -30,17 +30,34 @@ export default function Header() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // Homepage: transparent over the hero, then solid white once you scroll
+  // Homepage: transparent over the landing hero, then solid white once scrolled past it
   const isTransparent = pathname === '/' && !isScrolled;
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 20);
+    const HEADER_HEIGHT = 65;
+    const onScroll = () => {
+      if (pathname !== '/') {
+        setIsScrolled(true);
+        return;
+      }
+      const hero = document.querySelector<HTMLElement>('.matchbox-hero');
+      if (hero) {
+        setIsScrolled(hero.getBoundingClientRect().bottom <= HEADER_HEIGHT);
+      } else {
+        setIsScrolled(window.scrollY >= window.innerHeight - HEADER_HEIGHT);
+      }
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [pathname]);
+  // Transparent over hero: white logo text & icons; scrolled white header: dark ink
   const headerTextColor = isTransparent ? '#FFFFFF' : '#111111';
-  const badgeBgColor = 'var(--color-accent)';
+  const badgeBgColor = isTransparent ? '#FFFFFF' : 'var(--color-accent)';
   const badgeTextColor = '#111111';
 
   const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
@@ -125,7 +142,7 @@ export default function Header() {
               }}
             >
               <img
-                src="/images/logo.png"
+                src={isTransparent ? '/images/logo-white.png' : '/images/logo.png'}
                 alt="Chikchik"
                 className="header-logo-img"
                 width={1214}
@@ -185,7 +202,7 @@ export default function Header() {
               style={{ color: headerTextColor }}
               aria-label="Shopping Cart"
             >
-              <FlameIcon count={cartItemCount} size={20} strokeWidth={1.7} />
+              <FlameIcon count={cartItemCount} size={20} strokeWidth={1.7} color={isTransparent ? '#FFFFFF' : undefined} />
               {cartItemCount > 0 && (
                 <span
                   style={{
@@ -230,12 +247,10 @@ export default function Header() {
               <X size={22} />
             </button>
 
-            <Link href="/shop?sort=newest" className="nav-drawer-row">New Arrivals</Link>
-
-            <Link href="/shop" className="nav-drawer-row">All Lighters</Link>
+            <Link href="/shop" className="nav-drawer-row">Everything on the Table</Link>
 
             <button className="nav-drawer-row" aria-expanded={openSection === 'product'} onClick={() => toggleSection('product')}>
-              Shop by Product <ChevronRight size={20} />
+              Pick by Lighter <ChevronRight size={20} />
             </button>
             {openSection === 'product' && (
               <div className="nav-drawer-sub">
@@ -249,16 +264,12 @@ export default function Header() {
             )}
 
             <Link href="/wishlist" className="nav-drawer-row">
-              Wishlist{wishlist.length > 0 ? ` (${wishlist.length})` : ''}
+              Saved Picks{wishlist.length > 0 ? ` (${wishlist.length})` : ''}
             </Link>
-            <Link href="/pages/about-us" className="nav-drawer-row">Curious? About Us</Link>
-            <Link href="/pages/shipping-policy" className="nav-drawer-row">Shipping &amp; Delivery</Link>
-            <Link href="/pages/return-exchange-policy" className="nav-drawer-row">Returns &amp; Exchanges</Link>
-            <Link href="/pages/faq" className="nav-drawer-row">FAQ</Link>
-            <Link href="/pages/contact-us" className="nav-drawer-row">Contact Us</Link>
+            <Link href="/pages/about-us" className="nav-drawer-row">Who&apos;s Behind the Stall?</Link>
 
             <a href={`https://wa.me/${LEGAL.whatsapp.replace(/\D/g, '')}`} className="nav-drawer-whatsapp">
-              <MessageCircle size={18} strokeWidth={1.7} /> Chat on WhatsApp
+              <MessageCircle size={18} strokeWidth={1.7} /> Ping Me on WhatsApp
             </a>
           </nav>
         </>

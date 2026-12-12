@@ -93,7 +93,7 @@ async function priceCart(rawItems: PlaceOrderInput['items'], promoCode: string |
   if (promoCode) {
     const promo = PROMO_CODES[promoCode];
     if (!promo) throw new OrderError(`"${promoCode}" isn't a valid code`);
-    if (promo.firstOrderOnly) {
+    if (promo.firstOrderOnly && phone) {
       const previous = (await listOrders()).some(
         (o) => normalisePhone(o.customerPhone) === phone && (o.paymentStatus === 'Paid' || (o.paymentMethod === 'COD' && o.fulfillmentStatus !== 'Cancelled'))
       );
@@ -102,7 +102,8 @@ async function priceCart(rawItems: PlaceOrderInput['items'], promoCode: string |
   }
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const totals = computeTotals(subtotal, promoCode, shippingMethod);
+  const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
+  const totals = computeTotals(subtotal, itemCount, promoCode, shippingMethod);
   return { items, totals };
 }
 
@@ -306,13 +307,13 @@ function buildRazorpayLineItems(
 }
 
 /**
- * One Click Checkout: the shopper only gives a mobile number here; Razorpay Magic Checkout or
- * Cashfree One Click handles OTP login, address and payment. Contact and address are filled in once paid.
+ * One Click Checkout: Razorpay Magic Checkout or Cashfree One Click handles mobile number,
+ * OTP login, address and payment. Contact and address are filled in once paid.
  */
 export async function placeOneClickOrder(raw: OneClickOrderInput, origin?: string): Promise<{ order: Order; gateway: GatewayStart }> {
   if (!isOneClickEnabled()) throw new OrderError('Express checkout is not available right now', 404);
   const phone = normalisePhone(str(raw?.phone, 20));
-  if (phone.length !== 10) throw new OrderError('Enter a 10-digit mobile number');
+  if (phone && phone.length !== 10) throw new OrderError('Enter a 10-digit mobile number');
   const promoCode = str(raw?.promoCode, 30).toUpperCase() || undefined;
   const { items, totals } = await priceCart(raw.items, promoCode, 'standard', phone);
   const mode = getGatewayMode();

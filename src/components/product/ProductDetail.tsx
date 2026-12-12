@@ -25,7 +25,7 @@ import FlameIcon from '@/components/ui/FlameIcon';
 import { useStore } from '@/context/StoreContext';
 import { Product, SizeOption } from '@/lib/types';
 import { LEGAL } from '@/lib/legal';
-import { EXPRESS_SHIPPING_FEE } from '@/lib/cartRewards';
+import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
 import ProductCard from '@/components/product/ProductCard';
 import ProductReviews, { Stars } from '@/components/product/ProductReviews';
 import { averageRating, useReviews } from '@/lib/reviews';
@@ -44,11 +44,11 @@ export default function ProductDetail({ slug }: { slug: string }) {
     if (!productsLoaded) return <div className="product-page-main" style={{ minHeight: '70vh' }} />;
     return (
       <section className="container page-container" style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '0.9rem' }}>
-        <h1 className="page-title" style={{ marginBottom: 0 }}>We couldn&apos;t find that piece</h1>
+        <h1 className="page-title" style={{ marginBottom: 0 }}>Arre, can&apos;t find that piece on the table</h1>
         <p className="page-subtitle" style={{ maxWidth: '420px' }}>
-          It may have sold out or the link may be incorrect. Explore the rest of the collection instead.
+          Either it&apos;s sold out or the link&apos;s off. Come look at what else I&apos;ve got ready for you.
         </p>
-        <Link href="/shop" className="btn-primary" style={{ marginTop: '0.5rem' }}>Browse the collection</Link>
+        <Link href="/shop" className="btn-primary" style={{ marginTop: '0.5rem' }}>See all lighters</Link>
       </section>
     );
   }
@@ -183,13 +183,20 @@ function ProductView({ product }: { product: Product }) {
   };
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('chikchik_pincode');
-      if (saved && /^\d{6}$/.test(saved)) {
-        setPincodeInput(saved);
-        runPincodeCheck(saved);
-      }
-    } catch {}
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const saved = localStorage.getItem('chikchik_pincode');
+        if (saved && /^\d{6}$/.test(saved)) {
+          setPincodeInput(saved);
+          runPincodeCheck(saved);
+        }
+      } catch {}
+    });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -225,7 +232,7 @@ function ProductView({ product }: { product: Product }) {
     }
     if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href);
-      showToast('Product link copied to clipboard', 'info');
+      showToast('Link copied—go show your friends!', 'info');
     }
   };
 
@@ -235,7 +242,6 @@ function ProductView({ product }: { product: Product }) {
   // Mobile carousel only; on desktop the track is a static grid and never scrolls
   // Image a programmatic scroll is heading to; scroll events on the way there are ignored
   const scrollTargetRef = useRef<number | null>(null);
-  const [isGalleryPaused, setIsGalleryPaused] = useState(false);
 
   const goToImage = (idx: number) => {
     const track = galleryTrackRef.current;
@@ -272,9 +278,9 @@ function ProductView({ product }: { product: Product }) {
 
   const badges = [
     { icon: <ShieldCheck size={26} strokeWidth={1.6} />, label: 'Solid metal build' },
-    { icon: <Gift size={26} strokeWidth={1.6} />, label: 'Gift-ready box' },
-    { icon: <Truck size={26} strokeWidth={1.6} />, label: 'Ships in 1–3 days' },
-    { icon: <Lock size={26} strokeWidth={1.6} />, label: 'Secure payment' }
+    { icon: <Gift size={26} strokeWidth={1.6} />, label: 'Boxed to gift' },
+    { icon: <Truck size={26} strokeWidth={1.6} />, label: 'Dispatches in 1–3 days' },
+    { icon: <Lock size={26} strokeWidth={1.6} />, label: 'Safe checkout' }
   ];
 
   const accordion = (key: string, title: string, body: React.ReactNode, id?: string) => (
@@ -293,14 +299,11 @@ function ProductView({ product }: { product: Product }) {
       {/* Main Product Hero: image stack left, sticky details right (stacked on mobile) */}
       <div className="pdp-layout">
         {/* Gallery: one large image then a two-up grid on desktop; swipeable carousel on mobile */}
-        <div className={`pdp-gallery ${isGalleryPaused || isLightboxOpen ? 'is-paused' : ''}`}>
+        <div className="pdp-gallery">
           <div
             ref={galleryTrackRef}
             className="pdp-gallery-track"
             onScroll={handleGalleryScroll}
-            onTouchStart={() => setIsGalleryPaused(true)}
-            onTouchEnd={() => setIsGalleryPaused(false)}
-            onTouchCancel={() => setIsGalleryPaused(false)}
           >
             {product.images.map((img, idx) => (
               <button key={idx} type="button" className="pdp-gallery-item" onClick={() => openLightbox(idx)} aria-label={`Zoom image ${idx + 1}`}>
@@ -315,7 +318,6 @@ function ProductView({ product }: { product: Product }) {
           </div>
 
           {galleryCount > 1 && (
-            // Mobile only: the active dot stretches and fills over 5s, then the gallery moves on (looping)
             <div className="pdp-gallery-dots">
               {product.images.map((_, idx) => (
                 <button
@@ -325,15 +327,7 @@ function ProductView({ product }: { product: Product }) {
                   onClick={() => goToImage(idx)}
                   aria-label={`Show image ${idx + 1} of ${galleryCount}`}
                   aria-current={idx === selectedImage || undefined}
-                >
-                  {idx === selectedImage && (
-                    <span
-                      key={selectedImage}
-                      className="pdp-dot-progress"
-                      onAnimationEnd={() => goToImage((selectedImage + 1) % galleryCount)}
-                    />
-                  )}
-                </button>
+                />
               ))}
             </div>
           )}
@@ -369,18 +363,7 @@ function ProductView({ product }: { product: Product }) {
             )}
           </div>
 
-          <div className="pdp-merchant-meta">
-            <span className={`pdp-availability ${isSoldOut ? 'is-out' : 'is-in'}`}>
-              {isSoldOut
-                ? 'Out of stock'
-                : product.stockCount <= 5
-                ? `In stock · Only ${product.stockCount} left`
-                : 'In stock'}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>Condition: New</span>
-          </div>
-          <p className="pdp-tax">Inclusive of all taxes. Free insured shipping across India.</p>
+          <p className="pdp-tax">Taxes included. {formatPrice(STANDARD_SHIPPING_FEE)} shipping · Take 2, shipping&apos;s on me · Take 3+, 10% off too.</p>
 
           {allReviews.length > 0 && (
             <button
@@ -422,7 +405,7 @@ function ProductView({ product }: { product: Product }) {
           )}
 
           {!isSoldOut && product.stockCount <= 5 && (
-            <p className="pdp-stock"><AlarmClock size={15} /> Only {product.stockCount} left</p>
+            <p className="pdp-stock"><AlarmClock size={15} /> Hurry—only {product.stockCount} left on the table</p>
           )}
 
           <div ref={mainBuyCtaRef} className="pdp-ctas">
@@ -448,25 +431,34 @@ function ProductView({ product }: { product: Product }) {
             {isSoldOut ? (
               <a
                 className="pdp-btn pdp-btn--buy"
-                href={`https://wa.me/${LEGAL.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi! Please let me know when "${product.title}" is back in stock.`)}`}
+                href={`https://wa.me/${LEGAL.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hey! Ping me when "${product.title}" is back on the table.`)}`}
               >
-                Notify me on WhatsApp
+                Ping me on WhatsApp when back
               </a>
             ) : (
-              <button onClick={handleBuyNow} className="pdp-btn pdp-btn--buy">Buy it now</button>
+              <button onClick={handleBuyNow} className="pdp-btn pdp-btn--buy">Take it now</button>
             )}
           </div>
 
           <div className="pdp-icon-row">
-            <button type="button" onClick={() => toggleWishlist(product.id)} aria-label={isFavorited ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={isFavorited}>
-              <Heart size={16} fill={isFavorited ? 'currentColor' : 'none'} />
-            </button>
-            <a href={`mailto:?subject=${encodeURIComponent(product.title)}&body=${encodeURIComponent(`https://${LEGAL.website}/product/${product.slug}`)}`} aria-label="Share by email">
-              <Mail size={16} />
-            </a>
-            <button type="button" onClick={handleShare} aria-label="Share">
-              <Share2 size={16} />
-            </button>
+            <img
+              src="/images/memes/doston-ko-bhejo.jpg"
+              alt=""
+              aria-hidden="true"
+              className="pdp-share-meme"
+            />
+            <span className="pdp-share-copy">Aap bhi le lo—and share with your friends too!</span>
+            <div className="pdp-icon-actions">
+              <button type="button" onClick={() => toggleWishlist(product.id)} aria-label={isFavorited ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={isFavorited}>
+                <Heart size={15} fill={isFavorited ? 'currentColor' : 'none'} />
+              </button>
+              <a href={`mailto:?subject=${encodeURIComponent(product.title)}&body=${encodeURIComponent(`https://${LEGAL.website}/product/${product.slug}`)}`} aria-label="Share by email">
+                <Mail size={15} />
+              </a>
+              <button type="button" onClick={handleShare} aria-label="Share">
+                <Share2 size={15} />
+              </button>
+            </div>
           </div>
 
           <div className="pdp-delivery-box" aria-live="polite">
@@ -476,7 +468,7 @@ function ProductView({ product }: { product: Product }) {
                 type="text"
                 inputMode="numeric"
                 maxLength={6}
-                placeholder="Enter PIN code to check delivery"
+                placeholder="Drop your PIN code to check delivery"
                 aria-label="Delivery PIN code"
                 value={pincodeInput}
                 onChange={(e) => {
@@ -492,7 +484,7 @@ function ProductView({ product }: { product: Product }) {
             </form>
 
             {checkingPincode && (
-              <p className="pdp-delivery-note">Checking delivery estimate…</p>
+              <p className="pdp-delivery-note">Checking how fast it reaches you…</p>
             )}
 
             {!checkingPincode && pincodeResult?.checked && (
@@ -501,14 +493,14 @@ function ProductView({ product }: { product: Product }) {
                   <p className="pdp-delivery-ok">
                     <CheckCircle2 size={14} />
                     <span>
-                      Free delivery to <strong>{[pincodeResult.city, pincodeResult.state].filter(Boolean).join(', ') || pincodeResult.pincode}</strong> by{' '}
-                      <strong>{deliveryDate((pincodeResult.days ?? 4) + 1)}</strong>
+                      Reaches <strong>{[pincodeResult.city, pincodeResult.state].filter(Boolean).join(', ') || pincodeResult.pincode}</strong> by{' '}
+                      <strong>{deliveryDate((pincodeResult.days ?? 4) + 1)}</strong> ({formatPrice(STANDARD_SHIPPING_FEE)}, free if you take 2+)
                     </span>
                   </p>
                   <p className="pdp-delivery-sub">
                     <Zap size={12} />
                     <span>
-                      Express ({formatPrice(EXPRESS_SHIPPING_FEE)}) by <strong>{deliveryDate(pincodeResult.expressDays ?? Math.max(2, (pincodeResult.days ?? 4) - 1))}</strong>
+                      Need it faster? Express ({formatPrice(EXPRESS_SHIPPING_FEE)}) by <strong>{deliveryDate(pincodeResult.expressDays ?? Math.max(2, (pincodeResult.days ?? 4) - 1))}</strong>
                       {pincodeResult.isOda ? ' · Extended area' : ''}
                     </span>
                   </p>
@@ -516,8 +508,8 @@ function ProductView({ product }: { product: Product }) {
               ) : (
                 <p className="pdp-delivery-err">
                   {pincodeResult.pincode && pincodeResult.pincode.length === 6
-                    ? `Sorry, we don't deliver to ${pincodeResult.pincode} yet.`
-                    : 'Please enter a valid 6-digit PIN code.'}
+                    ? `Ah, my courier doesn't reach ${pincodeResult.pincode} yet—ping me on WhatsApp and we'll figure it out.`
+                    : 'Type a proper 6-digit PIN code, friend.'}
                 </p>
               )
             )}
@@ -535,24 +527,20 @@ function ProductView({ product }: { product: Product }) {
           </ul>
 
           <p className="pdp-policy-links">
-            Free standard shipping in 3–7 working days (<Link href="/pages/shipping-policy">Shipping Policy</Link>) · {LEGAL.returnWindowDays}-day returns on unused items (<Link href="/pages/return-exchange-policy">Return Policy</Link>).
+            {formatPrice(STANDARD_SHIPPING_FEE)} standard shipping · Take 2, shipping&apos;s on me · Take 3+, get 10% off + free shipping (<Link href="/pages/shipping-policy">Shipping Policy</Link>) · {LEGAL.returnWindowDays}-day returns on unused pieces (<Link href="/pages/return-exchange-policy">Return Policy</Link>).
           </p>
 
           <div className="pdp-accordions">
-            {accordion('details', 'Product specifications & details', (
+            {accordion('details', 'What you’re getting (specs & details)', (
               <>
                 <dl className="pdp-specs">
                   <div><dt>Brand</dt><dd>{LEGAL.brand}</dd></div>
                   <div><dt>SKU</dt><dd>{sku}</dd></div>
-                  <div><dt>Condition</dt><dd>New</dd></div>
-                  <div><dt>Availability</dt><dd>{isSoldOut ? 'Out of stock' : 'In stock'}</dd></div>
                   <div><dt>Product type</dt><dd>{lighterType}</dd></div>
                   <div><dt>Material &amp; finish</dt><dd>{product.fabric}</dd></div>
                   <div><dt>Artwork / print</dt><dd>{product.craft}</dd></div>
                   <div><dt>Colour</dt><dd>{product.color}</dd></div>
                   <div><dt>Size</dt><dd>{product.sizes.join(', ')}</dd></div>
-                  <div><dt>Country of origin</dt><dd>{product.origin || 'India'}</dd></div>
-                  <div><dt>Age restriction</dt><dd>18+ adults only</dd></div>
                 </dl>
                 {product.craftsmanshipDetails.length > 0 && (
                   <ul className="pdp-detail-list" style={{ marginTop: '1rem' }}>
@@ -576,15 +564,15 @@ function ProductView({ product }: { product: Product }) {
             {accordion('delivery', 'Delivery & returns', (
               <>
                 <p>
-                  <strong>Ships within 1–3 working days</strong> via Delhivery, delivered in 3–7 working days across India. Free standard shipping on all orders. <Link href="/pages/shipping-policy">Shipping policy</Link>
+                  <strong>Leaves my desk in 1–3 working days</strong> via Delhivery and reaches you in 3–7 working days anywhere in India. Standard shipping is {formatPrice(STANDARD_SHIPPING_FEE)}—free if you take 2+, plus 10% off when you take 3+. <Link href="/pages/shipping-policy">Shipping policy</Link>
                 </p>
                 <p>
-                  <strong>Damaged or wrong item?</strong> Tell us within {LEGAL.returnWindowDays} days of delivery with photos of the unused product and we&apos;ll replace or refund it. Lighters that have been filled or used can&apos;t be returned for safety reasons. <Link href="/pages/return-exchange-policy">Return policy</Link>
+                  <strong>Arrived damaged or wrong piece?</strong> Send me photos of the unused lighter within {LEGAL.returnWindowDays} days and I&apos;ll send a fresh replacement or refund you. Just remember—once filled or lit, I can&apos;t take it back for safety reasons. <Link href="/pages/return-exchange-policy">Return policy</Link>
                 </p>
               </>
             ))}
 
-            {accordion('reviews', allReviews.length > 0 ? `Reviews (${allReviews.length})` : 'Write a review', (
+            {accordion('reviews', allReviews.length > 0 ? `What folks say (${allReviews.length})` : 'Leave a word', (
               <ProductReviews product={product} reviews={allReviews} onSubmit={addReview} />
             ), 'product-reviews')}
           </div>
@@ -594,7 +582,15 @@ function ProductView({ product }: { product: Product }) {
       {/* You may also like */}
       {relatedProducts.length > 0 && (
         <section className="pdp-related">
-          <h2 className="pdp-related-title">You may also like</h2>
+          <h2 className="pdp-related-title">
+            <span>Ek nazar idhar bhi—check these out too</span>
+            <img
+              src="/images/memes/ek-nazar.jpg"
+              alt=""
+              aria-hidden="true"
+              className="pdp-related-meme"
+            />
+          </h2>
           <div className="pdp-related-grid">
             {relatedProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
