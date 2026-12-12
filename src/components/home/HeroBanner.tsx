@@ -24,7 +24,7 @@ const FEATURED_LIGHTERS: FeaturedLighter[] = [
     title: 'King Deluxe',
     edition: 'NO. 01',
     kicker: 'Sivakasi Royal Print',
-    tagline: 'Delux quality windproof jet flame',
+    tagline: 'Delux quality flip-top flint',
     price: 399,
     cutout: '/images/claw/king-deluxe-jet.png?v=2',
     backdrop: '#1C94B8',

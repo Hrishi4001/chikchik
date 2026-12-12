@@ -261,7 +261,7 @@ export default function CartDrawer() {
                 Bag khaali hai, friend
               </h3>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.25rem', maxWidth: '280px' }}>
-                Come look at what&apos;s on the table—solid metal jet-flame and flip-top lighters wrapped in vintage matchbox art.
+                Come look at what&apos;s on the table—solid metal windproof flip-top flint lighters wrapped in vintage matchbox art.
               </p>
               <img
                 src="/images/memes/empty-cart.jpg"

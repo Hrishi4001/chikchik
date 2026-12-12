@@ -9,7 +9,6 @@ const TARGETS = [
   'section p',
   'picture',
   '.product-card',
-  '.review-card',
   'section > .container > a',
   'details'
 ].map((s) => `main ${s}`).join(',');

@@ -158,7 +158,7 @@ function SeoBlock() {
             <h2>Matchbox Art Lighters &amp; Gifts — Chikchik</h2>
             {expanded && (
               <p>
-                I make solid metal jet-flame and flip-top lighters wrapped in bold retro artwork—from King Deluxe and Road King to Mexican Wrestler and Lucifer. Every single one comes in a gift box and ships across India. Take 2 and shipping&rsquo;s on me; take 3 or more and I&rsquo;ll knock 10% off too.
+                I make solid metal windproof flip-top flint lighters wrapped in bold retro artwork—from King Deluxe and Road King to Mexican Wrestler and Lucifer. Every single one comes in a gift box and ships across India. Take 2 and shipping&rsquo;s on me; take 3 or more and I&rsquo;ll knock 10% off too.
               </p>
             )}
             <button type="button" onClick={() => setExpanded((v) => !v)}>

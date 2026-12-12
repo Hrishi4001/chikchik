@@ -220,24 +220,6 @@
   cursor: not-allowed;
 }
 
-.dismissBtn {
-  margin-top: 0.65rem;
-  width: 100%;
-  background: none;
-  border: none;
-  padding: 0.3rem;
-  font-family: var(--font-body-family);
-  font-size: 0.8rem;
-  color: #77716a;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.dismissBtn:hover {
-  color: var(--ink, #000000);
-}
-
 .biscuitSection {
   margin-top: 0.9rem;
   padding-top: 0.7rem;

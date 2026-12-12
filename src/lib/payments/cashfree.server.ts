@@ -143,7 +143,7 @@ export interface CashfreePayment {
   payment_amount?: number;
 }
 
-export async function fetchCashfreePayments(gatewayOrderId: string): Promise<CashfreePayment[]> {
+async function fetchCashfreePayments(gatewayOrderId: string): Promise<CashfreePayment[]> {
   const res = await fetch(`${apiBase()}/orders/${encodeURIComponent(gatewayOrderId)}/payments`, { headers: headers(), cache: 'no-store' });
   if (!res.ok) throw new Error(`Cashfree payment lookup failed (${res.status})`);
   return res.json();
@@ -163,7 +163,7 @@ export async function getCashfreeOutcome(gatewayOrderId: string): Promise<
   return { status: 'failed', paymentId: String(last.cf_payment_id), reason: last.payment_message || 'Payment failed' };
 }
 
-export function mapPaymentGroup(group?: string): PaymentMethod {
+function mapPaymentGroup(group?: string): PaymentMethod {
   if (!group) return 'UPI';
   if (group === 'upi') return 'UPI';
   if (group === 'net_banking') return 'NetBanking';

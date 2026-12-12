@@ -11,7 +11,7 @@ const RAZORPAY_API = 'https://api.razorpay.com/v1';
 
 export type GatewayMode = 'razorpay' | 'mock';
 
-export function isRazorpayConfigured(): boolean {
+function isRazorpayConfigured(): boolean {
   return Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 }
 

@@ -18,7 +18,7 @@ function snippet(text: string, max = 158) {
   return `${text.slice(0, text.lastIndexOf(' ', max - 1))}…`;
 }
 
-const lighterType = (p: Product) => (/flip-top/i.test(p.fabric + p.subtitle) ? 'Flip-Top Lighter' : 'Jet Flame Lighter');
+const lighterType = (p: Product) => (/jet[- ]?flame/i.test(p.fabric + p.subtitle) ? 'Jet Flame Lighter' : 'Flip-Top Flint Lighter');
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;

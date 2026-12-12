@@ -37,7 +37,7 @@ export interface GatewayStart {
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 export const normalisePhone = (phone: string) => phone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
 
-export function pincodeInfo(pincode: string) {
+function pincodeInfo(pincode: string) {
   if (PINCODE_DATABASE[pincode]) return { ...PINCODE_DATABASE[pincode], serviceable: true };
   // Unlisted PINs ship via the national courier network
   return /^[1-9]\d{5}$/.test(pincode) ? { city: '', state: '', days: 4, serviceable: true } : null;

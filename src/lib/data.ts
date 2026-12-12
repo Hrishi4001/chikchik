@@ -29,16 +29,17 @@ export const INITIAL_PRODUCTS: Product[] = [
     "rating": 0,
     "reviewCount": 0,
     "washCare": [
-      "Refill only with the fuel recommended on the box",
-      "Never leave a lit flame unattended; close the lid to put it out",
+      "Refill only with standard liquid lighter fluid (petrol/naphtha)—do not use butane gas",
+      "Replace flint and wick as needed for a crisp spark and steady flame",
+      "Never leave a lit flame unattended; close the flip-top lid to put it out",
       "Keep away from heat, direct sunlight and flammable materials",
       "Keep out of reach of children. Sold only to adults aged 18+"
     ],
     "id": "ck-4",
     "slug": "king-deluxe-jet-lighter",
     "title": "King Deluxe",
-    "subtitle": "Matchbox Label Series • Jet Flame",
-    "fabric": "Matte printed metal case, jet-flame insert",
+    "subtitle": "Matchbox Label Series • Flip-Top Flint",
+    "fabric": "Matte brass-tone metal case, removable flint insert",
     "craft": "Matchbox Label Print",
     "color": "Royal Blue & Red",
     "colorHex": "#2BA7C9",
@@ -48,12 +49,12 @@ export const INITIAL_PRODUCTS: Product[] = [
       "/images/products/king-deluxe-jet-lighter-3.jpg",
       "/images/products/king-deluxe-jet-lighter-4.jpg"
     ],
-    "description": "Look at this one—a turbaned king with a curled moustache, \"Delux Quality Match\" in fat vintage letters, and a printed price of 15 paise. Pure old South Indian matchbox royalty, put on solid metal so it rules whatever table you drop it on. Windproof jet flame, and I send it to you boxed and ready to gift.",
+    "description": "Look at this one—a turbaned king with a curled moustache, \"Delux Quality Match\" in fat vintage letters, and a printed price of 15 paise. Pure old South Indian matchbox royalty, put on solid metal so it rules whatever table you drop it on. Windproof flip-top flint lighter with that crisp metal click, and I send it to you boxed and ready to gift.",
     "craftsmanshipDetails": [
       "Full-wrap print inspired by vintage Indian matchbox labels",
-      "Matte metal case with textured honeycomb side panels",
-      "Windproof jet-flame insert with a flip-top lid",
-      "Arrives in a gift-ready box"
+      "Matte metal case with textured honeycomb striker side panels",
+      "Windproof flip-top flint-wheel insert with perforated chimney",
+      "Refillable liquid-fuel insert; arrives in a gift-ready box"
     ],
     "isBestseller": true,
     "isNewArrival": false
@@ -73,16 +74,17 @@ export const INITIAL_PRODUCTS: Product[] = [
     "rating": 0,
     "reviewCount": 0,
     "washCare": [
-      "Refill only with the fuel recommended on the box",
-      "Never leave a lit flame unattended; close the lid to put it out",
+      "Refill only with standard liquid lighter fluid (petrol/naphtha)—do not use butane gas",
+      "Replace flint and wick as needed for a crisp spark and steady flame",
+      "Never leave a lit flame unattended; close the flip-top lid to put it out",
       "Keep away from heat, direct sunlight and flammable materials",
       "Keep out of reach of children. Sold only to adults aged 18+"
     ],
     "id": "ck-7",
     "slug": "road-king-flip-top-lighter",
     "title": "Road King",
-    "subtitle": "Truck Art Series • Flip-Top",
-    "fabric": "Gloss printed metal case, flip-top lid",
+    "subtitle": "Truck Art Series • Flip-Top Flint",
+    "fabric": "Gloss printed metal case, removable flint insert",
     "craft": "Truck Art Print",
     "color": "Highway Multicolour",
     "colorHex": "#E8622A",
@@ -96,8 +98,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "craftsmanshipDetails": [
       "Full-wrap print inspired by classic Indian truck art",
       "Front, back and both sides printed: cabin, tailgate and side doors",
-      "Classic flip-top lid with a metal hinge",
-      "Arrives in a gift-ready box"
+      "Windproof flip-top flint-wheel insert with metal hinge",
+      "Refillable liquid-fuel insert; arrives in a gift-ready box"
     ],
     "isBestseller": false,
     "isNewArrival": true
@@ -117,16 +119,17 @@ export const INITIAL_PRODUCTS: Product[] = [
     "rating": 0,
     "reviewCount": 0,
     "washCare": [
-      "Refill only with the fuel recommended on the box",
-      "Never leave a lit flame unattended; close the lid to put it out",
+      "Refill only with standard liquid lighter fluid (petrol/naphtha)—do not use butane gas",
+      "Replace flint and wick as needed for a crisp spark and steady flame",
+      "Never leave a lit flame unattended; close the flip-top lid to put it out",
       "Keep away from heat, direct sunlight and flammable materials",
       "Keep out of reach of children. Sold only to adults aged 18+"
     ],
     "id": "ck-8",
     "slug": "mexican-wrestler-flip-top-lighter",
     "title": "Mexican Wrestler",
-    "subtitle": "Comic Art Series • Flip-Top",
-    "fabric": "Printed metal case, flip-top lid",
+    "subtitle": "Comic Art Series • Flip-Top Flint",
+    "fabric": "Printed metal case, removable flint insert",
     "craft": "Full-Wrap Comic Art Print",
     "color": "Luchador Green",
     "colorHex": "#2E8B57",
@@ -140,8 +143,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "craftsmanshipDetails": [
       "Full-wrap print in a bold comic-book style",
       "Front, back and both sides printed: mask face, laced back and pierced ear",
-      "Classic flip-top lid with a metal hinge",
-      "Arrives in a gift-ready box"
+      "Windproof flip-top flint-wheel insert with metal hinge",
+      "Refillable liquid-fuel insert; arrives in a gift-ready box"
     ],
     "isBestseller": false,
     "isNewArrival": true
@@ -161,16 +164,17 @@ export const INITIAL_PRODUCTS: Product[] = [
     "rating": 0,
     "reviewCount": 0,
     "washCare": [
-      "Refill only with the fuel recommended on the box",
-      "Never leave a lit flame unattended; close the lid to put it out",
+      "Refill only with standard liquid lighter fluid (petrol/naphtha)—do not use butane gas",
+      "Replace flint and wick as needed for a crisp spark and steady flame",
+      "Never leave a lit flame unattended; close the flip-top lid to put it out",
       "Keep away from heat, direct sunlight and flammable materials",
       "Keep out of reach of children. Sold only to adults aged 18+"
     ],
     "id": "ck-9",
     "slug": "lucifer-flip-top-lighter",
     "title": "Lucifer",
-    "subtitle": "Dark Art Series • Flip-Top",
-    "fabric": "Printed metal case, flip-top lid",
+    "subtitle": "Dark Art Series • Flip-Top Flint",
+    "fabric": "Printed metal case, removable flint insert",
     "craft": "Full-Wrap Dark Art Print",
     "color": "Hellfire Red & Purple",
     "colorHex": "#B3122B",
@@ -184,8 +188,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "craftsmanshipDetails": [
       "Full-wrap print in a rich, painterly dark-art style",
       "Front, back and hinge edge printed: third-eye goddess, money demon and jewelled trim",
-      "Classic flip-top lid with a metal hinge",
-      "Arrives in a gift-ready box"
+      "Windproof flip-top flint-wheel insert with metal hinge",
+      "Refillable liquid-fuel insert; arrives in a gift-ready box"
     ],
     "isBestseller": false,
     "isNewArrival": true
@@ -205,16 +209,17 @@ export const INITIAL_PRODUCTS: Product[] = [
     "rating": 0,
     "reviewCount": 0,
     "washCare": [
-      "Refill only with the fuel recommended on the box",
-      "Never leave a lit flame unattended; close the lid to put it out",
+      "Refill only with standard liquid lighter fluid (petrol/naphtha)—do not use butane gas",
+      "Replace flint and wick as needed for a crisp spark and steady flame",
+      "Never leave a lit flame unattended; close the flip-top lid to put it out",
       "Keep away from heat, direct sunlight and flammable materials",
       "Keep out of reach of children. Sold only to adults aged 18+"
     ],
     "id": "ck-10",
     "slug": "shehenshah-jet-lighter",
     "title": "Shehenshah",
-    "subtitle": "Bollywood Matchbox Series • Jet Flame",
-    "fabric": "Matte printed metal case, jet-flame insert",
+    "subtitle": "Bollywood Matchbox Series • Flip-Top Flint",
+    "fabric": "Matte printed metal case, removable flint insert",
     "craft": "Matchbox Label Print",
     "color": "Crimson & Gold",
     "colorHex": "#9E2A2B",
@@ -224,12 +229,12 @@ export const INITIAL_PRODUCTS: Product[] = [
       "/images/products/shehenshah-jet-lighter-3.jpg",
       "/images/products/shehenshah-jet-lighter-4.jpg"
     ],
-    "description": "Two legends of Hindi cinema in the palm of your hand. On the front, a vintage \"Shehenshah Safety Matches\" label starring Amitabh with the classic line \"मैं आज भी फेंके हुए पैसे नहीं उठाता!\". Flip it over for a loud Bollywood Queen poster on bright yellow and crimson, framed by red honeycomb striker sides. Windproof jet flame, packed in a gift box for you.",
+    "description": "Two legends of Hindi cinema in the palm of your hand. On the front, a vintage \"Shehenshah Safety Matches\" label starring Amitabh with the classic line \"मैं आज भी फेंके हुए पैसे नहीं उठाता!\". Flip it over for a loud Bollywood Queen poster on bright yellow and crimson, framed by red honeycomb striker sides. Windproof flip-top flint lighter with that classic metal click, packed in a gift box for you.",
     "craftsmanshipDetails": [
       "Double-sided vintage Bollywood matchbox & poster print",
-      "Matte metal case with red dotted matchbox striker side panels",
-      "Windproof jet-flame insert with a flip-top lid",
-      "Arrives in a gift-ready box"
+      "Matte crimson metal case with honeycomb matchbox striker side panels",
+      "Windproof flip-top flint-wheel insert with perforated chimney",
+      "Refillable liquid-fuel insert; arrives in a gift-ready box"
     ],
     "isBestseller": false,
     "isNewArrival": true
@@ -249,16 +254,17 @@ export const INITIAL_PRODUCTS: Product[] = [
     "rating": 0,
     "reviewCount": 0,
     "washCare": [
-      "Refill only with the fuel recommended on the box",
-      "Never leave a lit flame unattended; close the lid to put it out",
+      "Refill only with standard liquid lighter fluid (petrol/naphtha)—do not use butane gas",
+      "Replace flint and wick as needed for a crisp spark and steady flame",
+      "Never leave a lit flame unattended; close the flip-top lid to put it out",
       "Keep away from heat, direct sunlight and flammable materials",
       "Keep out of reach of children. Sold only to adults aged 18+"
     ],
     "id": "ck-13",
     "slug": "jager-bomb-flip-top-lighter",
     "title": "Jager Bomb",
-    "subtitle": "Bar Edition Series • Flip-Top",
-    "fabric": "Glossy embossed metal case, flip-top lid",
+    "subtitle": "Bar Edition Series • Flip-Top Flint",
+    "fabric": "Glossy embossed metal case, removable flint insert",
     "craft": "Embossed Bottle-Label Print",
     "color": "Bottle Green & Amber",
     "colorHex": "#143D1F",
@@ -272,8 +278,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "craftsmanshipDetails": [
       "Deep glossy bottle-green metal case with embossed oak-leaf border",
       "Front, back and hinge side detailed: classic stag label, back medallion and embossed side script",
-      "Classic flip-top lid with a 5-barrel metal hinge",
-      "Arrives in a gift-ready box"
+      "Windproof flip-top flint-wheel insert with 5-barrel metal hinge",
+      "Refillable liquid-fuel insert; arrives in a gift-ready box"
     ],
     "isBestseller": false,
     "isNewArrival": true
@@ -293,16 +299,17 @@ export const INITIAL_PRODUCTS: Product[] = [
     "rating": 0,
     "reviewCount": 0,
     "washCare": [
-      "Refill only with the fuel recommended on the box",
-      "Never leave a lit flame unattended; close the lid to put it out",
+      "Refill only with standard liquid lighter fluid (petrol/naphtha)—do not use butane gas",
+      "Replace flint and wick as needed for a crisp spark and steady flame",
+      "Never leave a lit flame unattended; close the flip-top lid to put it out",
       "Keep away from heat, direct sunlight and flammable materials",
       "Keep out of reach of children. Sold only to adults aged 18+"
     ],
     "id": "ck-14",
     "slug": "great-white-flip-top-lighter",
     "title": "The Great White",
-    "subtitle": "Apex Series • Flip-Top",
-    "fabric": "Brushed chrome metal case, flip-top lid",
+    "subtitle": "Apex Series • Flip-Top Flint",
+    "fabric": "Brushed chrome metal case, removable flint insert",
     "craft": "Wrap-Around Enamel Print",
     "color": "Brushed Chrome & Crimson",
     "colorHex": "#C81D25",
@@ -315,8 +322,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "craftsmanshipDetails": [
       "Wrap-around shark jaw graphic across front, side edge and back",
       "Interactive split-jaw design that opens wide when you flip the lid",
-      "Brushed-chrome metal body with polished rounded edges and metal hinge",
-      "Arrives in a gift-ready box"
+      "Brushed-chrome metal body with windproof flint-wheel insert and metal hinge",
+      "Refillable liquid-fuel insert; arrives in a gift-ready box"
     ],
     "isBestseller": false,
     "isNewArrival": true

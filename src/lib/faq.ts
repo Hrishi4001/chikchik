@@ -30,7 +30,7 @@ export const FAQ_GROUPS: { heading: string; items: Faq[] }[] = [
     heading: 'Products & Gifting',
     items: [
       { q: 'What are these lighters made of?', a: 'Proper solid metal bodies—none of that disposable plastic—wrapped full-body in matte or gloss prints of vintage matchbox and street art. Exact finish is listed right on each lighter’s page.' },
-      { q: 'Do they come filled with fuel?', a: 'Check the Care & safety tab on the product page—I list right there whether it ships filled and which refill to pick up.' },
+      { q: 'What fuel do these lighters use?', a: 'All Chikchik lighters are classic windproof flip-top flint lighters—refill them with standard liquid lighter fluid (petrol/naphtha), not butane gas. Check the Care & safety tab on any product page for full details.' },
       { q: 'Are they good for gifting?', a: 'Oh, they’re made for it. Every single lighter comes in a gift-ready box. Not sure which one fits your friend? Ping me on WhatsApp and I’ll help you pick.' },
       { q: 'Any age limit?', a: 'Yes, friend—I only sell lighters to folks aged 18 and above.' },
     ],

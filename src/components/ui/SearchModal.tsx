@@ -143,7 +143,7 @@ export default function SearchModal() {
           <Search size={22} color="var(--text-secondary)" />
           <input
             type="text"
-            placeholder="Tell me what you’re looking for—Road King, flip-top, jet…"
+            placeholder="Tell me what you’re looking for—Road King, flip-top, flint…"
             aria-label="Search products"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

@@ -21,8 +21,8 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 const SITE_URL = 'https://chikchik.club';
-const SITE_TITLE = 'Chikchik | Designer Lighters India – Retro Matchbox Art Jet Lighters';
-const SITE_DESCRIPTION = 'Aao dekho—solid metal jet-flame & flip-top lighters in vintage Indian matchbox art. Desi 90s vibe, bilkul boring nahi—gift-boxed & shipped across India.';
+const SITE_TITLE = 'Chikchik | Designer Lighters India – Retro Matchbox Art Flip-Top Flint Lighters';
+const SITE_DESCRIPTION = 'Aao dekho—solid metal windproof flip-top flint lighters in vintage Indian matchbox art. Desi 90s vibe, bilkul boring nahi—gift-boxed & shipped across India.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
     'designer lighters',
     'designer lighters India',
     'buy lighter online India',
-    'jet lighter',
-    'torch lighter',
+    'flint lighter',
+    'flip top flint lighter',
     'windproof lighter',
     'refillable lighter',
     'flip top lighter',

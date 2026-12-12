@@ -5,7 +5,7 @@ import { ContactNote } from '@/components/legal/PolicyPage';
 
 export const metadata: Metadata = {
   title: 'About Chikchik | Designer Lighters with a 90s Soul',
-  description: 'Chikchik makes designer lighters with a 90s soul: vintage Indian matchbox art printed on refillable jet-flame and flip-top lighters. Made for collectors and gifting.',
+  description: 'Chikchik makes designer lighters with a 90s soul: vintage Indian matchbox art printed on refillable windproof flip-top flint lighters. Made for collectors and gifting.',
   alternates: { canonical: '/pages/about-us' },
 };
 
@@ -43,7 +43,7 @@ export default function AboutUsPage() {
       <section className="policy-body" style={{ marginTop: '2.5rem' }}>
         <h2 style={{ fontFamily: 'var(--font-heading-family)', fontSize: '1.2rem', fontWeight: 500, marginBottom: '0.75rem' }}>Table Pe Kya Hai? Our Range</h2>
         <p>
-          Windproof jet-flames, classic flip-tops, all wrapped in vintage matchbox and highway art—whether you want one for yourself, a gift for a friend, or a whole set to collect. Drop your email in the footer and I&rsquo;ll shout first when new designs land.
+          Classic windproof flip-top flint lighters, all wrapped in vintage matchbox and highway art—whether you want one for yourself, a gift for a friend, or a whole set to collect. Drop your email in the footer and I&rsquo;ll shout first when new designs land.
         </p>
         <Link href="/shop" className="btn-primary" style={{ marginTop: '0.5rem', textDecoration: 'none' }}>Come See the Lighters</Link>
       </section>

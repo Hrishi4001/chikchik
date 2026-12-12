@@ -11,7 +11,6 @@ import {
   X,
   Plus,
   Minus,
-  Mail,
   Gift,
   Lock,
   ShieldCheck,
@@ -112,7 +111,8 @@ function ProductView({ product }: { product: Product }) {
   const isFreeSize = product.sizes.length <= 1;
   const savings = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice - product.price : 0;
   const sku = product.id.toUpperCase();
-  const lighterType = /flip-top/i.test(product.fabric + product.subtitle) ? 'Flip-Top Lighter' : 'Jet Flame Lighter';
+  const isJetFlame = /jet[- ]?flame/i.test(product.fabric + product.subtitle);
+  const lighterType = isJetFlame ? 'Jet Flame Lighter' : 'Flip-Top Flint Lighter';
 
   // Track scroll position to reveal sticky Add to Cart bar
   useEffect(() => {
@@ -452,9 +452,6 @@ function ProductView({ product }: { product: Product }) {
               <button type="button" onClick={() => toggleWishlist(product.id)} aria-label={isFavorited ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={isFavorited}>
                 <Heart size={15} fill={isFavorited ? 'currentColor' : 'none'} />
               </button>
-              <a href={`mailto:?subject=${encodeURIComponent(product.title)}&body=${encodeURIComponent(`https://${LEGAL.website}/product/${product.slug}`)}`} aria-label="Share by email">
-                <Mail size={15} />
-              </a>
               <button type="button" onClick={handleShare} aria-label="Share">
                 <Share2 size={15} />
               </button>
@@ -534,13 +531,15 @@ function ProductView({ product }: { product: Product }) {
             {accordion('details', 'What you’re getting (specs & details)', (
               <>
                 <dl className="pdp-specs">
-                  <div><dt>Brand</dt><dd>{LEGAL.brand}</dd></div>
-                  <div><dt>SKU</dt><dd>{sku}</dd></div>
                   <div><dt>Product type</dt><dd>{lighterType}</dd></div>
+                  <div><dt>Ignition</dt><dd>{isJetFlame ? 'Piezo push-button' : 'Flint wheel (manual strike)'}</dd></div>
+                  <div><dt>Flame</dt><dd>{isJetFlame ? 'Windproof jet flame' : 'Windproof soft flame (perforated chimney)'}</dd></div>
+                  <div><dt>Fuel</dt><dd>{isJetFlame ? 'Refillable butane gas' : 'Refillable liquid lighter fluid (petrol/naphtha)'}</dd></div>
                   <div><dt>Material &amp; finish</dt><dd>{product.fabric}</dd></div>
                   <div><dt>Artwork / print</dt><dd>{product.craft}</dd></div>
                   <div><dt>Colour</dt><dd>{product.color}</dd></div>
-                  <div><dt>Size</dt><dd>{product.sizes.join(', ')}</dd></div>
+                  <div><dt>In the box</dt><dd>1 × Lighter, Gift Box</dd></div>
+                  {!isFreeSize && <div><dt>Option</dt><dd>{product.sizes.join(', ')}</dd></div>}
                 </dl>
                 {product.craftsmanshipDetails.length > 0 && (
                   <ul className="pdp-detail-list" style={{ marginTop: '1rem' }}>

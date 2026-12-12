@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Chikchik – Designer Lighters',
     short_name: 'Chikchik',
-    description: 'Designer lighters with a 90s soul: vintage Indian matchbox art on refillable jet-flame and flip-top lighters.',
+    description: 'Designer lighters with a 90s soul: vintage Indian matchbox art on refillable windproof flip-top flint lighters.',
     start_url: '/',
     display: 'standalone',
     background_color: '#FFFFFF',
