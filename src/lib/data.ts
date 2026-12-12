@@ -45,7 +45,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "images": [
       "/images/products/king-deluxe-jet-lighter-1.jpg",
       "/images/products/king-deluxe-jet-lighter-2.jpg",
-      "/images/products/king-deluxe-jet-lighter-3.jpg"
+      "/images/products/king-deluxe-jet-lighter-3.jpg",
+      "/images/products/king-deluxe-jet-lighter-4.jpg"
     ],
     "description": "A turbaned king with a curled moustache, \"Delux Quality Match\" in chunky letters and a printed price of 15 paise. The King Deluxe brings back the grand, vintage look of old South Indian matchbox art for a lighter that rules every table it sits on. A jet-flame lighter that arrives gift-boxed.",
     "craftsmanshipDetails": [
@@ -88,7 +89,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "images": [
       "/images/products/407-lorry-flip-top-lighter-1.jpg",
       "/images/products/407-lorry-flip-top-lighter-2.jpg",
-      "/images/products/407-lorry-flip-top-lighter-3.jpg"
+      "/images/products/407-lorry-flip-top-lighter-3.jpg",
+      "/images/products/407-lorry-flip-top-lighter-4.jpg"
     ],
     "description": "The front of a fully decked-out 407 goods carrier, \"ChikChik Fire Roadlines\" across the cabin, Road King on the grille and an OK on the bumper. Flip it over for a peacock-blue tailgate with Horn OK Please in fat highway lettering, and a carved jharokha door running down the side. Every dhaba stop and night-highway drive, in your pocket. A flip-top lighter that arrives gift-boxed.",
     "craftsmanshipDetails": [
@@ -131,7 +133,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "images": [
       "/images/products/mexican-wrestler-flip-top-lighter-1.jpg",
       "/images/products/mexican-wrestler-flip-top-lighter-2.jpg",
-      "/images/products/mexican-wrestler-flip-top-lighter-3.jpg"
+      "/images/products/mexican-wrestler-flip-top-lighter-3.jpg",
+      "/images/products/mexican-wrestler-flip-top-lighter-4.jpg"
     ],
     "description": "A horned, green-masked luchador stares you down with glowing red eyes. Flip it over for the laced-up back of his mask, splattered after a hard bout, and look along the hinge edge for his pierced, chain-ringed ear. Bold comic-book colour wrapped around the whole case. A flip-top lighter that arrives gift-boxed.",
     "craftsmanshipDetails": [
@@ -174,7 +177,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "images": [
       "/images/products/lucifer-flip-top-lighter-1.jpg",
       "/images/products/lucifer-flip-top-lighter-2.jpg",
-      "/images/products/lucifer-flip-top-lighter-3.jpg"
+      "/images/products/lucifer-flip-top-lighter-3.jpg",
+      "/images/products/lucifer-flip-top-lighter-4.jpg"
     ],
     "description": "Two faces of the devil, one lighter. On the front, a crimson goddess with a third eye blazing above a golden star, kohl-blue tears and jewelled earrings. Flip it over and a horned purple demon grins through a mouthful of gold teeth, clawing at a shower of dollar bills. Even the hinge edge is dressed in rubies and emeralds. A flip-top lighter that arrives gift-boxed.",
     "craftsmanshipDetails": [
@@ -217,7 +221,8 @@ export const INITIAL_PRODUCTS: Product[] = [
     "images": [
       "/images/products/shehenshah-jet-lighter-1.jpg",
       "/images/products/shehenshah-jet-lighter-2.jpg",
-      "/images/products/shehenshah-jet-lighter-3.jpg"
+      "/images/products/shehenshah-jet-lighter-3.jpg",
+      "/images/products/shehenshah-jet-lighter-4.jpg"
     ],
     "description": "Two legends of Hindi cinema on one pocket lighter. On the front, a vintage \"Shehenshah Safety Matches\" label starring Amitabh with the iconic line \"मैं आज भी फेंके हुए पैसे नहीं उठाता!\". Flip it over for a retro Bollywood Queen poster on bright yellow and crimson, framed by red honeycomb striker sides. A windproof jet-flame lighter that arrives gift-boxed.",
     "craftsmanshipDetails": [
@@ -249,24 +254,25 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Keep away from heat, direct sunlight and flammable materials",
       "Keep out of reach of children. Sold only to adults aged 18+"
     ],
-    "id": "ck-11",
-    "slug": "leopard-print-flip-top-lighter",
-    "title": "Leopard Print",
-    "subtitle": "Wild Fur Series • Flip-Top",
-    "fabric": "Printed metal case, flip-top lid",
-    "craft": "Full-Wrap Pattern Print",
-    "color": "Amber Leopard",
-    "colorHex": "#E06A00",
+    "id": "ck-13",
+    "slug": "jager-bomb-flip-top-lighter",
+    "title": "Jager Bomb",
+    "subtitle": "Bar Edition Series • Flip-Top",
+    "fabric": "Glossy embossed metal case, flip-top lid",
+    "craft": "Embossed Bottle-Label Print",
+    "color": "Bottle Green & Amber",
+    "colorHex": "#143D1F",
     "images": [
-      "/images/products/leopard-print-flip-top-lighter-1.jpg",
-      "/images/products/leopard-print-flip-top-lighter-2.jpg",
-      "/images/products/leopard-print-flip-top-lighter-3.jpg"
+      "/images/products/jager-bomb-flip-top-lighter-1.jpg",
+      "/images/products/jager-bomb-flip-top-lighter-2.jpg",
+      "/images/products/jager-bomb-flip-top-lighter-3.jpg",
+      "/images/products/jager-bomb-flip-top-lighter-4.jpg"
     ],
-    "description": "Rich amber-orange leopard print wrapped uniformly around a classic brushed-chrome flip-top lighter. Front, back, top lid and hinge side carry the exact continuous fur-textured rosette pattern without a break. A flip-top lighter that arrives gift-boxed.",
+    "description": "Deep emerald bottle-green metal framed with raised oak leaves and the unmistakable stag-and-56-botanicals label on the front. Flip it over for a minimal bottle-back finish with the stag medallion and \"It's What's For Dinner\" badge, while embossed gothic lettering runs down the hinge side. Built for late-night tables and bar-top flexes. A flip-top lighter that arrives gift-boxed.",
     "craftsmanshipDetails": [
-      "Full-wrap uniform leopard print across front, back, top and sides",
-      "Brushed-chrome top, bottom and hinge trim",
-      "Classic flip-top lid with a metal hinge",
+      "Deep glossy bottle-green metal case with embossed oak-leaf border",
+      "Front, back and hinge side detailed: classic stag label, back medallion and embossed side script",
+      "Classic flip-top lid with a 5-barrel metal hinge",
       "Arrives in a gift-ready box"
     ],
     "isBestseller": false,
@@ -292,24 +298,26 @@ export const INITIAL_PRODUCTS: Product[] = [
       "Keep away from heat, direct sunlight and flammable materials",
       "Keep out of reach of children. Sold only to adults aged 18+"
     ],
-    "id": "ck-12",
-    "slug": "thermal-flip-top-lighter",
-    "title": "Thermal Stage",
-    "subtitle": "Infrared Live Series • Flip-Top",
-    "fabric": "Printed metal case, flip-top lid",
-    "craft": "Full-Wrap Thermal Art Print",
-    "color": "Infrared Neon",
-    "colorHex": "#FF2A00",
+    "id": "ck-14",
+    "slug": "great-white-flip-top-lighter",
+    "title": "The Great White",
+    "subtitle": "Apex Series • Flip-Top",
+    "fabric": "Brushed chrome metal case, flip-top lid",
+    "craft": "Wrap-Around Enamel Print",
+    "color": "Brushed Chrome & Crimson",
+    "colorHex": "#C81D25",
     "images": [
-      "/images/products/thermal-flip-top-lighter-1.jpg",
-      "/images/products/thermal-flip-top-lighter-2.jpg",
-      "/images/products/thermal-flip-top-lighter-3.jpg"
+      "/images/products/great-white-flip-top-lighter-1.jpg",
+      "/images/products/great-white-flip-top-lighter-2.jpg",
+      "/images/products/great-white-flip-top-lighter-3.jpg",
+      "/images/products/great-white-flip-top-lighter-4.jpg",
+      "/images/products/great-white-flip-top-lighter-5.jpg"
     ],
-    "description": "Captured in blazing infrared heat-map colour, a live stage takeover wraps edge-to-edge across the entire metal case—molten reds and oranges burning against electric cyan and deep cobalt blue. A full-wrap flip-top lighter that arrives gift-boxed.",
+    "description": "Razor-sharp white teeth and a blood-red mouth wrap seamlessly around a brushed-chrome flip-top case, complete with black gill slits and a cold predator stare. Flick the lid back and the shark's jaws snap wide open around the flame. Minimalist steel with maximum bite. A flip-top lighter that arrives gift-boxed.",
     "craftsmanshipDetails": [
-      "Full-wrap edge-to-edge thermal camera concert print",
-      "Front and back printed continuously from left to right across the lid and body",
-      "Classic flip-top lid with a 5-barrel metal hinge",
+      "Wrap-around shark jaw graphic across front, side edge and back",
+      "Interactive split-jaw design that opens wide when you flip the lid",
+      "Brushed-chrome metal body with polished rounded edges and metal hinge",
       "Arrives in a gift-ready box"
     ],
     "isBestseller": false,
