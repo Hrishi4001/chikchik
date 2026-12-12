@@ -1,0 +1,894 @@
+.backdrop {
+  z-index: 1200;
+  padding: 1rem;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 35%, rgba(28, 12, 10, 0.78), rgba(0, 0, 0, 0.88));
+  backdrop-filter: blur(8px);
+}
+
+.stage {
+  width: 100%;
+  max-width: 620px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  perspective: 1200px;
+  animation: machineEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes machineEnter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) rotateX(6deg) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg) scale(1);
+  }
+}
+
+.topControls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-right: 2.8rem;
+}
+
+.roundBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f5f5f5;
+  background: linear-gradient(145deg, #3e3e44, #1c1c20);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.roundBtn:hover {
+  color: #ffe14d;
+  border-color: rgba(255, 225, 77, 0.65);
+  transform: translateY(-1px);
+}
+
+/* Machine + Lever Assembly */
+.machineAssembly {
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.72));
+}
+
+/* 3D Chrome & Enamel Cabinet Body */
+.machineBody {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  border-radius: 28px 28px 18px 18px;
+  padding: 0.9rem 1rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  /* Brushed chrome outer casing with metallic highlights */
+  background:
+    linear-gradient(
+      90deg,
+      #595b62 0%,
+      #d7dade 6%,
+      #9da1a8 12%,
+      #2a2b30 16%,
+      #1a1b20 50%,
+      #2a2b30 84%,
+      #9da1a8 88%,
+      #e2e5e9 94%,
+      #54565d 100%
+    );
+  border: 2px solid #f0f2f5;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.7),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.85),
+    0 12px 0 #101114,
+    0 14px 0 #3f4147;
+}
+
+/* Top Crown Beacon */
+.crownCap {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 66px;
+  height: 22px;
+  border-radius: 12px 12px 2px 2px;
+  background: linear-gradient(90deg, #6e7077, #eceff2 35%, #8f939c 65%, #4a4c52);
+  border: 1.5px solid #cfd3d9;
+  box-shadow: 0 -2px 12px rgba(234, 91, 41, 0.35);
+  display: flex;
+  justify-content: center;
+}
+
+.beacon {
+  width: 34px;
+  height: 18px;
+  margin-top: -12px;
+  border-radius: 16px 16px 4px 4px;
+  background: radial-gradient(circle at 38% 35%, #fff3b0, #ff6a2b 52%, #9e1b08 100%);
+  border: 1.5px solid rgba(255, 224, 130, 0.7);
+  box-shadow:
+    0 0 14px rgba(255, 110, 40, 0.65),
+    inset 0 2px 4px rgba(255, 255, 255, 0.7);
+}
+
+.beaconSpin {
+  animation: beaconPulse 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes beaconPulse {
+  from {
+    box-shadow: 0 0 10px rgba(255, 110, 40, 0.55);
+    filter: brightness(1);
+  }
+  to {
+    box-shadow: 0 0 26px rgba(255, 225, 77, 0.95);
+    filter: brightness(1.35);
+  }
+}
+
+/* Illuminated 3D Marquee Arch */
+.marqueeHood {
+  border-radius: 18px 18px 10px 10px;
+  padding: 5px;
+  background: linear-gradient(180deg, #f8d878 0%, #b88322 48%, #f0c95c 80%, #6b470c 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.8),
+    0 4px 10px rgba(0, 0, 0, 0.65);
+}
+
+.marqueeTrim {
+  border-radius: 14px 14px 7px 7px;
+  padding: 0.45rem 0.7rem;
+  background:
+    radial-gradient(ellipse at 50% 45%, #5c160b 0%, #240704 70%, #120302 100%);
+  box-shadow:
+    inset 0 4px 14px rgba(0, 0, 0, 0.85),
+    inset 0 0 20px rgba(234, 91, 41, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.bulbRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0.2rem;
+}
+
+.bulb {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffe680 45%, #c98612 100%);
+  box-shadow: 0 0 7px rgba(255, 225, 100, 0.8), 0 1px 2px rgba(0, 0, 0, 0.8);
+  opacity: 0.85;
+}
+
+.bulbChase {
+  animation: bulbGlow 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes bulbGlow {
+  from {
+    opacity: 0.32;
+    transform: scale(0.88);
+    box-shadow: 0 0 3px rgba(255, 225, 100, 0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.18);
+    box-shadow: 0 0 12px #fff2a6, 0 0 18px rgba(255, 166, 0, 0.9);
+  }
+}
+
+.marqueeFace {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.1rem 0;
+}
+
+.marqueeBrand {
+  font-family: var(--font-heading-family);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #ff9c59;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.marqueeTitle {
+  margin: 0;
+  font-family: var(--font-heading-family);
+  font-size: clamp(1.5rem, 4vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #fffbe0 0%, #ffd84d 48%, #d48917 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9));
+}
+
+/* Digital LED Readout Bar */
+.ledBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #0d0e11 0%, #17191f 100%);
+  border: 1.5px solid #484b54;
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.ledModule {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.ledLabel {
+  font-family: var(--font-heading-family);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #8f95a3;
+  text-transform: uppercase;
+}
+
+.ledDigits {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ff4733;
+  text-shadow: 0 0 8px rgba(255, 71, 51, 0.75);
+}
+
+.ledDigitsGold {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffd84d;
+  text-shadow: 0 0 8px rgba(255, 216, 77, 0.6);
+}
+
+.tokenPips {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tokenPip {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #6e5210;
+  transition: all 0.25s ease;
+}
+
+.tokenPipActive {
+  background: radial-gradient(circle at 32% 30%, #fff6be, #f2b729 55%, #8a5b08 100%);
+  box-shadow:
+    0 0 9px rgba(255, 210, 64, 0.7),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.tokenPipSpent {
+  background: radial-gradient(circle at 50% 50%, #2b2d34, #15161a);
+  border-color: #363942;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Recessed Chrome Bezel + Curved 3D Cylindrical Drums */
+.bezelOuter {
+  border-radius: 16px;
+  padding: 6px;
+  background: linear-gradient(145deg, #f3f5f8 0%, #868b94 28%, #3c3f46 52%, #b5bac2 78%, #52555e 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.9),
+    0 6px 14px rgba(0, 0, 0, 0.65);
+}
+
+.bezelInner {
+  position: relative;
+  border-radius: 11px;
+  padding: 0.55rem;
+  background: linear-gradient(180deg, #0b0c0f 0%, #1d2026 50%, #0b0c0f 100%);
+  box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+}
+
+/* Specular Curved Glass Reflection */
+.glassSheen {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.06) 22%,
+      transparent 23%,
+      transparent 76%,
+      rgba(255, 255, 255, 0.08) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      transparent 16%,
+      transparent 84%,
+      rgba(0, 0, 0, 0.25) 100%
+    );
+}
+
+/* Center Payline */
+.payline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #ff3b24 0%,
+    rgba(255, 59, 36, 0.35) 14%,
+    rgba(255, 59, 36, 0.35) 86%,
+    #ff3b24 100%
+  );
+  box-shadow: 0 0 8px rgba(255, 59, 36, 0.85);
+}
+
+.paylineArrowL,
+.paylineArrowR {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+}
+
+.paylineArrowL {
+  left: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 10px solid #ff3b24;
+  filter: drop-shadow(0 0 4px rgba(255, 59, 36, 0.9));
+}
+
+.paylineArrowR {
+  right: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-right: 10px solid #ff3b24;
+  filter: drop-shadow(0 0 4px rgba(255, 59, 36, 0.9));
+}
+
+.reelsRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.drumWindow {
+  position: relative;
+  height: 168px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: linear-gradient(
+    180deg,
+    #a8a49c 0%,
+    #f2efe8 18%,
+    #ffffff 48%,
+    #f2efe8 82%,
+    #a8a49c 100%
+  );
+  border: 1.5px solid #2b2d34;
+  box-shadow:
+    inset 4px 0 8px rgba(0, 0, 0, 0.24),
+    inset -4px 0 8px rgba(0, 0, 0, 0.24);
+}
+
+/* Cylindrical 3D curvature shadows on top & bottom of each drum */
+.drumShadeTop,
+.drumShadeBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 40px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.drumShadeTop {
+  top: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.52) 0%,
+    rgba(0, 0, 0, 0.22) 42%,
+    transparent 100%
+  );
+}
+
+.drumShadeBottom {
+  bottom: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.56) 0%,
+    rgba(0, 0, 0, 0.22) 42%,
+    transparent 100%
+  );
+}
+
+.drumStrip {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.drumCell {
+  height: 100%;
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.55rem 0.3rem;
+}
+
+.drumImg {
+  height: 104px;
+  width: auto;
+  max-width: 86%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.34));
+  user-select: none;
+  pointer-events: none;
+}
+
+.drumLabel {
+  font-family: var(--font-heading-family);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  color: #161618;
+  letter-spacing: 0.03em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Angled 3D Control Deck */
+.controlDeck {
+  border-radius: 12px;
+  padding: 4px;
+  background: linear-gradient(180deg, #b8bdc6 0%, #595d66 55%, #2b2d33 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.75),
+    0 5px 12px rgba(0, 0, 0, 0.6);
+}
+
+.deckSurface {
+  border-radius: 9px;
+  padding: 0.6rem 0.75rem;
+  background: linear-gradient(180deg, #2b2d34 0%, #17181d 100%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* Metallic Coin Slot */
+.coinSlot {
+  width: 48px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #d7dbe2, #7a7e88 55%, #474a52);
+  border: 1.5px solid #eceff3;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.8),
+    0 3px 6px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.coinSlit {
+  width: 5px;
+  height: 24px;
+  border-radius: 3px;
+  background: #0a0b0d;
+  box-shadow:
+    inset 1px 1px 2px rgba(0, 0, 0, 0.95),
+    1px 0 0 rgba(255, 255, 255, 0.45);
+}
+
+.coinText {
+  font-family: var(--font-heading-family);
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #16171a;
+  letter-spacing: 0.04em;
+}
+
+/* Physical 3D Push Button */
+.spinButton3d {
+  flex: 1;
+  border: none;
+  padding: 0 0 6px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #8b1c0b 0%, #5c1005 100%);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.65),
+    0 0 0 2px #141519;
+  transition: transform 0.08s ease, padding-bottom 0.08s ease;
+}
+
+.spinButtonCap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.55rem 1rem;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #ff7c43 0%, #ea5b29 48%, #c73712 100%);
+  border: 1.5px solid rgba(255, 232, 198, 0.55);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-heading-family);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  text-transform: uppercase;
+}
+
+.spinButton3d:hover:not(:disabled) .spinButtonCap {
+  filter: brightness(1.08);
+}
+
+.spinButton3d:active:not(:disabled) {
+  transform: translateY(4px);
+  padding-bottom: 2px;
+}
+
+.spinButton3d:disabled {
+  cursor: not-allowed;
+}
+
+.spinButtonDisabled {
+  background: #2b2d34;
+}
+
+.spinButtonDisabled .spinButtonCap {
+  background: linear-gradient(180deg, #4b4e57 0%, #34373f 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #a5aab5;
+}
+
+/* Status / Readout Tray */
+.readoutTray {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.readoutHint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #d0d4dc;
+  letter-spacing: 0.01em;
+}
+
+.readoutCard {
+  width: 100%;
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  background: linear-gradient(180deg, #23252c 0%, #17191e 100%);
+  border: 1.5px solid rgba(255, 216, 77, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.readoutCardEnded {
+  border-color: rgba(255, 71, 51, 0.55);
+}
+
+.readoutTag,
+.readoutTagEnded {
+  display: inline-block;
+  font-family: var(--font-heading-family);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin-bottom: 0.15rem;
+}
+
+.readoutTag {
+  color: #ffd84d;
+}
+
+.readoutTagEnded {
+  color: #ff624d;
+}
+
+.readoutText {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #e4e6ec;
+}
+
+.readoutBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.btnBuy,
+.btnView {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 7px;
+  font-family: var(--font-heading-family);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.btnBuy {
+  background: linear-gradient(180deg, #ffe66d, #e8b325);
+  color: #141414;
+  border: 1px solid #fff3b0;
+}
+
+.btnView {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f2f4f8;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.btnBuy:hover,
+.btnView:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lighterChip {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f0f2f6;
+  font-family: var(--font-heading-family);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.lighterChip:hover {
+  background: #ffd84d;
+  color: #111111;
+  border-color: #ffd84d;
+}
+
+/* Recessed Brushed-Steel Coin Tray at Base */
+.coinTray {
+  border-radius: 10px 10px 14px 14px;
+  padding: 0.55rem 0.7rem;
+  background: linear-gradient(180deg, #0d0e11 0%, #262930 68%, #4b4f59 100%);
+  border: 1.5px solid #595e69;
+  box-shadow:
+    inset 0 6px 14px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.coinTrayLabel {
+  font-family: var(--font-heading-family);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #9ba1b0;
+  text-transform: uppercase;
+}
+
+.lighterLegend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.1rem;
+}
+
+.legendThumb {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffffff, #dcdad4);
+  border: 1.5px solid #525660;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.legendThumb:hover {
+  transform: translateY(-2px);
+  border-color: #ffd84d;
+}
+
+.legendThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 3D Chrome Mechanical Pull Lever */
+.leverUnit {
+  position: relative;
+  width: 44px;
+  height: 180px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.leverUnitDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.leverMount {
+  width: 22px;
+  height: 62px;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(180deg, #eef1f5 0%, #8b909a 35%, #44474f 68%, #c5cad3 100%);
+  border: 1.5px solid #e5e8ed;
+  border-left: none;
+  box-shadow:
+    inset -2px 0 4px rgba(0, 0, 0, 0.45),
+    4px 6px 12px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leverBolt {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #636770 70%, #26282e);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.leverShaft {
+  position: absolute;
+  left: 14px;
+  bottom: 88px;
+  width: 10px;
+  height: 92px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5e626b 0%, #f5f7fa 40%, #969ba5 75%, #42454c 100%);
+  border: 1px solid #35383f;
+  box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.55);
+  transform-origin: bottom center;
+  transform: rotate(12deg);
+  transition: transform 0.3s cubic-bezier(0.32, 1.35, 0.6, 1);
+}
+
+.leverUnitPulled .leverShaft {
+  transform: rotate(148deg);
+}
+
+.leverBall {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, #ff9b85 0%, #e52512 45%, #7a0903 95%);
+  border: 1.5px solid rgba(255, 200, 180, 0.45);
+  box-shadow:
+    inset -4px -5px 8px rgba(0, 0, 0, 0.55),
+    0 6px 14px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 640px) {
+  .backdrop {
+    padding: 0.6rem;
+  }
+
+  .topControls {
+    padding-right: 0;
+  }
+
+  .machineBody {
+    padding: 0.75rem 0.7rem 0.8rem;
+    border-radius: 22px 22px 14px 14px;
+  }
+
+  .drumWindow {
+    height: 138px;
+  }
+
+  .drumImg {
+    height: 82px;
+  }
+
+  .drumLabel {
+    font-size: 0.64rem;
+  }
+
+  .coinSlot {
+    display: none;
+  }
+
+  .leverUnit {
+    display: none;
+  }
+}

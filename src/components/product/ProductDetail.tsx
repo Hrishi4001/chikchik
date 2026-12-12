@@ -447,7 +447,6 @@ function ProductView({ product }: { product: Product }) {
               aria-hidden="true"
               className="pdp-share-meme"
             />
-            <span className="pdp-share-copy">Aap bhi le lo—and share with your friends too!</span>
             <div className="pdp-icon-actions">
               <button type="button" onClick={() => toggleWishlist(product.id)} aria-label={isFavorited ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={isFavorited}>
                 <Heart size={15} fill={isFavorited ? 'currentColor' : 'none'} />

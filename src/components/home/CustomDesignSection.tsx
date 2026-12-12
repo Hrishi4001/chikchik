@@ -126,11 +126,11 @@ export default function CustomDesignSection() {
             </h2>
             <p>
               Got an old label, a sketch, a meme, or artwork you want printed on solid metal?
-              Hand me the picture below with your number—I&rsquo;ll save it straight at my workshop and reach out if we can bring it to life.
+              Hand me the picture below with your number—it goes straight to my workshop inbox and I&rsquo;ll reach out if we can bring it to life.
             </p>
             <ul className="home-custom-perks">
               <li>Any JPG, PNG or WebP up to 5 MB</li>
-              <li>Saved straight to my workshop desk</li>
+              <li>Sent straight to my workshop inbox</li>
               <li>I&rsquo;ll ping you on WhatsApp or email if we print it</li>
             </ul>
           </div>
@@ -179,7 +179,7 @@ export default function CustomDesignSection() {
                       <img src={previewUrl} alt="Selected design preview" />
                       <div className="home-custom-preview-meta">
                         <strong title={file.name}>{file.name}</strong>
-                        <span>{formatBytes(file.size)} · Ready to compress &amp; send</span>
+                        <span>{formatBytes(file.size)} · Ready to email</span>
                         <button
                           type="button"
                           className="home-custom-change"

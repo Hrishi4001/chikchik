@@ -48,6 +48,10 @@ interface StoreContextType {
   // Search
   isSearchOpen: boolean;
   setIsSearchOpen: (open: boolean) => void;
+
+  // Jackpot Slot Machine
+  isJackpotOpen: boolean;
+  setIsJackpotOpen: (open: boolean) => void;
   
   // Orders
   hydrated: boolean;
@@ -88,6 +92,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isJackpotOpen, setIsJackpotOpen] = useState(false);
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -434,6 +439,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setQuickViewProduct,
         isSearchOpen,
         setIsSearchOpen,
+        isJackpotOpen,
+        setIsJackpotOpen,
         hydrated,
         orders,
         recordOrder,

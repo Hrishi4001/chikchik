@@ -2,26 +2,21 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Heart, Star } from 'lucide-react';
+import { Heart, Plus } from 'lucide-react';
 import FlameIcon from '@/components/ui/FlameIcon';
 import { Product } from '@/lib/types';
 import { useStore } from '@/context/StoreContext';
-import { averageRating, useReviews } from '@/lib/reviews';
 
 interface ProductCardProps {
   product: Product;
   priority?: boolean;
 }
 
-/** Collector-edition product card: full-bleed 4:5 photo, wishlist toggle, series tag, and quick-add CTA. */
+/** Minimal product card: clean 4:5 photo, discreet wishlist toggle, title, price, and compact quick-add. */
 export default function ProductCard({ product, priority = false }: ProductCardProps) {
   const { formatPrice, addToCart, setQuickViewProduct, cart, toggleWishlist, isInWishlist } = useStore();
   const inBag = cart.filter((item) => item.product.id === product.id).reduce((n, item) => n + item.quantity, 0);
   const wished = isInWishlist(product.id);
-
-  const { reviews: storeReviews } = useReviews();
-  const cardReviews = [...storeReviews.filter((r) => r.productId === product.id), ...product.reviews];
-  const rating = averageRating(cardReviews);
 
   const secondaryImage = product.images[1] || product.images[0];
   const isSoldOut = !product.inStock || product.stockCount <= 0;
@@ -49,17 +44,12 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     ? { label: 'Sold out', tone: 'is-soldout' }
     : discountPct >= 10
       ? { label: `${discountPct}% off`, tone: 'is-sale' }
-      : product.isBestseller
-        ? { label: 'Bestseller', tone: 'is-best' }
-        : product.isNewArrival
-          ? { label: 'New', tone: 'is-new' }
-          : null;
+      : product.isNewArrival
+        ? { label: 'New', tone: 'is-new' }
+        : null;
 
   return (
-    <article
-      className={`product-card${isSoldOut ? ' is-soldout' : ''}`}
-      style={{ '--card-accent': product.colorHex || '#EA5B29' } as React.CSSProperties}
-    >
+    <article className={`product-card${isSoldOut ? ' is-soldout' : ''}`}>
       <div className="product-card-media">
         <Link href={`/product/${product.slug}`} className="product-card-link" title={`Go to ${product.title}`}>
           <img
@@ -88,8 +78,8 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           aria-pressed={wished}
         >
           <Heart
-            size={16}
-            strokeWidth={2.2}
+            size={15}
+            strokeWidth={1.9}
             fill={wished ? '#F2311B' : 'none'}
             color={wished ? '#F2311B' : '#111111'}
           />
@@ -97,15 +87,6 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
       </div>
 
       <div className="product-card-info">
-        {cardReviews.length > 0 && (
-          <div className="product-card-meta">
-            <span className="product-card-rating" aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
-              <Star size={12} fill="#EA5B29" color="#EA5B29" />
-              {rating.toFixed(1)}
-            </span>
-          </div>
-        )}
-
         <Link href={`/product/${product.slug}`} className="product-card-title-link">
           <h3 className="product-card-title">{product.title}</h3>
         </Link>
@@ -124,8 +105,14 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               aria-label={addLabel}
               title={singleSize ? 'Add to bag' : 'Choose size'}
             >
-              <FlameIcon count={inBag} size={15} strokeWidth={2.1} color={inBag > 0 ? '#FFFFFF' : '#111111'} />
-              <span>{inBag > 0 ? `In bag (${inBag})` : 'Add'}</span>
+              {inBag > 0 ? (
+                <>
+                  <FlameIcon count={inBag} size={13} strokeWidth={2} color="currentColor" />
+                  <span>{inBag}</span>
+                </>
+              ) : (
+                <Plus size={15} strokeWidth={2} />
+              )}
             </button>
           ) : (
             <span className="product-card-soldout-pill">Sold out</span>

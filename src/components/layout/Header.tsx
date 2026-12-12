@@ -21,6 +21,7 @@ export default function Header() {
     setIsCartOpen, 
     wishlist, 
     setIsSearchOpen,
+    setIsJackpotOpen,
     products,
   } = useStore();
 
@@ -108,8 +109,8 @@ export default function Header() {
             position: 'relative'
           }}
         >
-          {/* Left: menu button opens the side drawer */}
-          <div style={{ display: 'flex', alignItems: 'center', height: '100%', flex: 1 }}>
+          {/* Left: menu button opens the side drawer + Jackpot slot machine trigger */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', height: '100%', flex: 1 }}>
             <button
               onClick={() => {
                 setOpenSection(null);
@@ -122,6 +123,15 @@ export default function Header() {
               aria-controls="nav-drawer"
             >
               <Menu size={22} color={headerTextColor} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsJackpotOpen(true)}
+              className={`header-jackpot-btn ${isTransparent ? 'is-transparent' : ''}`}
+              aria-label="Open 777 Slot Machine"
+            >
+              <span className="header-jackpot-label">777</span>
             </button>
           </div>
 
@@ -266,6 +276,19 @@ export default function Header() {
             <Link href="/wishlist" className="nav-drawer-row">
               Saved Picks{wishlist.length > 0 ? ` (${wishlist.length})` : ''}
             </Link>
+
+            <button
+              type="button"
+              className="nav-drawer-row nav-drawer-jackpot"
+              onClick={() => {
+                setIsMenuOpen(false);
+                setIsJackpotOpen(true);
+              }}
+            >
+              <span>777</span>
+              <span className="nav-drawer-jackpot-pill">Spin &amp; Win</span>
+            </button>
+
             <Link href="/pages/about-us" className="nav-drawer-row">Who&apos;s Behind the Stall?</Link>
 
             <a href={`https://wa.me/${LEGAL.whatsapp.replace(/\D/g, '')}`} className="nav-drawer-whatsapp">

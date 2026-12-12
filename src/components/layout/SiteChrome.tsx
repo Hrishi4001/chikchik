@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
 import AddedPopup from '@/components/cart/AddedPopup';
 import SearchModal from '@/components/ui/SearchModal';
+import SlotMachineModal from '@/components/ui/SlotMachineModal';
 import QuickViewModal from '@/components/product/QuickViewModal';
 import PhoneLeadPopup from '@/components/ui/PhoneLeadPopup';
 import CookieConsent from '@/components/privacy/CookieConsent';
@@ -31,6 +32,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       <CartDrawer />
       <AddedPopup />
       <SearchModal />
+      <SlotMachineModal />
       <QuickViewModal />
       <PhoneLeadPopup />
       <PageTracker />
