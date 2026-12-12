@@ -1065,38 +1065,10 @@ img::selection {
 .pdp-icon-row {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  margin-top: 1.25rem;
-  padding: 0.55rem 0.75rem;
-  background-color: #FFFFFF;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  color: var(--ink);
-}
-
-.pdp-share-meme {
-  width: 56px;
-  height: 42px;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 6px;
-  border: 1px solid var(--border-subtle);
-  flex-shrink: 0;
-  transform: rotate(-3deg);
-  transition: transform 0.2s ease;
-  user-select: none;
-}
-
-.pdp-icon-row:hover .pdp-share-meme {
-  transform: rotate(3deg) scale(1.06);
-}
-
-.pdp-icon-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-shrink: 0;
-  margin-left: auto;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.85rem;
+  color: #5C554C;
 }
 
 .pdp-icon-row a,
@@ -1104,20 +1076,20 @@ img::selection {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9999px;
-  background-color: #FFFFFF;
-  border: 1px solid var(--border-subtle);
-  color: var(--ink);
-  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  gap: 0.4rem;
+  padding: 0.25rem 0.4rem;
+  background: transparent;
+  border: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease;
 }
 
 .pdp-icon-row a:hover,
 .pdp-icon-row button:hover {
-  transform: translateY(-1px);
-  background-color: var(--bg-subtle);
-  border-color: var(--border-medium);
+  color: var(--ink);
 }
 
 .pdp-icon-row [aria-pressed='true'] {
@@ -4409,6 +4381,9 @@ html { scroll-behavior: smooth; }
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
   transition: background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -4468,20 +4443,9 @@ html { scroll-behavior: smooth; }
   user-select: none;
 }
 
-.matchbox-stage.is-lit .matchbox-lighter-img {
-  animation: matchbox-flick-recoil 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 @keyframes matchbox-enter {
   0% { opacity: 0; transform: translateY(16px) scale(0.94) rotate(-3deg); }
   100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
-}
-
-@keyframes matchbox-flick-recoil {
-  0% { transform: translateY(0) rotate(0deg); }
-  30% { transform: translateY(5px) rotate(-3deg); }
-  70% { transform: translateY(-3px) rotate(1.5deg); }
-  100% { transform: translateY(0) rotate(0deg); }
 }
 
 .matchbox-lighter-shadow {
@@ -4490,87 +4454,6 @@ html { scroll-behavior: smooth; }
   margin-top: 0.45rem;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.48) 0%, transparent 72%);
-}
-
-/* Animated Flame & Sparks on Flick */
-.matchbox-flame-wrap {
-  position: absolute;
-  top: 0.8rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 64px;
-  height: 64px;
-  pointer-events: none;
-  opacity: 0;
-  z-index: 4;
-}
-
-.matchbox-stage.is-lit .matchbox-flame-wrap {
-  opacity: 1;
-}
-
-.matchbox-flame-outer {
-  position: absolute;
-  bottom: 4px;
-  left: 50%;
-  width: 34px;
-  height: 50px;
-  transform: translateX(-50%);
-  background: radial-gradient(circle at 50% 72%, #FFE14D 0%, #FF7A00 50%, #F2311B 95%);
-  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
-  box-shadow: 0 0 26px rgba(255, 190, 40, 0.9), 0 0 48px rgba(242, 49, 27, 0.55);
-  animation: matchbox-flame-dance 0.22s ease-in-out infinite alternate;
-}
-
-.matchbox-flame-inner {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  width: 16px;
-  height: 26px;
-  transform: translateX(-50%);
-  background: #FFFDF0;
-  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
-  animation: matchbox-flame-dance 0.16s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes matchbox-flame-dance {
-  0% { transform: translateX(-50%) scale(0.95, 1.04) skewX(-3deg); }
-  100% { transform: translateX(-50%) scale(1.05, 0.96) skewX(3deg); }
-}
-
-.matchbox-spark {
-  position: absolute;
-  bottom: 18px;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #FFE14D;
-  box-shadow: 0 0 8px #FFE14D;
-  opacity: 0;
-}
-
-.matchbox-stage.is-lit .matchbox-spark--1 { animation: matchbox-spark-l 0.65s ease-out forwards; }
-.matchbox-stage.is-lit .matchbox-spark--2 { animation: matchbox-spark-r 0.6s ease-out 0.05s forwards; }
-.matchbox-stage.is-lit .matchbox-spark--3 { animation: matchbox-spark-ul 0.72s ease-out 0.08s forwards; }
-.matchbox-stage.is-lit .matchbox-spark--4 { animation: matchbox-spark-ur 0.68s ease-out 0.03s forwards; }
-
-@keyframes matchbox-spark-l {
-  0% { opacity: 1; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(-44px, -28px) scale(0.2); }
-}
-@keyframes matchbox-spark-r {
-  0% { opacity: 1; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(42px, -24px) scale(0.2); }
-}
-@keyframes matchbox-spark-ul {
-  0% { opacity: 1; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(-24px, -54px) scale(0.2); }
-}
-@keyframes matchbox-spark-ur {
-  0% { opacity: 1; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(28px, -50px) scale(0.2); }
 }
 
 /* Floating Kirana Sticker */
@@ -4592,6 +4475,7 @@ html { scroll-behavior: smooth; }
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+.matchbox-stage:hover .matchbox-sticker,
 .matchbox-sticker:hover {
   transform: rotate(0deg) translate(-2px, -2px);
   box-shadow: 5px 5px 0 #111111;
@@ -4627,10 +4511,7 @@ html { scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
   .matchbox-sunburst,
-  .matchbox-lighter-img,
-  .matchbox-flame-outer,
-  .matchbox-flame-inner,
-  .matchbox-spark {
+  .matchbox-lighter-img {
     animation: none !important;
   }
 }

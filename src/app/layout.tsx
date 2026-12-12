@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     siteName: 'Chikchik',
     images: [
       {
-        url: '/images/og.jpg',
+        url: '/images/og.jpg?v=2',
         width: 1200,
         height: 630,
         alt: 'Chikchik designer lighters with vintage matchbox art'
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ['/images/og.jpg']
+    images: ['/images/og.jpg?v=2']
   }
 };
 
@@ -95,7 +95,7 @@ export default function RootLayout({
         name: 'Chikchik',
         url: SITE_URL,
         logo: `${SITE_URL}/images/logo.png`,
-        image: `${SITE_URL}/images/og.jpg`,
+        image: `${SITE_URL}/images/og.jpg?v=2`,
         description: SITE_DESCRIPTION,
         slogan: 'Designer lighters with a 90s soul',
         telephone: LEGAL.whatsapp,

@@ -51,3 +51,14 @@ test('header stays transparent until scrolled past landing hero', async ({ page 
   await page.evaluate((y) => window.scrollTo(0, y), Math.ceil(heroBox!.height));
   await expect.poll(getHeaderBg).toBe('rgba(255, 255, 255, 0.96)');
 });
+
+test('clicking hero banner navigates to the featured product page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  const lighterImg = page.locator('.matchbox-lighter-img');
+  await expect(lighterImg).toBeVisible();
+  await lighterImg.click();
+
+  await expect(page).toHaveURL(/\/product\/(king-deluxe-jet-lighter|road-king-flip-top-lighter|lucifer-flip-top-lighter|mexican-wrestler-flip-top-lighter)$/);
+});

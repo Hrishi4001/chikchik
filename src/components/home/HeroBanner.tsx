@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useStore } from '@/context/StoreContext';
 
@@ -76,9 +76,7 @@ const FEATURED_LIGHTERS: FeaturedLighter[] = [
 export default function HeroBanner() {
   const { products, formatPrice } = useStore();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isLit, setIsLit] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const litTimerRef = useRef<number | null>(null);
 
   const current = FEATURED_LIGHTERS[activeIndex];
   const matchedProduct = products.find((p) => p.slug === current.slug);
@@ -91,22 +89,7 @@ export default function HeroBanner() {
     return () => window.clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (litTimerRef.current) window.clearTimeout(litTimerRef.current);
-    };
-  }, []);
-
-  const triggerSpark = () => {
-    setIsLit(false);
-    window.requestAnimationFrame(() => {
-      setIsLit(true);
-      if (litTimerRef.current) window.clearTimeout(litTimerRef.current);
-      litTimerRef.current = window.setTimeout(() => setIsLit(false), 2100);
-    });
-  };
-
-  const handleStageMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleStageMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -128,32 +111,22 @@ export default function HeroBanner() {
         } as React.CSSProperties
       }
     >
-      <div
-        className={`matchbox-stage ${isLit ? 'is-lit' : ''}`}
+      <Link
+        href={`/product/${current.slug}`}
+        className="matchbox-stage"
+        aria-label={`View ${current.title} for ${displayPrice}`}
         onMouseMove={handleStageMove}
         onMouseLeave={handleStageLeave}
       >
         <div className="matchbox-sunburst" aria-hidden="true" />
         <div className="matchbox-halftone" aria-hidden="true" />
 
-        <button
-          type="button"
+        <div
           className="matchbox-lighter-btn"
-          onClick={triggerSpark}
-          aria-label={`Flick ${current.title} lighter to spark a flame`}
           style={{
             transform: `perspective(900px) rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`,
           }}
         >
-          <span className="matchbox-flame-wrap" aria-hidden="true">
-            <span className="matchbox-flame-outer" />
-            <span className="matchbox-flame-inner" />
-            <span className="matchbox-spark matchbox-spark--1" />
-            <span className="matchbox-spark matchbox-spark--2" />
-            <span className="matchbox-spark matchbox-spark--3" />
-            <span className="matchbox-spark matchbox-spark--4" />
-          </span>
-
           <img
             key={current.slug}
             src={current.cutout}
@@ -165,19 +138,15 @@ export default function HeroBanner() {
             draggable={false}
           />
           <span className="matchbox-lighter-shadow" aria-hidden="true" />
-        </button>
+        </div>
 
-        <Link
-          href={`/product/${current.slug}`}
-          className="matchbox-sticker"
-          aria-label={`View ${current.title} for ${displayPrice}`}
-        >
+        <span className="matchbox-sticker">
           <span className="matchbox-sticker-name">{current.title}</span>
           <span className="matchbox-sticker-meta">
             {displayPrice} · See it →
           </span>
-        </Link>
-      </div>
+        </span>
+      </Link>
     </section>
   );
 }

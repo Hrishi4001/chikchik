@@ -441,20 +441,14 @@ function ProductView({ product }: { product: Product }) {
           </div>
 
           <div className="pdp-icon-row">
-            <img
-              src="/images/memes/doston-ko-bhejo.jpg"
-              alt=""
-              aria-hidden="true"
-              className="pdp-share-meme"
-            />
-            <div className="pdp-icon-actions">
-              <button type="button" onClick={() => toggleWishlist(product.id)} aria-label={isFavorited ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={isFavorited}>
-                <Heart size={15} fill={isFavorited ? 'currentColor' : 'none'} />
-              </button>
-              <button type="button" onClick={handleShare} aria-label="Share">
-                <Share2 size={15} />
-              </button>
-            </div>
+            <button type="button" onClick={() => toggleWishlist(product.id)} aria-label={isFavorited ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={isFavorited}>
+              <Heart size={15} fill={isFavorited ? 'currentColor' : 'none'} />
+              <span>{isFavorited ? 'Saved' : 'Save'}</span>
+            </button>
+            <button type="button" onClick={handleShare} aria-label="Share">
+              <Share2 size={15} />
+              <span>Share</span>
+            </button>
           </div>
 
           <div className="pdp-delivery-box" aria-live="polite">

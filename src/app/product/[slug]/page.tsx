@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Metadata } from 'next';
 import { getProductBySlug } from '@/lib/products.server';
 import { LEGAL } from '@/lib/legal';
@@ -20,6 +22,15 @@ function snippet(text: string, max = 158) {
 
 const lighterType = (p: Product) => (/jet[- ]?flame/i.test(p.fabric + p.subtitle) ? 'Jet Flame Lighter' : 'Flip-Top Flint Lighter');
 
+function productOgImage(product: Product): { url: string; width: number; height: number } {
+  const rel = `/images/og/${product.slug}.jpg`;
+  const abs = path.join(process.cwd(), 'public', 'images', 'og', `${product.slug}.jpg`);
+  if (fs.existsSync(abs)) {
+    return { url: `${rel}?v=1`, width: 1200, height: 630 };
+  }
+  return { url: product.images[0] || '/images/og.jpg?v=2', width: 1200, height: 1200 };
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
@@ -29,6 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = snippet(`${product.title}: designer ${lighterType(product).toLowerCase()} with vintage matchbox art. ${product.description}`);
   const inStock = product.inStock && product.stockCount > 0;
   const sku = product.id.toUpperCase();
+  const ogImg = productOgImage(product);
 
   return {
     title,
@@ -39,9 +51,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       url: `/product/${product.slug}`,
-      images: product.images.slice(0, 4).map((src) => ({ url: src, width: 1200, height: 1200, alt: product.title }))
+      images: [
+        { url: ogImg.url, width: ogImg.width, height: ogImg.height, alt: product.title },
+        ...product.images.slice(0, 3).map((src) => ({ url: src, width: 1200, height: 1200, alt: product.title }))
+      ]
     },
-    twitter: { card: 'summary_large_image', title, description, images: product.images.slice(0, 1) },
+    twitter: { card: 'summary_large_image', title, description, images: [ogImg.url] },
     other: {
       'product:brand': LEGAL.brand,
       'product:availability': inStock ? 'in stock' : 'out of stock',
