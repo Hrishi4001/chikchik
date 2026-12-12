@@ -81,6 +81,15 @@ export default function CheckoutPage() {
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [pincode, setPincode] = useState('');
+  const [livePinInfo, setLivePinInfo] = useState<{
+    pincode: string;
+    serviceable: boolean;
+    city?: string;
+    state?: string;
+    days?: number;
+    source?: 'delhivery' | 'fallback';
+  } | null>(null);
+  const [checkingPin, setCheckingPin] = useState(false);
 
   const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -96,23 +105,39 @@ export default function CheckoutPage() {
   // A server order awaiting payment is reused across retries so failed attempts stay on one order record.
   const pendingOrderRef = useRef<{ order: Order; checkoutKey: string } | null>(null);
 
-  const pinInfo = /^\d{6}$/.test(pincode) ? checkPincode(pincode) : null;
+  const fallbackPinInfo = /^\d{6}$/.test(pincode) ? checkPincode(pincode) : null;
+  const pinInfo = livePinInfo?.pincode === pincode ? livePinInfo : fallbackPinInfo;
   const hasStitching = cart.some((i) => i.selectedStitching && i.selectedStitching.price > 0);
   const { promoDiscount, milestoneDiscount, shippingFee: shippingCost, total: grandTotal } = computeTotals(cartSubtotal, promoCode, shippingMethod);
   const transitDays = (pinInfo?.days ?? 4) + (shippingMethod === 'express' ? 0 : 2) + (hasStitching ? 5 : 0);
 
-
-  // Autofill city/state from a known pincode
+  // Autofill city/state from live Delhivery serviceability (falling back to local lookup)
   const handlePincodeChange = (value: string) => {
     const clean = value.replace(/\D/g, '').slice(0, 6);
     setPincode(clean);
-    if (clean.length === 6) {
-      const info = checkPincode(clean);
-      if (info.serviceable && info.city) {
-        setCity(info.city);
-        setState(info.state || '');
-      }
+    if (clean.length < 6) {
+      setLivePinInfo(null);
+      setCheckingPin(false);
+      return;
     }
+    const localInfo = checkPincode(clean);
+    if (localInfo.serviceable && localInfo.city) {
+      setCity(localInfo.city);
+      setState(localInfo.state || '');
+    }
+    setCheckingPin(true);
+    fetch(`/api/shipping/serviceability?pincode=${clean}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || data.pincode !== clean) return;
+        setLivePinInfo(data);
+        if (data.serviceable) {
+          if (data.city) setCity(data.city);
+          if (data.state) setState(data.state);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setCheckingPin(false));
   };
 
   const validateContact = () => {
@@ -390,9 +415,20 @@ export default function CheckoutPage() {
                     </div>
                   </div>
 
-                  {pinInfo?.serviceable && (
+                  {checkingPin && (
+                    <p style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> Checking Delhivery serviceability…
+                    </p>
+                  )}
+                  {!checkingPin && pinInfo?.serviceable && (
                     <p style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', color: '#1f7a4d' }}>
-                      <MapPin size={14} /> Delivers to {pincode}
+                      <MapPin size={14} /> Delivers to {[pinInfo.city, pinInfo.state].filter(Boolean).join(', ') || pincode}
+                      {livePinInfo?.source === 'delhivery' ? ' via Delhivery' : ''}
+                    </p>
+                  )}
+                  {!checkingPin && livePinInfo?.pincode === pincode && !livePinInfo.serviceable && (
+                    <p style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', color: 'var(--color-danger)' }}>
+                      <AlertTriangle size={14} /> Pincode {pincode} is currently not serviceable by Delhivery
                     </p>
                   )}
 

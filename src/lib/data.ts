@@ -47,7 +47,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       "/images/products/king-deluxe-jet-lighter-2.jpg",
       "/images/products/king-deluxe-jet-lighter-3.jpg"
     ],
-    "description": "A turbaned king with a curled moustache, \"Delux Quality Match\" in chunky letters and a printed price of 15 paise. The King Deluxe brings back the grand, hand-painted look of old South Indian matchbox art for a lighter that rules every table it sits on. A jet-flame lighter that arrives gift-boxed.",
+    "description": "A turbaned king with a curled moustache, \"Delux Quality Match\" in chunky letters and a printed price of 15 paise. The King Deluxe brings back the grand, vintage look of old South Indian matchbox art for a lighter that rules every table it sits on. A jet-flame lighter that arrives gift-boxed.",
     "craftsmanshipDetails": [
       "Full-wrap print inspired by vintage Indian matchbox labels",
       "Matte metal case with textured honeycomb side panels",
@@ -82,7 +82,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     "title": "Road King",
     "subtitle": "Truck Art Series • Flip-Top",
     "fabric": "Gloss printed metal case, flip-top lid",
-    "craft": "Hand-Painted Truck Art Print",
+    "craft": "Truck Art Print",
     "color": "Highway Multicolour",
     "colorHex": "#E8622A",
     "images": [
@@ -92,7 +92,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     "description": "The front of a fully decked-out 407 goods carrier, \"ChikChik Fire Roadlines\" across the cabin, Road King on the grille and an OK on the bumper. Flip it over for a peacock-blue tailgate with Horn OK Please in fat highway lettering, and a carved jharokha door running down the side. Every dhaba stop and night-highway drive, in your pocket. A flip-top lighter that arrives gift-boxed.",
     "craftsmanshipDetails": [
-      "Full-wrap print inspired by hand-painted Indian truck art",
+      "Full-wrap print inspired by classic Indian truck art",
       "Front, back and both sides printed: cabin, tailgate and side doors",
       "Classic flip-top lid with a metal hinge",
       "Arrives in a gift-ready box"

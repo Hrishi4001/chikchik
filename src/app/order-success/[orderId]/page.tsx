@@ -1,9 +1,42 @@
 'use client';
 
-import { use } from 'react';
+import { use, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, MapPin, ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
+
+const GOOGLE_MERCHANT_ID = 5930758151;
+
+interface GapiWindow extends Window {
+  renderOptIn?: () => void;
+  gapi?: {
+    load: (name: string, cb: () => void) => void;
+    surveyoptin?: {
+      render: (config: {
+        merchant_id: number;
+        order_id: string;
+        email: string;
+        delivery_country: string;
+        estimated_delivery_date: string;
+      }) => void;
+    };
+  };
+}
+
+function toIsoDate(estimatedDelivery?: string, createdAt?: string): string {
+  if (estimatedDelivery) {
+    const parsed = new Date(estimatedDelivery);
+    if (!Number.isNaN(parsed.getTime())) {
+      const y = parsed.getFullYear();
+      const m = String(parsed.getMonth() + 1).padStart(2, '0');
+      const d = String(parsed.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+  }
+  const base = createdAt ? new Date(createdAt) : new Date();
+  const fallback = new Date((Number.isNaN(base.getTime()) ? Date.now() : base.getTime()) + 6 * 86400000);
+  return fallback.toISOString().slice(0, 10);
+}
 
 interface PageProps {
   params: Promise<{ orderId: string }>;
@@ -14,6 +47,44 @@ export default function OrderSuccessPage({ params }: PageProps) {
   const { orders, formatPrice, hydrated } = useStore();
 
   const order = orders.find((o) => o.id === orderId);
+  const optInTriggeredRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!order || !order.customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.customerEmail)) return;
+    if (optInTriggeredRef.current === order.id) return;
+    optInTriggeredRef.current = order.id;
+
+    const w = window as GapiWindow;
+    const config = {
+      merchant_id: GOOGLE_MERCHANT_ID,
+      order_id: order.orderNumber,
+      email: order.customerEmail,
+      delivery_country: 'IN',
+      estimated_delivery_date: toIsoDate(order.estimatedDelivery, order.createdAt)
+    };
+
+    const render = () => {
+      w.gapi?.load('surveyoptin', () => {
+        w.gapi?.surveyoptin?.render(config);
+      });
+    };
+
+    w.renderOptIn = render;
+
+    if (w.gapi) {
+      render();
+      return;
+    }
+
+    const existing = document.querySelector<HTMLScriptElement>('script[src*="apis.google.com/js/platform.js"]');
+    if (!existing) {
+      const script = document.createElement('script');
+      script.src = 'https://apis.google.com/js/platform.js?onload=renderOptIn';
+      script.async = true;
+      script.defer = true;
+      document.body.appendChild(script);
+    }
+  }, [order]);
 
   if (!order) {
     return (
@@ -91,9 +162,19 @@ export default function OrderSuccessPage({ params }: PageProps) {
             </p>
           </div>
           {order.trackingNumber && (
-            <span style={{ fontSize: '0.75rem', padding: '0.3rem 0.6rem', backgroundColor: 'var(--bg-subtle)', borderRadius: '4px' }}>
-              Tracking: <strong>{order.trackingNumber}</strong>
-            </span>
+            <a
+              href={
+                order.delhivery?.waybill || order.courier?.toLowerCase().includes('delhivery')
+                  ? `https://www.delhivery.com/track-v2/package/${encodeURIComponent(order.trackingNumber)}`
+                  : undefined
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontSize: '0.75rem', padding: '0.35rem 0.7rem', backgroundColor: 'var(--bg-subtle)', borderRadius: '4px', textDecoration: 'none', color: 'inherit' }}
+            >
+              {order.courier ? `${order.courier} · ` : ''}Tracking: <strong>{order.trackingNumber}</strong>
+              {order.delhivery?.status ? ` (${order.delhivery.status})` : ''}
+            </a>
           )}
         </div>
 

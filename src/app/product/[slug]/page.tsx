@@ -60,6 +60,7 @@ function productJsonLd(product: Product) {
   const sku = product.id.toUpperCase();
   const hasCompareAt = !!product.compareAtPrice && product.compareAtPrice > product.price;
   const shippingFee = product.price >= LEGAL.freeShippingThreshold ? 0 : LEGAL.standardShippingFee;
+  const validFrom = new Date().toISOString().slice(0, 10);
   const priceValidUntil = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
 
   return {
@@ -86,6 +87,7 @@ function productJsonLd(product: Product) {
           url,
           priceCurrency: 'INR',
           price: product.price.toFixed(2),
+          validFrom,
           priceValidUntil,
           availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
           itemCondition: 'https://schema.org/NewCondition',

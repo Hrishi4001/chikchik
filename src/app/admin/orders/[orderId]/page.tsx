@@ -1,24 +1,56 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Printer, Mail, Phone } from 'lucide-react';
+import { ArrowLeft, Printer, Mail, Phone, Truck, RefreshCw, ExternalLink, Calendar } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, PageHeader } from '@/components/admin/ui';
 import { formatDateTime, FULFILLMENT_FLOW, fulfillmentTone, inr, paymentLabel, paymentTone } from '@/lib/admin';
-import type { FulfillmentStatus } from '@/lib/types';
+import type { FulfillmentStatus, Order } from '@/lib/types';
 import styles from '../../admin.module.css';
+
+function tomorrowDate() {
+  const d = new Date(Date.now() + 86400000);
+  return d.toISOString().slice(0, 10);
+}
 
 export default function AdminOrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>();
-  const { orders, updateOrder, updateOrderStatus, showToast } = useStore();
+  const { orders, recordOrder, updateOrder, updateOrderStatus, showToast } = useStore();
   const order = orders.find((o) => o.id === orderId);
 
   const [courier, setCourier] = useState(order?.courier || '');
   const [tracking, setTracking] = useState(order?.trackingNumber || '');
   const [note, setNote] = useState('');
-  const [confirming, setConfirming] = useState<'cancel' | 'refund' | null>(null);
+  const [confirming, setConfirming] = useState<'cancel' | 'refund' | 'delhivery-cancel' | null>(null);
+
+  // Delhivery controls
+  const [delhiveryStatus, setDelhiveryStatus] = useState<{ configured: boolean; env: string; pickupLocation: string; pickupLocations: string[] } | null>(null);
+  const [pickupLocation, setPickupLocation] = useState('Home');
+  const [shippingMode, setShippingMode] = useState<'Surface' | 'Express'>(order?.shippingMethod === 'express' ? 'Express' : 'Surface');
+  const [weightGrams, setWeightGrams] = useState('200');
+  const [pickupDate, setPickupDate] = useState(tomorrowDate);
+  const [pickupTime, setPickupTime] = useState('14:00:00');
+  const [delhiveryBusy, setDelhiveryBusy] = useState<string | null>(null);
+  const [delhiveryError, setDelhiveryError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/shipping/status', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d) {
+          setDelhiveryStatus(d);
+          if (d.pickupLocation) setPickupLocation(d.pickupLocation);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (order?.courier !== undefined) setCourier(order.courier || '');
+    if (order?.trackingNumber !== undefined) setTracking(order.trackingNumber || '');
+  }, [order?.courier, order?.trackingNumber]);
 
   if (!order) {
     return (
@@ -88,6 +120,54 @@ export default function AdminOrderDetailPage() {
     updateOrder(order.id, {}, { label: 'Note', note: note.trim() });
     setNote('');
   };
+
+  const runDelhivery = async (action: string, payload: Record<string, unknown> = {}) => {
+    if (order.isSample) {
+      showToast('Delhivery API actions only run on real orders (not sample data)', 'error');
+      return;
+    }
+    setDelhiveryBusy(action);
+    setDelhiveryError(null);
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}/delhivery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...payload })
+      });
+      const data = (await res.json()) as { order?: Order; error?: string; pdfUrl?: string; message?: string };
+      if (!res.ok) {
+        throw new Error(data.error || `Delhivery request failed (${res.status})`);
+      }
+      if (data.order) {
+        recordOrder(data.order);
+      }
+      if (action === 'ship') {
+        showToast(`Delhivery AWB created: ${data.order?.trackingNumber}`, 'success');
+      } else if (action === 'track') {
+        showToast(`Tracking updated: ${data.order?.delhivery?.status || 'OK'}`, 'success');
+      } else if (action === 'label') {
+        if (data.pdfUrl) {
+          window.open(data.pdfUrl, '_blank', 'noopener,noreferrer');
+          showToast('Opened Delhivery shipping label', 'success');
+        } else {
+          showToast('Label URL not ready yet from Delhivery', 'info');
+        }
+      } else if (action === 'cancel') {
+        setConfirming(null);
+        showToast(data.message || 'Delhivery shipment cancelled', 'info');
+      } else if (action === 'pickup') {
+        showToast(data.message || 'Delhivery pickup scheduled', 'success');
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Delhivery action failed';
+      setDelhiveryError(msg);
+      showToast(msg, 'error');
+    } finally {
+      setDelhiveryBusy(null);
+    }
+  };
+
+  const activeDelhiveryAwb = order.delhivery?.cancelledAt ? undefined : order.delhivery?.waybill;
 
   const addr = order.shippingAddress;
 
@@ -178,6 +258,181 @@ export default function AdminOrderDetailPage() {
                   </button>
                 ))}
             </div>
+          </section>
+
+          {/* Delhivery Shipping */}
+          <section className={styles.card}>
+            <div className={styles.cardHeader}>
+              <h2 style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                <Truck size={17} /> Delhivery Shipping
+              </h2>
+              {delhiveryStatus && (
+                <Badge tone={delhiveryStatus.configured ? 'good' : 'critical'}>
+                  {delhiveryStatus.configured ? `Connected (${delhiveryStatus.env})` : 'Not configured'}
+                </Badge>
+              )}
+            </div>
+
+            {delhiveryError && <p className={styles.fieldError} style={{ marginBottom: '0.75rem' }}>{delhiveryError}</p>}
+
+            {!activeDelhiveryAwb ? (
+              <>
+                <p className={styles.muted} style={{ marginBottom: '0.85rem' }}>
+                  Book this order directly with Delhivery B2C to generate an AWB and shipping label.
+                </p>
+                <div className={styles.formGrid}>
+                  <div className={styles.field}>
+                    <label htmlFor="dlv-pickup">Pickup warehouse</label>
+                    <select
+                      id="dlv-pickup"
+                      className={styles.select}
+                      value={pickupLocation}
+                      onChange={(e) => setPickupLocation(e.target.value)}
+                    >
+                      {(delhiveryStatus?.pickupLocations || ['Home', 'THE BABY WORLD B2C']).map((loc) => (
+                        <option key={loc} value={loc}>
+                          {loc}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className={styles.field}>
+                    <label htmlFor="dlv-mode">Shipping mode</label>
+                    <select
+                      id="dlv-mode"
+                      className={styles.select}
+                      value={shippingMode}
+                      onChange={(e) => setShippingMode(e.target.value as 'Surface' | 'Express')}
+                    >
+                      <option value="Surface">Surface</option>
+                      <option value="Express">Express</option>
+                    </select>
+                  </div>
+                  <div className={styles.field}>
+                    <label htmlFor="dlv-weight">Weight (grams)</label>
+                    <input
+                      id="dlv-weight"
+                      type="number"
+                      min={50}
+                      step={50}
+                      className={styles.input}
+                      value={weightGrams}
+                      onChange={(e) => setWeightGrams(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className={styles.actions} style={{ marginTop: '0.85rem' }}>
+                  <button
+                    className={styles.btnPrimary}
+                    disabled={!canFulfil || isCancelled || !!delhiveryBusy || order.isSample}
+                    onClick={() =>
+                      runDelhivery('ship', {
+                        pickupLocation,
+                        shippingMode,
+                        weightGrams: Number(weightGrams) || 200
+                      })
+                    }
+                  >
+                    {delhiveryBusy === 'ship' ? 'Booking with Delhivery…' : 'Create Delhivery Shipment (Get AWB)'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <dl className={styles.dl}>
+                  <dt>Waybill (AWB)</dt>
+                  <dd className={styles.mono}>
+                    <strong>{activeDelhiveryAwb}</strong>
+                  </dd>
+                  <dt>Status</dt>
+                  <dd>
+                    <Badge tone={order.delhivery?.status?.toLowerCase().includes('delivered') ? 'good' : 'neutral'}>
+                      {order.delhivery?.status || 'Manifested'}
+                    </Badge>
+                    {order.delhivery?.statusLocation && ` · ${order.delhivery.statusLocation}`}
+                  </dd>
+                  <dt>Warehouse / Mode</dt>
+                  <dd>
+                    {order.delhivery?.pickupLocation} · {order.delhivery?.shippingMode}
+                  </dd>
+                  {order.delhivery?.pickupId && (
+                    <>
+                      <dt>Pickup request</dt>
+                      <dd>
+                        ID {order.delhivery.pickupId} ({order.delhivery.pickupDate})
+                      </dd>
+                    </>
+                  )}
+                </dl>
+
+                <div className={styles.actions} style={{ marginTop: '0.85rem', flexWrap: 'wrap' }}>
+                  <button className={styles.btn} disabled={!!delhiveryBusy} onClick={() => runDelhivery('track')}>
+                    <RefreshCw size={14} /> {delhiveryBusy === 'track' ? 'Refreshing…' : 'Refresh Tracking'}
+                  </button>
+                  <button className={styles.btn} disabled={!!delhiveryBusy} onClick={() => runDelhivery('label')}>
+                    <Printer size={14} /> {delhiveryBusy === 'label' ? 'Fetching label…' : 'Print Label (PDF)'}
+                  </button>
+                  <a
+                    href={`https://www.delhivery.com/track-v2/package/${encodeURIComponent(activeDelhiveryAwb)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.btn}
+                  >
+                    <ExternalLink size={14} /> Track on Delhivery
+                  </a>
+                  {confirming === 'delhivery-cancel' ? (
+                    <>
+                      <button className={styles.btnDanger} disabled={!!delhiveryBusy} onClick={() => runDelhivery('cancel')}>
+                        Confirm cancel AWB
+                      </button>
+                      <button className={styles.btn} onClick={() => setConfirming(null)}>
+                        Keep
+                      </button>
+                    </>
+                  ) : (
+                    <button className={styles.btnDanger} disabled={!!delhiveryBusy} onClick={() => setConfirming('delhivery-cancel')}>
+                      Cancel AWB
+                    </button>
+                  )}
+                </div>
+
+                {/* Pickup scheduler */}
+                <div style={{ marginTop: '1rem', paddingTop: '0.85rem', borderTop: '1px solid var(--a-border)' }}>
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <input type="date" className={styles.input} style={{ width: 'auto' }} value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} aria-label="Pickup date" />
+                    <select className={styles.select} style={{ width: 'auto' }} value={pickupTime} onChange={(e) => setPickupTime(e.target.value)} aria-label="Pickup slot">
+                      <option value="10:00:00">10:00 AM – 2:00 PM</option>
+                      <option value="14:00:00">2:00 PM – 6:00 PM</option>
+                    </select>
+                    <button
+                      className={styles.btn}
+                      disabled={!!delhiveryBusy}
+                      onClick={() => runDelhivery('pickup', { pickupLocation: order.delhivery?.pickupLocation, pickupDate, pickupTime, expectedPackageCount: 1 })}
+                    >
+                      <Calendar size={14} /> {delhiveryBusy === 'pickup' ? 'Scheduling…' : 'Schedule Pickup'}
+                    </button>
+                  </div>
+                </div>
+
+                {order.delhivery?.scans && order.delhivery.scans.length > 0 && (
+                  <div style={{ marginTop: '1rem', paddingTop: '0.85rem', borderTop: '1px solid var(--a-border)' }}>
+                    <h3 style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--a-muted)', marginBottom: '0.5rem' }}>
+                      Live Delhivery Scans
+                    </h3>
+                    <ol className={styles.timeline}>
+                      {order.delhivery.scans.slice(0, 8).map((s, idx) => (
+                        <li key={idx}>
+                          <strong>{s.status}</strong>
+                          {s.location && <span> · {s.location}</span>}
+                          {s.instructions && <div>{s.instructions}</div>}
+                          <div className={styles.muted}>{formatDateTime(s.time)}</div>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </>
+            )}
           </section>
 
           {/* Items */}

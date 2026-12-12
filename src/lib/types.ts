@@ -122,6 +122,30 @@ export interface OrderEvent {
   note?: string;
 }
 
+export interface DelhiveryScan {
+  status: string;
+  location: string;
+  time: string;
+  instructions?: string;
+}
+
+export interface DelhiveryShipmentInfo {
+  waybill: string;
+  pickupLocation: string;
+  shippingMode: 'Surface' | 'Express';
+  status?: string;
+  statusLocation?: string;
+  statusDateTime?: string;
+  expectedDeliveryDate?: string;
+  labelUrl?: string;
+  pickupId?: string;
+  pickupDate?: string;
+  createdAt: string;
+  lastTrackedAt?: string;
+  cancelledAt?: string;
+  scans?: DelhiveryScan[];
+}
+
 export interface Order {
   id: string;
   orderNumber: string;
@@ -145,6 +169,7 @@ export interface Order {
   fulfillmentStatus: FulfillmentStatus;
   trackingNumber?: string;
   courier?: string;
+  delhivery?: DelhiveryShipmentInfo;
   estimatedDelivery: string;
   history?: OrderEvent[];
   isSample?: boolean;

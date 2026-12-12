@@ -16,19 +16,23 @@ import {
   Lock,
   ShieldCheck,
   CheckCircle2,
-  AlarmClock
+  AlarmClock,
+  MapPin,
+  Loader2,
+  Zap
 } from 'lucide-react';
 import FlameIcon from '@/components/ui/FlameIcon';
 import { useStore } from '@/context/StoreContext';
 import { Product, SizeOption } from '@/lib/types';
 import { LEGAL } from '@/lib/legal';
+import { EXPRESS_SHIPPING_FEE } from '@/lib/cartRewards';
 import ProductCard from '@/components/product/ProductCard';
 import ProductReviews, { Stars } from '@/components/product/ProductReviews';
 import { averageRating, useReviews } from '@/lib/reviews';
 
 
 function deliveryDate(days: number) {
-  return new Date(Date.now() + days * 86400000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+  return new Date(Date.now() + days * 86400000).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 export default function ProductDetail({ slug }: { slug: string }) {
@@ -71,14 +75,27 @@ function ProductView({ product }: { product: Product }) {
   const [sizeError, setSizeError] = useState(false);
   const sizeBlockRef = useRef<HTMLDivElement>(null);
   const [pincodeInput, setPincodeInput] = useState('');
-  const [pincodeResult, setPincodeResult] = useState<{ checked: boolean; serviceable: boolean; city?: string; days?: number } | null>(null);
+  const [checkingPincode, setCheckingPincode] = useState(false);
+  const [pincodeResult, setPincodeResult] = useState<{
+    checked: boolean;
+    pincode?: string;
+    serviceable: boolean;
+    city?: string;
+    state?: string;
+    days?: number;
+    expressDays?: number;
+    cod?: boolean;
+    prepaid?: boolean;
+    isOda?: boolean;
+    source?: 'delhivery' | 'fallback';
+    tatSource?: 'delhivery' | 'estimate';
+  } | null>(null);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({
     details: true,
     washcare: false,
     delivery: false,
-    contact: false,
     reviews: false
   });
 
@@ -126,11 +143,59 @@ function ProductView({ product }: { product: Product }) {
     }));
   };
 
+  const runPincodeCheck = async (rawPin: string) => {
+    const clean = rawPin.replace(/\D/g, '').slice(0, 6);
+    if (!clean) return;
+    if (clean.length !== 6) {
+      setPincodeResult({ checked: true, pincode: clean, serviceable: false });
+      return;
+    }
+    setCheckingPincode(true);
+    try {
+      try {
+        localStorage.setItem('chikchik_pincode', clean);
+      } catch {}
+      const r = await fetch(`/api/shipping/serviceability?pincode=${clean}`);
+      if (r.ok) {
+        const data = await r.json();
+        setPincodeResult({
+          checked: true,
+          pincode: clean,
+          serviceable: !!data.serviceable,
+          city: data.city,
+          state: data.state,
+          days: data.days,
+          expressDays: data.expressDays,
+          cod: data.cod,
+          prepaid: data.prepaid,
+          isOda: data.isOda,
+          source: data.source,
+          tatSource: data.tatSource
+        });
+        return;
+      }
+    } catch {}
+    finally {
+      setCheckingPincode(false);
+    }
+    const res = checkPincode(clean);
+    setPincodeResult({ checked: true, pincode: clean, ...res, source: 'fallback', tatSource: 'estimate' });
+  };
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('chikchik_pincode');
+      if (saved && /^\d{6}$/.test(saved)) {
+        setPincodeInput(saved);
+        runPincodeCheck(saved);
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handlePincodeCheck = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pincodeInput.trim()) return;
-    const res = checkPincode(pincodeInput);
-    setPincodeResult({ checked: true, ...res });
+    runPincodeCheck(pincodeInput);
   };
 
   const requireSize = (): SizeOption | null => {
@@ -404,6 +469,60 @@ function ProductView({ product }: { product: Product }) {
             </button>
           </div>
 
+          <div className="pdp-delivery-box" aria-live="polite">
+            <form onSubmit={handlePincodeCheck} className="pdp-pincode">
+              <MapPin size={15} />
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="Enter PIN code to check delivery"
+                aria-label="Delivery PIN code"
+                value={pincodeInput}
+                onChange={(e) => {
+                  const clean = e.target.value.replace(/\D/g, '').slice(0, 6);
+                  setPincodeInput(clean);
+                  if (clean.length === 6) runPincodeCheck(clean);
+                  else if (pincodeResult) setPincodeResult(null);
+                }}
+              />
+              <button type="submit" disabled={checkingPincode}>
+                {checkingPincode ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : 'Check'}
+              </button>
+            </form>
+
+            {checkingPincode && (
+              <p className="pdp-delivery-note">Checking delivery estimate…</p>
+            )}
+
+            {!checkingPincode && pincodeResult?.checked && (
+              pincodeResult.serviceable ? (
+                <div className="pdp-delivery-result">
+                  <p className="pdp-delivery-ok">
+                    <CheckCircle2 size={14} />
+                    <span>
+                      Free delivery to <strong>{[pincodeResult.city, pincodeResult.state].filter(Boolean).join(', ') || pincodeResult.pincode}</strong> by{' '}
+                      <strong>{deliveryDate((pincodeResult.days ?? 4) + 1)}</strong>
+                    </span>
+                  </p>
+                  <p className="pdp-delivery-sub">
+                    <Zap size={12} />
+                    <span>
+                      Express ({formatPrice(EXPRESS_SHIPPING_FEE)}) by <strong>{deliveryDate(pincodeResult.expressDays ?? Math.max(2, (pincodeResult.days ?? 4) - 1))}</strong>
+                      {pincodeResult.isOda ? ' · Extended area' : ''}
+                    </span>
+                  </p>
+                </div>
+              ) : (
+                <p className="pdp-delivery-err">
+                  {pincodeResult.pincode && pincodeResult.pincode.length === 6
+                    ? `Sorry, we don't deliver to ${pincodeResult.pincode} yet.`
+                    : 'Please enter a valid 6-digit PIN code.'}
+                </p>
+              )
+            )}
+          </div>
+
           <p className="pdp-description">{product.description}</p>
 
           <ul className="pdp-badges">
@@ -432,7 +551,6 @@ function ProductView({ product }: { product: Product }) {
                   <div><dt>Artwork / print</dt><dd>{product.craft}</dd></div>
                   <div><dt>Colour</dt><dd>{product.color}</dd></div>
                   <div><dt>Size</dt><dd>{product.sizes.join(', ')}</dd></div>
-                  <div><dt>Packaging</dt><dd>Gift-ready box</dd></div>
                   <div><dt>Country of origin</dt><dd>{product.origin || 'India'}</dd></div>
                   <div><dt>Age restriction</dt><dd>18+ adults only</dd></div>
                 </dl>
@@ -458,43 +576,12 @@ function ProductView({ product }: { product: Product }) {
             {accordion('delivery', 'Delivery & returns', (
               <>
                 <p>
-                  <strong>Ships within 1–3 working days</strong>, delivered in 3–7 working days across India. Free shipping on all orders. <Link href="/pages/shipping-policy">Shipping policy</Link>
+                  <strong>Ships within 1–3 working days</strong> via Delhivery, delivered in 3–7 working days across India. Free standard shipping on all orders. <Link href="/pages/shipping-policy">Shipping policy</Link>
                 </p>
                 <p>
                   <strong>Damaged or wrong item?</strong> Tell us within {LEGAL.returnWindowDays} days of delivery with photos of the unused product and we&apos;ll replace or refund it. Lighters that have been filled or used can&apos;t be returned for safety reasons. <Link href="/pages/return-exchange-policy">Return policy</Link>
                 </p>
-                <form onSubmit={handlePincodeCheck} className="pdp-pincode">
-                  <Truck size={15} />
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    placeholder="Check delivery: 6-digit PIN code"
-                    aria-label="PIN code"
-                    value={pincodeInput}
-                    onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ''))}
-                  />
-                  <button type="submit">Check</button>
-                </form>
-                {pincodeResult?.checked && (
-                  pincodeResult.serviceable ? (
-                    // Same estimate as checkout's standard delivery: courier days + 2 days processing
-                    <p style={{ color: '#0F6938', fontWeight: 500 }}>
-                      ✓ Delivery {pincodeResult.city ? `to ${pincodeResult.city} ` : `to ${pincodeInput} `}by {deliveryDate((pincodeResult.days ?? 4) + 2)}
-                    </p>
-                  ) : (
-                    <p style={{ color: '#B3261E' }}>Please enter a valid 6-digit PIN code.</p>
-                  )
-                )}
               </>
-            ))}
-
-            {accordion('contact', 'Talk to us', (
-              <p>
-                Questions about finishes, refills or gifting? WhatsApp us at{' '}
-                <a href={`https://wa.me/${LEGAL.whatsapp.replace(/\D/g, '')}`}>{LEGAL.whatsapp}</a>{' '}
-                or email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. We reply within one business day.
-              </p>
             ))}
 
             {accordion('reviews', allReviews.length > 0 ? `Reviews (${allReviews.length})` : 'Write a review', (

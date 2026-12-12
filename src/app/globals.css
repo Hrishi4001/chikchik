@@ -2150,12 +2150,24 @@ img {
   padding-left: 1.1rem;
 }
 
+.pdp-delivery-box {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
 .pdp-pincode {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   border-bottom: 1px solid #CFC8BC;
-  padding-bottom: 0.4rem;
+  padding: 0.35rem 0;
+}
+
+.pdp-pincode svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .pdp-pincode input {
@@ -2165,7 +2177,8 @@ img {
   outline: none;
   background: transparent;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+  color: var(--ink);
 }
 
 .pdp-pincode button {
@@ -2176,6 +2189,55 @@ img {
   text-transform: uppercase;
   color: var(--ink);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pdp-delivery-note {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.pdp-delivery-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pdp-delivery-ok {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #0F6938;
+  margin: 0;
+}
+
+.pdp-delivery-ok svg {
+  flex-shrink: 0;
+}
+
+.pdp-delivery-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin: 0;
+  padding-left: 0.1rem;
+}
+
+.pdp-delivery-sub svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.pdp-delivery-err {
+  font-size: 0.78rem;
+  color: #B3261E;
+  margin: 0;
 }
 
 /* You may also like */
