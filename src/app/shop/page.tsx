@@ -10,7 +10,13 @@ export const metadata: Metadata = {
     title: `${ALL_COLLECTION.seoTitle} | Chikchik`,
     description: ALL_COLLECTION.description,
     url: '/shop',
-    images: [{ url: '/images/og.jpg', width: 1200, height: 630, alt: 'Chikchik designer lighters' }]
+    images: [{ url: '/images/og-banner.jpg', width: 1200, height: 630, alt: 'Chikchik designer lighters' }]
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${ALL_COLLECTION.seoTitle} | Chikchik`,
+    description: ALL_COLLECTION.description,
+    images: ['/images/og-banner.jpg']
   }
 };
 

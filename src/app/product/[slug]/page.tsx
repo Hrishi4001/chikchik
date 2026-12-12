@@ -28,7 +28,7 @@ function productOgImage(product: Product): { url: string; width: number; height:
   if (fs.existsSync(abs)) {
     return { url: `${rel}?v=1`, width: 1200, height: 630 };
   }
-  return { url: product.images[0] || '/images/og.jpg?v=2', width: 1200, height: 1200 };
+  return { url: product.images[0] || '/images/og-banner.jpg', width: 1200, height: 1200 };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
