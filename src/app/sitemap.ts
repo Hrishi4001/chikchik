@@ -33,6 +33,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
       images: [absolute('/images/og-banner.jpg')],
     },
+    {
+      url: `${baseUrl}/jackpot`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      images: [absolute('/images/og/jackpot.jpg')],
+    },
     ...productUrls,
     ...[...INFO_PAGES, ...LEGAL_PAGES].map((p) => ({
       url: `${baseUrl}${p.href}`,

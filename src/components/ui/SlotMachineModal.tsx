@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Volume2, VolumeX, X, ShoppingBag, ExternalLink } from 'lucide-react';
+import { Volume2, VolumeX, X, ShoppingBag, ExternalLink, Share2 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import type { Product } from '@/lib/types';
 import { cutoutFor } from '@/lib/cutouts';
@@ -89,7 +89,30 @@ function SlotMachineDialog({
     setIsJackpotOpen,
     formatPrice,
     addToCart,
+    showToast,
   } = useStore();
+
+  const handleShare = useCallback(async () => {
+    const shareUrl = typeof window !== 'undefined'
+      ? `${window.location.origin}/jackpot`
+      : 'https://chikchik.club/jackpot';
+    const shareTitle = 'Chikchik 777 Slot Machine — Spin & Win a Free Designer Lighter!';
+    const shareText =
+      'Try your luck on the Chikchik 777 Slot Machine! 🎰🔥 You get 3 spins — match 3 retro lighters to win a FREE solid metal lighter:';
+
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+        showToast('Slot machine link copied—send it to your gang!', 'success');
+      }
+    } catch {
+      // User cancelled native share sheet
+    }
+  }, [showToast]);
 
   const initialLanded: [Product, Product, Product] = [
     pool[0],
@@ -274,6 +297,15 @@ function SlotMachineDialog({
       <div className={styles.stage} onClick={(e) => e.stopPropagation()}>
         {/* Floating controls above machine */}
         <div className={styles.topControls}>
+          <button
+            type="button"
+            className={styles.roundBtn}
+            onClick={handleShare}
+            aria-label="Share Chikchik 777 slot machine"
+            title="Share slot machine"
+          >
+            <Share2 size={16} />
+          </button>
           <button
             type="button"
             className={styles.roundBtn}
