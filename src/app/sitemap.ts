@@ -9,18 +9,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const products = await listProducts();
 
-  // Product pages carry their photos so lighters can surface in image search
+  // Product pages carry their sunburst OG banner + product photos for image search
   const productUrls = products.map((prod) => ({
     url: `${baseUrl}/product/${prod.slug}`,
     lastModified: now,
     changeFrequency: 'weekly' as const,
     priority: 0.9,
-    images: prod.images.map(absolute),
+    images: [absolute(`/images/og/${prod.slug}.jpg`), ...prod.images.map(absolute)],
   }));
 
   return [
-    { url: baseUrl, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
-    { url: `${baseUrl}/shop`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    {
+      url: baseUrl,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 1.0,
+      images: [absolute('/images/og-banner.jpg')],
+    },
+    {
+      url: `${baseUrl}/shop`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.9,
+      images: [absolute('/images/og-banner.jpg')],
+    },
     ...productUrls,
     ...[...INFO_PAGES, ...LEGAL_PAGES].map((p) => ({
       url: `${baseUrl}${p.href}`,

@@ -32,3 +32,17 @@ export const INFO_PAGES = [
   { href: '/pages/contact-us', label: 'Contact Us' },
   { href: '/pages/faq', label: 'FAQ' },
 ] as const;
+
+export const TWITTER_HANDLE = '@chikchikclub';
+
+export const SOCIAL_LINKS = [
+  { id: 'instagram', label: 'Instagram', handle: '@chikchik.club', href: 'https://www.instagram.com/chikchik.club/' },
+  { id: 'facebook', label: 'Facebook', handle: 'chikchik.club', href: 'https://www.facebook.com/chikchik.club/' },
+  { id: 'x', label: 'X (Twitter)', handle: '@chikchikclub', href: 'https://x.com/chikchikclub' },
+  { id: 'reddit', label: 'Reddit', handle: 'u/chikchikclub', href: 'https://www.reddit.com/user/chikchikclub/' },
+  { id: 'youtube', label: 'YouTube', handle: '@chikchikclub', href: 'https://www.youtube.com/@chikchikclub' },
+  { id: 'whatsapp', label: 'WhatsApp', handle: LEGAL.whatsapp, href: `https://wa.me/${LEGAL.whatsapp.replace(/\D/g, '')}` },
+] as const;
+
+/** Public profile URLs for Schema.org Organization/OnlineStore `sameAs`. */
+export const SOCIAL_SAME_AS = SOCIAL_LINKS.filter((s) => s.id !== 'whatsapp').map((s) => s.href);

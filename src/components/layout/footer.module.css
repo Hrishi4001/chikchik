@@ -138,6 +138,57 @@
   background-color: rgba(255, 255, 255, 0.08);
 }
 
+.socialMenu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1.25rem;
+}
+
+.followBlock {
+  grid-column: 1 / -1;
+}
+
+.socialRowLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-body-family);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  padding: 0.15rem 0;
+  transition: color 0.15s ease;
+}
+
+.socialIconBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.9);
+  flex-shrink: 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.socialRowLink:hover {
+  color: var(--color-orange);
+}
+
+.socialRowLink:hover .socialIconBox {
+  color: #111111;
+  background-color: var(--color-orange);
+  border-color: var(--color-orange);
+  transform: translateY(-1px);
+}
+
 .bottom {
   padding-top: 1.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
@@ -175,8 +226,19 @@
 
   .blocks {
     flex: 1;
-    max-width: 560px;
-    gap: 3rem;
+    max-width: 680px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+
+  .followBlock {
+    grid-column: auto;
+  }
+
+  .socialMenu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
   }
 
   .subscribe {

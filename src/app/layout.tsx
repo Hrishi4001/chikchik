@@ -4,7 +4,7 @@ import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 import ToastContainer from '@/components/ui/ToastContainer';
 import SiteChrome from '@/components/layout/SiteChrome';
-import { LEGAL } from '@/lib/legal';
+import { LEGAL, SOCIAL_SAME_AS, TWITTER_HANDLE } from '@/lib/legal';
 
 // Display: Khand (Indian street signboard & matchbox poster energy). Text: Plus Jakarta Sans (crisp, legible).
 const khand = Khand({
@@ -29,7 +29,11 @@ export const metadata: Metadata = {
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   applicationName: 'Chikchik',
+  authors: [{ name: 'Chikchik', url: SITE_URL }],
+  creator: 'Chikchik',
+  publisher: 'Chikchik',
   category: 'shopping',
+  alternates: { canonical: '/' },
   verification: {
     google: 'gFh5YhOGzTl9AwJtDGc5qKICkKBKwNtaWeLKitKIvLc'
   },
@@ -74,6 +78,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
+    site: TWITTER_HANDLE,
+    creator: TWITTER_HANDLE,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: ['/images/og-banner.jpg']
@@ -104,6 +110,7 @@ export default function RootLayout({
         currenciesAccepted: 'INR',
         areaServed: { '@type': 'Country', name: 'India' },
         address: { '@type': 'PostalAddress', addressCountry: 'IN' },
+        sameAs: SOCIAL_SAME_AS,
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'customer service',
@@ -119,7 +126,12 @@ export default function RootLayout({
         url: SITE_URL,
         name: 'Chikchik',
         inLanguage: 'en-IN',
-        publisher: { '@id': `${SITE_URL}/#store` }
+        publisher: { '@id': `${SITE_URL}/#store` },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${SITE_URL}/shop?q={search_term_string}`,
+          'query-input': 'required name=search_term_string'
+        }
       }
     ]
   };

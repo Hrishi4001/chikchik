@@ -1071,6 +1071,10 @@ img::selection {
   color: #5C554C;
 }
 
+.pdp-share-meme {
+  display: none;
+}
+
 .pdp-icon-row a,
 .pdp-icon-row button {
   display: inline-flex;
