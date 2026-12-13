@@ -42,8 +42,20 @@ export default function ShippingPolicyPage() {
           ),
         },
         {
+          heading: 'Sudden Out-of-Stock Items',
+          body: (
+            <>
+              <p>Our lighters are made in small batches, so an item can occasionally sell out after your order is placed. If that happens, we will contact you and you can choose to:</p>
+              <ul>
+                <li><strong>Wait for restock:</strong> we will hold your order and dispatch it as soon as the item is back in stock, and share the expected dispatch date with you.</li>
+                <li><strong>Opt for an available product:</strong> pick any in-stock product instead. If its price differs, we will collect or refund the difference.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
           heading: 'Serviceable Locations',
-          body: <p>We currently ship across India through trusted courier partners. Enter your PIN code on the product or checkout page to check serviceability. For international orders, please contact us on WhatsApp at {LEGAL.whatsapp} before placing your order.</p>,
+          body: <p>We currently ship across India through trusted courier partners. Enter your PIN code at checkout to check serviceability. For international orders, please contact us on WhatsApp at {LEGAL.whatsapp} before placing your order.</p>,
         },
         {
           heading: 'Order Tracking',

@@ -30,6 +30,7 @@ import ProductReviews, { Stars } from '@/components/product/ProductReviews';
 import { averageRating, useReviews } from '@/lib/reviews';
 import { trackViewItem } from '@/lib/googleAds';
 
+const SHOW_DELIVERY_CHECKER = false;
 
 function deliveryDate(days: number) {
   return new Date(Date.now() + days * 86400000).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -190,7 +191,7 @@ function ProductView({ product }: { product: Product }) {
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
-      if (cancelled) return;
+      if (cancelled || !SHOW_DELIVERY_CHECKER) return;
       try {
         const saved = localStorage.getItem('chikchik_pincode');
         if (saved && /^\d{6}$/.test(saved)) {
@@ -456,6 +457,7 @@ function ProductView({ product }: { product: Product }) {
             </button>
           </div>
 
+          {SHOW_DELIVERY_CHECKER && (
           <div className="pdp-delivery-box" aria-live="polite">
             <form onSubmit={handlePincodeCheck} className="pdp-pincode">
               <MapPin size={15} />
@@ -509,6 +511,7 @@ function ProductView({ product }: { product: Product }) {
               )
             )}
           </div>
+          )}
 
           <p className="pdp-description">{product.description}</p>
 
