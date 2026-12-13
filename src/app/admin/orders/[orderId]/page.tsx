@@ -3,10 +3,17 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Printer, Mail, Phone, Truck, RefreshCw, ExternalLink, Calendar } from 'lucide-react';
+import { ArrowLeft, Printer, Mail, Phone, Truck, RefreshCw, ExternalLink, Calendar, MessageCircle, Copy } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, PageHeader } from '@/components/admin/ui';
 import { formatDateTime, FULFILLMENT_FLOW, fulfillmentTone, inr, paymentLabel, paymentTone } from '@/lib/admin';
+import {
+  buildWhatsAppSendUrl,
+  defaultTemplateForStatus,
+  renderWhatsAppOrderMessage,
+  WHATSAPP_TEMPLATE_LIST,
+  type WhatsAppTemplateKey,
+} from '@/lib/whatsappTemplates';
 import type { FulfillmentStatus, Order } from '@/lib/types';
 import styles from '../../admin.module.css';
 
@@ -31,6 +38,20 @@ export default function AdminOrderDetailPage() {
   }
   const [note, setNote] = useState('');
   const [confirming, setConfirming] = useState<'cancel' | 'refund' | 'delhivery-cancel' | null>(null);
+  const [waTemplate, setWaTemplate] = useState<WhatsAppTemplateKey>(() =>
+    order ? defaultTemplateForStatus(order.fulfillmentStatus) : 'order_confirmed',
+  );
+  const [waDraft, setWaDraft] = useState<string>(() =>
+    order ? renderWhatsAppOrderMessage(defaultTemplateForStatus(order.fulfillmentStatus), order) : '',
+  );
+  const waSyncKey = order ? `${order.id}|${order.fulfillmentStatus}` : '';
+  const [lastWaSyncKey, setLastWaSyncKey] = useState(waSyncKey);
+  if (order && lastWaSyncKey !== waSyncKey) {
+    const nextKey = defaultTemplateForStatus(order.fulfillmentStatus);
+    setLastWaSyncKey(waSyncKey);
+    setWaTemplate(nextKey);
+    setWaDraft(renderWhatsAppOrderMessage(nextKey, order));
+  }
 
   // Delhivery controls
   const [delhiveryStatus, setDelhiveryStatus] = useState<{ configured: boolean; env: string; pickupLocation: string; pickupLocations: string[] } | null>(null);
@@ -540,6 +561,69 @@ export default function AdminOrderDetailPage() {
             <p className={styles.muted} style={{ marginTop: '0.5rem' }}>
               Estimated delivery {order.estimatedDelivery}
             </p>
+          </section>
+
+          {/* WhatsApp Message Templates (Manual Send) */}
+          <section className={styles.card}>
+            <div className={styles.cardHeader}>
+              <h2 style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                <MessageCircle size={15} /> WhatsApp Message
+              </h2>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.75rem' }}>
+              {WHATSAPP_TEMPLATE_LIST.map((t) => {
+                const active = waTemplate === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    className={active ? styles.btnPrimary : styles.btn}
+                    style={{ padding: '0.35rem 0.7rem', fontSize: '0.78rem' }}
+                    onClick={() => {
+                      setWaTemplate(t.key);
+                      setWaDraft(renderWhatsAppOrderMessage(t.key, order));
+                    }}
+                  >
+                    {t.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+            <textarea
+              className={styles.textarea}
+              rows={5}
+              value={waDraft}
+              onChange={(e) => setWaDraft(e.target.value)}
+              aria-label="WhatsApp message preview"
+              style={{ fontSize: '0.82rem', lineHeight: 1.5 }}
+            />
+            <div className={styles.actions} style={{ marginTop: '0.75rem' }}>
+              {buildWhatsAppSendUrl(order.customerPhone, waDraft) ? (
+                <a
+                  href={buildWhatsAppSendUrl(order.customerPhone, waDraft)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.btnPrimary}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', textDecoration: 'none' }}
+                >
+                  <MessageCircle size={14} /> Send on WhatsApp
+                </a>
+              ) : (
+                <span className={styles.muted}>No customer phone number</span>
+              )}
+              <button
+                type="button"
+                className={styles.btn}
+                onClick={() => {
+                  navigator.clipboard?.writeText(waDraft).then(
+                    () => showToast('WhatsApp message copied', 'success'),
+                    () => showToast('Could not copy message', 'error'),
+                  );
+                }}
+              >
+                <Copy size={14} /> Copy
+              </button>
+            </div>
           </section>
 
           {/* Payment */}

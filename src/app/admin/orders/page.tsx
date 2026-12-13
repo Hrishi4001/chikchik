@@ -3,10 +3,16 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, Download } from 'lucide-react';
+import { Search, Download, MessageCircle } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, PageHeader } from '@/components/admin/ui';
 import { downloadCsv, fulfillmentTone, inr, itemCount, orderTime, paymentLabel, paymentTone } from '@/lib/admin';
+import {
+  buildWhatsAppSendUrl,
+  defaultTemplateForStatus,
+  renderWhatsAppOrderMessage,
+  WHATSAPP_TEMPLATE_LIST,
+} from '@/lib/whatsappTemplates';
 import type { FulfillmentStatus, PaymentStatus } from '@/lib/types';
 import styles from '../admin.module.css';
 
@@ -111,33 +117,55 @@ export default function AdminOrdersPage() {
                   <th>Method</th>
                   <th>Payment</th>
                   <th>Fulfilment</th>
+                  <th>WhatsApp</th>
                   <th className={styles.num}>Total</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((o) => (
-                  <tr key={o.id} className={styles.rowLink} onClick={() => router.push(`/admin/orders/${o.id}`)}>
-                    <td>
-                      <Link href={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()}>
-                        <strong>{o.orderNumber}</strong>
-                      </Link>
-                      <div className={styles.muted}>{o.date}</div>
-                    </td>
-                    <td>
-                      {o.customerName}
-                      <div className={styles.muted}>{o.shippingAddress.city}</div>
-                    </td>
-                    <td>{itemCount(o)}</td>
-                    <td>{o.paymentMethod}</td>
-                    <td>
-                      <Badge tone={paymentTone(o.paymentStatus)}>{paymentLabel(o)}</Badge>
-                    </td>
-                    <td>
-                      <Badge tone={fulfillmentTone(o.fulfillmentStatus)}>{o.fulfillmentStatus}</Badge>
-                    </td>
-                    <td className={styles.num}>{inr(o.total)}</td>
-                  </tr>
-                ))}
+                {filtered.map((o) => {
+                  const defaultTpl = defaultTemplateForStatus(o.fulfillmentStatus);
+                  const tplLabel = WHATSAPP_TEMPLATE_LIST.find((t) => t.key === defaultTpl)?.shortLabel ?? 'Confirmed';
+                  const waHref = buildWhatsAppSendUrl(o.customerPhone, renderWhatsAppOrderMessage(defaultTpl, o));
+                  return (
+                    <tr key={o.id} className={styles.rowLink} onClick={() => router.push(`/admin/orders/${o.id}`)}>
+                      <td>
+                        <Link href={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()}>
+                          <strong>{o.orderNumber}</strong>
+                        </Link>
+                        <div className={styles.muted}>{o.date}</div>
+                      </td>
+                      <td>
+                        {o.customerName}
+                        <div className={styles.muted}>{o.shippingAddress.city}</div>
+                      </td>
+                      <td>{itemCount(o)}</td>
+                      <td>{o.paymentMethod}</td>
+                      <td>
+                        <Badge tone={paymentTone(o.paymentStatus)}>{paymentLabel(o)}</Badge>
+                      </td>
+                      <td>
+                        <Badge tone={fulfillmentTone(o.fulfillmentStatus)}>{o.fulfillmentStatus}</Badge>
+                      </td>
+                      <td onClick={(e) => e.stopPropagation()}>
+                        {waHref ? (
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={styles.btn}
+                            style={{ padding: '0.3rem 0.55rem', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', textDecoration: 'none', whiteSpace: 'nowrap' }}
+                            title={`Send "${tplLabel}" WhatsApp message to ${o.customerName}`}
+                          >
+                            <MessageCircle size={13} /> {tplLabel}
+                          </a>
+                        ) : (
+                          <span className={styles.muted}>—</span>
+                        )}
+                      </td>
+                      <td className={styles.num}>{inr(o.total)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
