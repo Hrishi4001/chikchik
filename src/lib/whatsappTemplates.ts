@@ -156,7 +156,7 @@ export function getOrderProductSummary(items: Order['items']): string {
   const titles = Array.from(
     new Set(
       (items || [])
-        .map((item) => item.title?.trim())
+        .map((item) => item.productTitle?.trim())
         .filter((t): t is string => Boolean(t)),
     ),
   );

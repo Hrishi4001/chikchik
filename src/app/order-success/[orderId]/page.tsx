@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2, MapPin, ArrowRight, Star } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { useReviews } from '@/lib/reviews';
+import { trackPurchaseConversion } from '@/lib/googleAds';
 
 const FEEDBACK_REACTIONS: Record<number, { src: string; caption: string }> = {
   0: {
@@ -137,6 +138,11 @@ export default function OrderSuccessPage({ params }: PageProps) {
     }
     showToast('Shukriya! Feedback mil gaya, boss.', 'success');
   };
+
+  useEffect(() => {
+    if (!order) return;
+    trackPurchaseConversion(order);
+  }, [order]);
 
   useEffect(() => {
     if (!order || !order.customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.customerEmail)) return;

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -28,6 +28,7 @@ import {
   type GatewaySuccess
 } from '@/lib/payments/client';
 import MockPaymentSheet, { type MockOutcome } from '@/components/checkout/MockPaymentSheet';
+import { trackBeginCheckout, trackPurchaseConversion } from '@/lib/googleAds';
 
 type Step = 1 | 2 | 3;
 
@@ -105,6 +106,7 @@ export default function CheckoutPage() {
 
   // A server order awaiting payment is reused across retries so failed attempts stay on one order record.
   const pendingOrderRef = useRef<{ order: Order; checkoutKey: string } | null>(null);
+  const trackedBeginCheckoutRef = useRef(false);
 
   const fallbackPinInfo = /^\d{6}$/.test(pincode) ? checkPincode(pincode) : null;
   const pinInfo = livePinInfo?.pincode === pincode ? livePinInfo : fallbackPinInfo;
@@ -118,6 +120,12 @@ export default function CheckoutPage() {
     total: grandTotal
   } = computeTotals(cartSubtotal, cartItemCount, promoCode, shippingMethod);
   const transitDays = (pinInfo?.days ?? 4) + (shippingMethod === 'express' ? 0 : 2) + (hasStitching ? 5 : 0);
+
+  useEffect(() => {
+    if (!hydrated || !cart.length || trackedBeginCheckoutRef.current) return;
+    trackedBeginCheckoutRef.current = true;
+    trackBeginCheckout(cart, grandTotal, promoCode || undefined);
+  }, [hydrated, cart, grandTotal, promoCode]);
 
   // Autofill city/state from live Delhivery serviceability (falling back to local lookup)
   const handlePincodeChange = (value: string) => {
@@ -211,6 +219,7 @@ export default function CheckoutPage() {
     });
 
   const finish = (order: Order) => {
+    trackPurchaseConversion(order);
     recordOrder(order);
     commitOrderStock(order);
     pendingOrderRef.current = null;

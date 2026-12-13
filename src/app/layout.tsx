@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Khand, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 import ToastContainer from '@/components/ui/ToastContainer';
 import SiteChrome from '@/components/layout/SiteChrome';
+import GoogleAdsTag from '@/components/analytics/GoogleAdsTag';
 import { LEGAL, SOCIAL_SAME_AS, TWITTER_HANDLE } from '@/lib/legal';
+
+const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() || 'AW-18631348420';
 
 // Display: Khand (Indian street signboard & matchbox poster energy). Text: Plus Jakarta Sans (crisp, legible).
 const khand = Khand({
@@ -145,8 +149,25 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-ads-gtag" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', '${GOOGLE_ADS_ID}', {
+              allow_enhanced_conversions: true,
+              send_page_view: !window.location.pathname.startsWith('/admin')
+            });
+          `}
+        </Script>
         <StoreProvider>
           <SiteChrome>{children}</SiteChrome>
+          <GoogleAdsTag />
           <ToastContainer />
         </StoreProvider>
       </body>

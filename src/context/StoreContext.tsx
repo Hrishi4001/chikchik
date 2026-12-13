@@ -5,6 +5,7 @@ import { Product, CartItem, Order, OrderEvent, SizeOption, StitchingOption } fro
 import { INITIAL_PRODUCTS, INITIAL_ORDERS, PINCODE_DATABASE } from '@/lib/data';
 import { generateSampleOrders } from '@/lib/sampleOrders';
 import { PROMO_CODES, getCartRewards } from '@/lib/cartRewards';
+import { trackAddToCart } from '@/lib/googleAds';
 
 interface Toast {
   id: string;
@@ -211,6 +212,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
 
     saveCartToStorage(updated);
+    trackAddToCart(product, quantity, unitPrice);
     // Buy now opens the bag; a plain add shows the "added" popup and leaves the shopper where they are
     if (openCart) {
       setLastAdded(null);

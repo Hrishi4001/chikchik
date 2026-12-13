@@ -28,6 +28,7 @@ import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
 import ProductCard from '@/components/product/ProductCard';
 import ProductReviews, { Stars } from '@/components/product/ProductReviews';
 import { averageRating, useReviews } from '@/lib/reviews';
+import { trackViewItem } from '@/lib/googleAds';
 
 
 function deliveryDate(days: number) {
@@ -68,6 +69,10 @@ function ProductView({ product }: { product: Product }) {
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [qty, setQty] = useState(1);
+
+  useEffect(() => {
+    trackViewItem(product);
+  }, [product]);
   const isFreeSizeProduct = product.sizes.length <= 1;
   // Never pre-select a size for multi-size pieces; a silent default leads to wrong-size orders
   const [selectedSize, setSelectedSize] = useState<SizeOption | null>(isFreeSizeProduct ? product.sizes[0] || 'Free Size' : null);

@@ -12,6 +12,7 @@ import {
   reportPaymentFailure,
   verifyGatewayPayment
 } from '@/lib/payments/client';
+import { trackBeginCheckout, trackPurchaseConversion } from '@/lib/googleAds';
 
 type OneClickConfig = { oneClick: boolean; mode?: 'cashfree' | 'razorpay' | 'mock' };
 let oneClickConfig: Promise<OneClickConfig> | null = null;
@@ -46,6 +47,8 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
   const start = async () => {
     setBusy(true);
     setError(null);
+    const cartTotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+    trackBeginCheckout(cart, cartTotal, promoCode || undefined);
 
     let started: Awaited<ReturnType<typeof placeOneClickOrder>>;
     try {
@@ -78,6 +81,7 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
         paymentId: result.paymentId || undefined,
         signature: result.signature
       });
+      trackPurchaseConversion(verified.order);
       recordOrder(verified.order);
       commitOrderStock(verified.order);
       clearCart();
