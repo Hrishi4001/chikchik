@@ -3,12 +3,10 @@
 import type { OneClickOrderInput, Order, PaymentMethod, PlaceOrderInput } from '@/lib/types';
 
 export interface GatewayOrderResponse {
-  mode: 'cashfree' | 'razorpay' | 'mock';
+  mode: 'razorpay' | 'mock';
   keyId: string | null;
   gatewayOrderId: string;
   amount: number; // paise
-  paymentSessionId?: string;
-  cashfreeEnv?: 'sandbox' | 'production';
 }
 
 export interface GatewaySuccess {
@@ -39,7 +37,7 @@ export function placeServerOrder(input: PlaceOrderInput) {
   return post<{ order: Order; gateway?: GatewayOrderResponse }>('/api/orders', input);
 }
 
-/** Cashfree One Click Checkout: Cashfree collects login, address and payment. */
+/** Razorpay Magic Checkout: Razorpay collects login, address and payment. */
 export function placeOneClickOrder(input: OneClickOrderInput) {
   return post<{ order: Order; gateway: GatewayOrderResponse }>('/api/orders/one-click', input);
 }
@@ -142,55 +140,4 @@ export async function openRazorpayCheckout(opts: {
     );
     rzp.open();
   });
-}
-
-// ---- Cashfree Checkout (live mode) ----
-
-interface CashfreeCheckoutResult {
-  error?: { message?: string; code?: string };
-  redirect?: boolean;
-  paymentDetails?: { paymentMessage?: string };
-}
-
-declare global {
-  interface Window {
-    Cashfree?: (opts: { mode: 'sandbox' | 'production' }) => {
-      checkout: (opts: { paymentSessionId: string; redirectTarget: '_modal' | '_self' }) => Promise<CashfreeCheckoutResult>;
-    };
-  }
-}
-
-let cashfreeScript: Promise<void> | null = null;
-
-function loadCashfreeScript(): Promise<void> {
-  if (window.Cashfree) return Promise.resolve();
-  if (!cashfreeScript) {
-    cashfreeScript = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => {
-        cashfreeScript = null;
-        reject(new PaymentError('Could not load Cashfree. Check your connection and retry.'));
-      };
-      document.body.appendChild(script);
-    });
-  }
-  return cashfreeScript;
-}
-
-/**
- * Opens Cashfree's checkout modal. Resolves once the shopper finishes; the server then
- * looks up the real payment status, so no payment id or signature comes from here.
- */
-export async function openCashfreeCheckout(opts: { paymentSessionId: string; env: 'sandbox' | 'production' }): Promise<GatewaySuccess> {
-  await loadCashfreeScript();
-  const result = await window.Cashfree!({ mode: opts.env }).checkout({ paymentSessionId: opts.paymentSessionId, redirectTarget: '_modal' });
-  if (result.error) {
-    const message = result.error.message || 'Payment failed';
-    // Closing the modal surfaces as an error whose message mentions the popup/window being closed.
-    throw new PaymentError(message, /clos|cancel|dropped/i.test(message));
-  }
-  return { paymentId: '' };
 }

@@ -1,4 +1,5 @@
-import { verifyWebhookSignature } from '@/lib/payments/razorpay.server';
+import { fetchPaymentMethod, verifyWebhookSignature } from '@/lib/payments/razorpay.server';
+import { afterOrderPaid } from '@/lib/fulfillment.server';
 import { applyRazorpayOneClickDetails, findOrderByGatewayId, markPaid, markPaymentFailed, saveOrder } from '@/lib/orders.server';
 
 export const runtime = 'nodejs';
@@ -31,8 +32,10 @@ export async function POST(request: Request) {
   if (!order) return Response.json({ ok: true });
 
   if (event.event === 'payment.captured' || event.event === 'order.paid') {
-    const paid = await markPaid(order, payment.order_id, payment.id);
+    const paid = await markPaid(order, payment.order_id, payment.id, (await fetchPaymentMethod(payment.id)) || 'UPI');
     if (paid.oneClick) await applyRazorpayOneClickDetails(paid, payment.order_id, payment.id);
+    // Covers shoppers who closed the browser before /api/payments/verify ran.
+    await afterOrderPaid(order.id).catch((err) => console.error('[payments] webhook afterOrderPaid failed', err));
   } else if (event.event === 'payment.failed') await markPaymentFailed(order, payment.order_id, payment.error_description || 'Payment failed', payment.id);
   else if (event.event === 'refund.processed' && order.paymentStatus !== 'Refunded') {
     const at = new Date().toISOString();

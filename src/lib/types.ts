@@ -107,6 +107,7 @@ export interface PaymentAttempt {
 }
 
 export interface PaymentInfo {
+  /** 'cashfree' only on legacy orders placed before the switch to Razorpay. */
   provider: 'cashfree' | 'razorpay' | 'mock' | 'cod';
   gatewayOrderId?: string;
   gatewayPaymentId?: string;
@@ -173,7 +174,9 @@ export interface Order {
   estimatedDelivery: string;
   history?: OrderEvent[];
   isSample?: boolean;
-  /** Placed through Cashfree One Click Checkout: contact and address arrive from Cashfree after payment. */
+  /** When each customer/admin email went out, so webhook + browser verify never send twice. */
+  notifications?: { confirmationAt?: string; adminAlertAt?: string; shippedAt?: string; deliveredAt?: string };
+  /** Placed through Razorpay Magic Checkout: contact and address arrive from Razorpay after payment. */
   oneClick?: boolean;
 }
 

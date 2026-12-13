@@ -1,6 +1,6 @@
-import { fetchPaymentMethod, signMockPayment, verifyPaymentSignature } from '@/lib/payments/razorpay.server';
-import { getGatewayMode } from '@/lib/payments/gateway.server';
-import { applyRazorpayOneClickDetails, getOrder, markPaid, markPaymentFailed, settleCashfreeAttempt } from '@/lib/orders.server';
+import { fetchPaymentMethod, getGatewayMode, signMockPayment, verifyPaymentSignature } from '@/lib/payments/razorpay.server';
+import { applyRazorpayOneClickDetails, getOrder, markPaid, markPaymentFailed } from '@/lib/orders.server';
+import { afterOrderPaid } from '@/lib/fulfillment.server';
 import type { PaymentMethod } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -20,21 +20,6 @@ export async function POST(request: Request) {
   const order = await getOrder(orderId).catch(() => null);
   if (!order || !order.payment?.attempts.some((a) => a.gatewayOrderId === gatewayOrderId)) {
     return Response.json({ verified: false, error: 'Order not found' }, { status: 404 });
-  }
-
-  if (order.payment?.provider === 'cashfree') {
-    // Cashfree: ask the gateway directly. A Cashfree success always wins over a browser failure report.
-    const { outcome, order: updated } = await settleCashfreeAttempt(order, gatewayOrderId).catch((err) => {
-      console.error('[payments] cashfree lookup failed', err);
-      return { outcome: { status: 'pending' as const }, order };
-    });
-    if (outcome.status === 'paid') return Response.json({ verified: true, paymentId: outcome.paymentId, method: outcome.method, order: updated });
-    if (body.failureReason && outcome.status === 'pending') {
-      await markPaymentFailed(order, gatewayOrderId, body.failureReason.slice(0, 200), paymentId);
-      return Response.json({ verified: false });
-    }
-    const error = outcome.status === 'failed' ? outcome.reason : 'Payment is still processing. We will confirm by SMS/email shortly.';
-    return Response.json({ verified: false, error, order: updated });
   }
 
   // Browser reports a failed/abandoned attempt so the admin sees it; never trusted to mark anything paid.
@@ -59,5 +44,10 @@ export async function POST(request: Request) {
   if (updated.oneClick) {
     updated = await applyRazorpayOneClickDetails(updated, gatewayOrderId, paymentId);
   }
+  // Confirmation + admin emails, optional Delhivery auto-ship; never blocks the shopper on failure.
+  updated = (await afterOrderPaid(updated.id).catch((err) => {
+    console.error('[payments] afterOrderPaid failed', err);
+    return null;
+  })) ?? updated;
   return Response.json({ verified: true, paymentId, method, order: updated });
 }

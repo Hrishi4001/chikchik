@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Lock,
@@ -17,7 +17,6 @@ import { useStore } from '@/context/StoreContext';
 import type { Order } from '@/lib/types';
 import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE, computeTotals } from '@/lib/cartRewards';
 import {
-  openCashfreeCheckout,
   openRazorpayCheckout,
   PaymentError,
   placeServerOrder,
@@ -97,11 +96,7 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
-  const [paymentErrorState, setPaymentError] = useState<string | null>(null);
-  // Cashfree redirect flows land back here via /api/payments/cashfree/return when a payment fails.
-  const returnedFailed = useSearchParams().get('payment') === 'failed';
-  const paymentError =
-    paymentErrorState ?? (returnedFailed ? 'Payment could not be completed. No money was deducted — please retry or choose another method.' : null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const [mockSheet, setMockSheet] = useState<{ orderNumber: string; resolve: (r: MockOutcome) => void } | null>(null);
 
   // A server order awaiting payment is reused across retries so failed attempts stay on one order record.
@@ -277,9 +272,7 @@ export default function CheckoutPage() {
 
     try {
       const result: GatewaySuccess =
-        gw.mode === 'cashfree' && gw.paymentSessionId
-          ? await openCashfreeCheckout({ paymentSessionId: gw.paymentSessionId, env: gw.cashfreeEnv ?? 'sandbox' })
-          : gw.mode === 'razorpay' && gw.keyId
+        gw.mode === 'razorpay' && gw.keyId
           ? await openRazorpayCheckout({
               keyId: gw.keyId,
               gatewayOrderId: gw.gatewayOrderId,

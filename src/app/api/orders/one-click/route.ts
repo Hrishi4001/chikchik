@@ -3,7 +3,7 @@ import type { OneClickOrderInput } from '@/lib/types';
 
 export const runtime = 'nodejs';
 
-/** Cashfree One Click Checkout: prices the bag and opens a Cashfree order that collects address + payment. */
+/** Razorpay Magic Checkout: prices the bag and opens a Razorpay order that collects address + payment. */
 export async function POST(request: Request) {
   let body: OneClickOrderInput;
   try {

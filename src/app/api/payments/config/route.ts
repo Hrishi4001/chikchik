@@ -1,7 +1,6 @@
-import { getGatewayMode, isOneClickEnabled } from '@/lib/payments/gateway.server';
-import { getCashfreeEnv } from '@/lib/payments/cashfree.server';
+import { getGatewayMode, isRazorpayOneClickEnabled } from '@/lib/payments/razorpay.server';
 
 export async function GET() {
   const mode = getGatewayMode();
-  return Response.json({ mode, keyId: mode === 'razorpay' ? process.env.RAZORPAY_KEY_ID : null, cashfreeEnv: mode === 'cashfree' ? getCashfreeEnv() : null, oneClick: isOneClickEnabled() });
+  return Response.json({ mode, keyId: mode === 'razorpay' ? process.env.RAZORPAY_KEY_ID : null, oneClick: isRazorpayOneClickEnabled() });
 }

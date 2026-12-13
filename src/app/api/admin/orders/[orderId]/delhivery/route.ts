@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 import { getOrder, saveOrder } from '@/lib/orders.server';
+import { createShipmentForOrder, notifyDelivered, notifyShipped } from '@/lib/fulfillment.server';
 import {
   DelhiveryError,
   cancelDelhiveryShipment,
-  createDelhiveryShipment,
   getDelhiveryConfig,
   getDelhiveryLabelUrl,
   requestDelhiveryPickup,
@@ -68,7 +68,9 @@ export async function POST(request: Request, ctx: RouteContext<'/api/admin/order
       if (order.delhivery?.waybill && !order.delhivery.cancelledAt) {
         return NextResponse.json({ error: `Shipment already created (AWB ${order.delhivery.waybill})` }, { status: 409 });
       }
-      const created = await createDelhiveryShipment(order, {
+      // A cancelled AWB can be re-shipped: drop the old shipped-email stamp so the new AWB is emailed.
+      const base: Order = order.delhivery?.cancelledAt ? { ...order, notifications: { ...order.notifications, shippedAt: undefined } } : order;
+      let updated = await createShipmentForOrder(base, {
         pickupLocation: body.pickupLocation,
         shippingMode: body.shippingMode,
         weightGrams: body.weightGrams,
@@ -76,31 +78,9 @@ export async function POST(request: Request, ctx: RouteContext<'/api/admin/order
         widthCm: body.widthCm,
         heightCm: body.heightCm
       });
-
-      const now = new Date().toISOString();
-      const updated: Order = {
-        ...order,
-        courier: 'Delhivery',
-        trackingNumber: created.waybill,
-        fulfillmentStatus: order.fulfillmentStatus === 'Processing' ? 'Packing' : order.fulfillmentStatus,
-        delhivery: {
-          waybill: created.waybill,
-          pickupLocation: created.pickupLocation,
-          shippingMode: created.shippingMode,
-          status: created.status,
-          createdAt: now
-        },
-        history: [
-          ...(order.history || []),
-          {
-            at: now,
-            label: 'Delhivery shipment created',
-            note: `AWB ${created.waybill} · ${created.shippingMode} · Pickup: ${created.pickupLocation}`
-          }
-        ]
-      };
       await saveOrder(updated);
-      return NextResponse.json({ order: updated, shipment: created });
+      updated = await notifyShipped(updated);
+      return NextResponse.json({ order: updated, shipment: updated.delhivery });
     }
 
     if (body.action === 'track') {
@@ -143,7 +123,7 @@ export async function POST(request: Request, ctx: RouteContext<'/api/admin/order
           : order.history
       };
       await saveOrder(updated);
-      return NextResponse.json({ order: updated, tracking });
+      return NextResponse.json({ order: await notifyDelivered(updated), tracking });
     }
 
     if (body.action === 'label') {

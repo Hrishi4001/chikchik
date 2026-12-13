@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { Loader2, Zap } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import {
-  openCashfreeCheckout,
   openRazorpayCheckout,
   PaymentError,
   placeOneClickOrder,
@@ -14,27 +13,25 @@ import {
 } from '@/lib/payments/client';
 import { trackBeginCheckout, trackPurchaseConversion } from '@/lib/googleAds';
 
-type OneClickConfig = { oneClick: boolean; mode?: 'cashfree' | 'razorpay' | 'mock' };
+type OneClickConfig = { oneClick: boolean; mode?: 'razorpay' | 'mock' };
 let oneClickConfig: Promise<OneClickConfig> | null = null;
 const loadOneClick = () =>
   (oneClickConfig ??= fetch('/api/payments/config')
     .then((r) => r.json())
-    .then((c: { oneClick?: boolean; mode?: 'cashfree' | 'razorpay' | 'mock' }) => ({
+    .then((c: { oneClick?: boolean; mode?: 'razorpay' | 'mock' }) => ({
       oneClick: Boolean(c.oneClick),
       mode: c.mode
     }))
     .catch(() => ({ oneClick: false })));
 
-/** One Click Checkout: Razorpay Magic / Cashfree collects mobile number, OTP login, saved address and payment directly. */
+/** One Click Checkout: Razorpay Magic Checkout collects mobile number, OTP login, saved address and payment directly. */
 /** `fallback` renders instead when One Click Checkout is switched off, so the store always has a checkout. */
 export default function ExpressCheckout({ disabled, fallback }: { disabled?: boolean; fallback?: React.ReactNode }) {
   const router = useRouter();
   const { cart, promoCode, clearCart, recordOrder, commitOrderStock, setIsCartOpen } = useStore();
   const [config, setConfig] = useState<OneClickConfig | null>(null);
-  const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const needsPhone = config?.mode === 'cashfree';
 
   useEffect(() => {
     let live = true;
@@ -47,10 +44,6 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
   if (config?.oneClick === false) return <>{fallback}</>;
 
   const start = async () => {
-    if (needsPhone && phone.replace(/\D/g, '').length < 10) {
-      setError('Enter your 10-digit mobile number');
-      return;
-    }
     setBusy(true);
     setError(null);
     const cartTotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
@@ -59,7 +52,6 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
     let started: Awaited<ReturnType<typeof placeOneClickOrder>>;
     try {
       started = await placeOneClickOrder({
-        ...(needsPhone && { phone }),
         promoCode: promoCode || undefined,
         items: cart.map((item) => ({ productId: item.product.id, size: String(item.selectedSize), quantity: item.quantity }))
       });
@@ -71,17 +63,15 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
 
     const { order, gateway } = started;
     try {
-      const result =
-        gateway.mode === 'razorpay' && gateway.keyId
-          ? await openRazorpayCheckout({
-              keyId: gateway.keyId,
-              gatewayOrderId: gateway.gatewayOrderId,
-              amount: gateway.amount,
-              description: `Order ${order.orderNumber}`,
-              oneClick: true,
-              showCoupons: false
-            })
-          : await openCashfreeCheckout({ paymentSessionId: gateway.paymentSessionId!, env: gateway.cashfreeEnv ?? 'sandbox' });
+      if (gateway.mode !== 'razorpay' || !gateway.keyId) throw new PaymentError('Express checkout needs Razorpay to be configured');
+      const result = await openRazorpayCheckout({
+        keyId: gateway.keyId,
+        gatewayOrderId: gateway.gatewayOrderId,
+        amount: gateway.amount,
+        description: `Order ${order.orderNumber}`,
+        oneClick: true,
+        showCoupons: false
+      });
       const verified = await verifyGatewayPayment({
         orderId: order.id,
         gatewayOrderId: gateway.gatewayOrderId,
@@ -110,23 +100,6 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
 
   return (
     <div>
-      {needsPhone && (
-        <input
-          type="tel"
-          inputMode="numeric"
-          autoComplete="tel-national"
-          placeholder="Mobile number"
-          aria-label="Mobile number for checkout"
-          value={phone}
-          maxLength={14}
-          onChange={(e) => {
-            setPhone(e.target.value.replace(/[^\d+ ]/g, ''));
-            if (error) setError(null);
-          }}
-          onKeyDown={(e) => e.key === 'Enter' && !busy && !disabled && start()}
-          style={{ width: '100%', padding: '0.85rem', marginBottom: '0.6rem', border: '1px solid var(--border-color, #d9d3c9)', fontSize: '0.9rem', background: '#fff' }}
-        />
-      )}
       <button
         type="button"
         onClick={start}
@@ -138,7 +111,7 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
         <span>{busy ? 'Opening secure checkout…' : 'Checkout'}</span>
       </button>
       <p style={{ fontSize: '0.7rem', color: error ? '#B3261E' : 'var(--text-muted)', marginTop: '0.45rem', textAlign: 'center' }}>
-        {error || `OTP login, saved addresses & 1-tap pay — powered by ${config?.mode === 'razorpay' ? 'Razorpay' : 'Cashfree'}`}
+        {error || `OTP login, saved addresses & 1-tap pay — powered by Razorpay`}
       </p>
     </div>
   );

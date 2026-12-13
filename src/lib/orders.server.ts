@@ -4,14 +4,7 @@ import { listProducts } from './products.server';
 import { PROMO_CODES, computeTotals } from './cartRewards';
 import { kvGet, kvList, kvSet } from './kv.server';
 import { createGatewayOrder, fetchOrderCustomerDetails, fetchPaymentDetails, type RazorpayLineItem } from './payments/razorpay.server';
-import {
-  createCashfreeOrder,
-  fetchCashfreeOrderExtended,
-  getCashfreeEnv,
-  getCashfreeOutcome,
-  type CashfreeEnv
-} from './payments/cashfree.server';
-import { getGatewayMode, isOneClickEnabled, type ActiveGateway } from './payments/gateway.server';
+import { getGatewayMode, isRazorpayOneClickEnabled as isOneClickEnabled, type GatewayMode } from './payments/razorpay.server';
 import type { OneClickOrderInput, Order, OrderEvent, PaymentAttempt, PaymentMethod, PlaceOrderInput } from './types';
 
 export type { PlaceOrderInput };
@@ -25,13 +18,10 @@ export class OrderError extends Error {
 }
 
 export interface GatewayStart {
-  mode: ActiveGateway;
+  mode: GatewayMode;
   keyId: string | null;
   gatewayOrderId: string;
   amount: number; // paise
-  /** Cashfree only: session handed to the browser SDK. */
-  paymentSessionId?: string;
-  cashfreeEnv?: CashfreeEnv;
 }
 
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -161,45 +151,14 @@ export async function startPayment(order: Order, origin?: string): Promise<{ ord
   if (order.paymentStatus === 'Paid') throw new OrderError('This order is already paid', 409);
   const mode = getGatewayMode();
   const amount = Math.round(order.total * 100);
-  let gateway: GatewayStart;
 
-  if (mode === 'cashfree') {
-    const catalog = await listProducts();
-    // Cashfree order ids must be unique per attempt, so suffix our order number.
-    const gatewayOrderId = `${order.orderNumber}_${Date.now().toString(36)}`;
-    const cf = await createCashfreeOrder({
-      orderId: gatewayOrderId,
-      amount: amount / 100,
-      customer: { id: normalisePhone(order.customerPhone) || order.id, name: order.customerName, email: order.customerEmail, phone: order.customerPhone },
-      returnUrl: origin?.startsWith('https://') ? `${origin}/api/payments/cashfree/return?order_id={order_id}` : undefined,
-      notifyUrl: origin?.startsWith('https://') ? `${origin}/api/payments/cashfree/webhook` : undefined,
-      note: `Chikchik order ${order.orderNumber}`,
-      oneClick: order.oneClick
-        ? {
-            cartItems: order.items.map((i) => ({
-              item_id: `${i.productId}-${i.size}`.slice(0, 50),
-              item_name: i.productTitle,
-              item_description: i.size,
-              item_details_url: origin ? `${origin}/product/${catalog.find((p) => p.id === i.productId)?.slug ?? ''}` : undefined,
-              item_image_url: origin && i.productImage?.startsWith('/') ? `${origin}${i.productImage}` : i.productImage,
-              item_original_unit_price: i.price,
-              item_discounted_unit_price: i.price,
-              item_quantity: i.quantity,
-              item_currency: 'INR' as const
-            }))
-          }
-        : undefined
-    });
-    gateway = { mode, keyId: null, gatewayOrderId, amount, paymentSessionId: cf.payment_session_id, cashfreeEnv: getCashfreeEnv() };
-  } else {
-    const isRazorpayOneClick = Boolean(order.oneClick && mode === 'razorpay');
-    // Razorpay Magic Checkout adds shipping_fee dynamically from /api/magic/shipping-info,
-    // so send the discounted product subtotal as the base order amount to avoid double-charging shipping.
-    const razorpayAmount = isRazorpayOneClick ? Math.max(0, Math.round((order.subtotal - order.discount) * 100)) : amount;
-    const oneClickPayload = isRazorpayOneClick ? buildRazorpayLineItems(order, razorpayAmount, origin) : undefined;
-    const gw = await createGatewayOrder(razorpayAmount, order.orderNumber, { order_id: order.id }, oneClickPayload);
-    gateway = { mode, keyId: mode === 'razorpay' ? process.env.RAZORPAY_KEY_ID ?? null : null, gatewayOrderId: gw.id, amount: gw.amount };
-  }
+  const isRazorpayOneClick = Boolean(order.oneClick && mode === 'razorpay');
+  // Razorpay Magic Checkout adds shipping_fee dynamically from /api/magic/shipping-info,
+  // so send the discounted product subtotal as the base order amount to avoid double-charging shipping.
+  const razorpayAmount = isRazorpayOneClick ? Math.max(0, Math.round((order.subtotal - order.discount) * 100)) : amount;
+  const oneClickPayload = isRazorpayOneClick ? buildRazorpayLineItems(order, razorpayAmount, origin) : undefined;
+  const gw = await createGatewayOrder(razorpayAmount, order.orderNumber, { order_id: order.id }, oneClickPayload);
+  const gateway: GatewayStart = { mode, keyId: mode === 'razorpay' ? process.env.RAZORPAY_KEY_ID ?? null : null, gatewayOrderId: gw.id, amount: gw.amount };
 
   const attempt: PaymentAttempt = { id: `att-${Date.now()}`, at: new Date().toISOString(), status: 'Created', gatewayOrderId: gateway.gatewayOrderId };
   const updated: Order = {
@@ -298,14 +257,14 @@ function buildRazorpayLineItems(
 }
 
 /**
- * One Click Checkout: Razorpay Magic Checkout or Cashfree One Click handles mobile number,
+ * One Click Checkout: Razorpay Magic Checkout handles mobile number,
  * OTP login, address and payment. Contact and address are filled in once paid.
  */
 export async function placeOneClickOrder(raw: OneClickOrderInput, origin?: string): Promise<{ order: Order; gateway: GatewayStart }> {
   if (!isOneClickEnabled()) throw new OrderError('Express checkout is not available right now', 404);
   const mode = getGatewayMode();
   const phone = normalisePhone(str(raw?.phone, 20));
-  if (mode === 'cashfree' ? phone.length !== 10 : Boolean(phone) && phone.length !== 10) {
+  if (phone && phone.length !== 10) {
     throw new OrderError('Enter a 10-digit mobile number');
   }
   const promoCode = str(raw?.promoCode, 30).toUpperCase() || undefined;
@@ -334,7 +293,7 @@ export async function placeOneClickOrder(raw: OneClickOrderInput, origin?: strin
     payment: { provider: mode, attempts: [] },
     fulfillmentStatus: 'Processing',
     estimatedDelivery: addDays(6),
-    history: [{ at: now.toISOString(), label: 'Order created', note: mode === 'razorpay' ? 'Razorpay Magic Checkout' : 'Cashfree One Click Checkout' }],
+    history: [{ at: now.toISOString(), label: 'Order created', note: 'Razorpay Magic Checkout' }],
     oneClick: true
   };
   return startPayment(order, origin);
@@ -380,54 +339,4 @@ export async function applyRazorpayOneClickDetails(order: Order, gatewayOrderId:
     console.error('[orders] razorpay one-click lookup failed', order.id, err);
     return order;
   }
-}
-
-/** Copies the contact and delivery address captured by One Click Checkout onto the order. */
-async function applyOneClickDetails(order: Order, gatewayOrderId: string): Promise<Order> {
-  if (!order.oneClick || order.shippingAddress.street) return order;
-  try {
-    const ext = await fetchCashfreeOrderExtended(gatewayOrderId);
-    const ship = ext.shipping_address || ext.billing_address || {};
-    const customer = ext.customer_details || {};
-    const pincode = str(ship.pin_code, 6);
-    const pin = pincodeInfo(pincode);
-    const name = str(ship.name || customer.customer_name, 80) || order.customerName;
-    const phone = normalisePhone(str(ship.phone || customer.customer_phone, 20)) || order.customerPhone;
-    const updated = withEvent(
-      {
-        ...order,
-        customerName: name,
-        customerEmail: str(ship.email || customer.customer_email, 120),
-        customerPhone: phone,
-        shippingAddress: {
-          ...order.shippingAddress,
-          fullName: name,
-          phone,
-          street: str(ship.address_line_one, 200),
-          apartment: str(ship.address_line_two, 120),
-          city: str(ship.city, 80) || pin?.city || '',
-          state: str(ship.state, 80) || pin?.state || '',
-          pincode
-        },
-        ...(pin && { estimatedDelivery: addDays(pin.days + 2) })
-      },
-      { label: 'Address received from Cashfree', note: [str(ship.city, 80), pincode].filter(Boolean).join(' · ') }
-    );
-    await saveOrder(updated);
-    return updated;
-  } catch (err) {
-    console.error('[orders] cashfree extended lookup failed', order.id, err);
-    return order;
-  }
-}
-
-/** Asks Cashfree what happened to an attempt and records it; the browser's report is never trusted. */
-export async function settleCashfreeAttempt(order: Order, gatewayOrderId: string) {
-  const outcome = await getCashfreeOutcome(gatewayOrderId);
-  if (outcome.status === 'paid') {
-    const paid = await markPaid(order, gatewayOrderId, outcome.paymentId, outcome.method);
-    return { outcome, order: await applyOneClickDetails(paid, gatewayOrderId) };
-  }
-  if (outcome.status === 'failed') return { outcome, order: await markPaymentFailed(order, gatewayOrderId, outcome.reason, outcome.paymentId) };
-  return { outcome, order };
 }

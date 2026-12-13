@@ -16,7 +16,7 @@ export class EmailDeliveryError extends Error {
   }
 }
 
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -29,6 +29,40 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export const isEmailConfigured = () => Boolean(process.env.RESEND_API_KEY?.trim());
+
+const defaultFrom = () => process.env.RESEND_FROM_EMAIL?.trim() || `${LEGAL.brand} <onboarding@resend.dev>`;
+
+/** Sends one email through Resend. */
+export async function sendEmail(input: {
+  to: string | string[];
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+  from?: string;
+  attachments?: { filename: string; content: string }[];
+}): Promise<{ id: string }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) throw new EmailConfigError('RESEND_API_KEY is not configured');
+  const res = await fetch(RESEND_ENDPOINT, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: input.from || defaultFrom(),
+      to: input.to,
+      ...(input.replyTo && { reply_to: input.replyTo }),
+      subject: input.subject,
+      html: input.html,
+      text: input.text,
+      ...(input.attachments && { attachments: input.attachments })
+    })
+  });
+  const payload = (await res.json().catch(() => null)) as { id?: string; message?: string } | null;
+  if (!res.ok || !payload?.id) throw new EmailDeliveryError(payload?.message || `Resend request failed with status ${res.status}`);
+  return { id: payload.id };
 }
 
 export interface CustomDesignEmailInput {
@@ -44,8 +78,7 @@ export interface CustomDesignEmailInput {
 export async function sendCustomDesignEmail(
   input: CustomDesignEmailInput
 ): Promise<{ id: string }> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) {
+  if (!isEmailConfigured()) {
     throw new EmailConfigError('RESEND_API_KEY is not configured');
   }
 
@@ -121,37 +154,13 @@ export async function sendCustomDesignEmail(
     </div>
   `.trim();
 
-  const res = await fetch(RESEND_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from,
-      to,
-      reply_to: input.email,
-      subject,
-      html,
-      text: textLines.join('\n'),
-      attachments: [
-        {
-          filename: input.attachmentFilename,
-          content: input.attachmentBuffer.toString('base64'),
-        },
-      ],
-    }),
+  return sendEmail({
+    from,
+    to,
+    replyTo: input.email,
+    subject,
+    html,
+    text: textLines.join('\n'),
+    attachments: [{ filename: input.attachmentFilename, content: input.attachmentBuffer.toString('base64') }]
   });
-
-  const payload = (await res.json().catch(() => null)) as
-    | { id?: string; message?: string; name?: string }
-    | null;
-
-  if (!res.ok || !payload?.id) {
-    throw new EmailDeliveryError(
-      payload?.message || `Resend request failed with status ${res.status}`
-    );
-  }
-
-  return { id: payload.id };
 }

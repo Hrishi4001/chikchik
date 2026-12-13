@@ -45,6 +45,19 @@ export async function kvSet(store: string, key: string, value: unknown) {
   await writeFile(path.join(DATA_DIR, store, `${safeKey(key)}.json`), JSON.stringify(value));
 }
 
+/** Writes only if the key does not exist yet; true when this call created it. Used as a once-only lock. */
+export async function kvClaim(store: string, key: string, value: unknown = { at: new Date().toISOString() }): Promise<boolean> {
+  const blobs = blobStore(store);
+  if (blobs) return (await blobs.setJSON(safeKey(key), value, { onlyIfNew: true })).modified;
+  await mkdir(path.join(DATA_DIR, store), { recursive: true });
+  try {
+    await writeFile(path.join(DATA_DIR, store, `${safeKey(key)}.json`), JSON.stringify(value), { flag: 'wx' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function kvList<T>(store: string): Promise<T[]> {
   const blobs = blobStore(store);
   if (blobs) {
