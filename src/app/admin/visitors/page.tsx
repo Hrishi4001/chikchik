@@ -8,6 +8,7 @@ import {
   Clock,
   Download,
   Eye,
+  MessageCircle,
   MousePointerClick,
   ShoppingCart,
   Trash2,
@@ -16,6 +17,7 @@ import {
 import { BarList, Badge, ColumnChart, PageHeader, Segmented, StatTile } from '@/components/admin/ui';
 import { downloadCsv, formatDateTime, groupSum, inr, pctChange } from '@/lib/admin';
 import type { BehaviorEventType } from '@/lib/behavior';
+import { buildWhatsAppSendUrl } from '@/lib/whatsappTemplates';
 import styles from '../admin.module.css';
 
 type Range = 7 | 30 | 90;
@@ -214,6 +216,12 @@ function describeEvent(e: BehaviorEvent): { title: string; detail?: string; tone
     detail,
     tone: e.type === 'phone_lead' || e.type === 'custom_design_submit' ? 'conversion' : 'action',
   };
+}
+
+function leadThankYouMessage(lead: Lead): string {
+  const firstName = lead.name?.trim().split(/\s+/)[0];
+  const greeting = firstName ? `Hey ${firstName}! 👋` : 'Hey! 👋';
+  return `${greeting}\n\nThank you so much for showing up — we really appreciate your time and energy! 🙌\n\nCheck out the link below:\n👉 https://chikchik.club/`;
 }
 
 export default function AdminVisitorsPage() {
@@ -1054,36 +1062,56 @@ export default function AdminVisitorsPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {data!.leads.map((l) => (
-                          <tr key={l.id}>
-                            <td className={styles.mono}>{l.phone}</td>
-                            <td>{l.name || <span className={styles.muted}>—</span>}</td>
-                            <td>
-                              {l.marketingOptIn === false ? (
-                                <Badge tone="warning">Do not ping</Badge>
-                              ) : (
-                                <Badge tone={l.whatsappOptIn ? 'good' : 'neutral'}>
-                                  {l.whatsappOptIn ? 'WhatsApp + SMS' : 'SMS'}
-                                </Badge>
-                              )}
-                            </td>
-                            <td>{countryName(l.country)}</td>
-                            <td>
-                              {formatDateTime(new Date(l.t).toISOString())}
-                              <div className={styles.muted}>policy {l.policyVersion}</div>
-                            </td>
-                            <td className={styles.num}>
-                              <button
-                                type="button"
-                                className={styles.iconBtn}
-                                aria-label={`Delete ${l.phone}`}
-                                onClick={() => removeLead(l)}
-                              >
-                                <Trash2 size={15} />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
+                        {data!.leads.map((l) => {
+                          const waHref =
+                            l.marketingOptIn !== false
+                              ? buildWhatsAppSendUrl(l.phone, leadThankYouMessage(l))
+                              : '';
+                          return (
+                            <tr key={l.id}>
+                              <td className={styles.mono}>{l.phone}</td>
+                              <td>{l.name || <span className={styles.muted}>—</span>}</td>
+                              <td>
+                                {l.marketingOptIn === false ? (
+                                  <Badge tone="warning">Do not ping</Badge>
+                                ) : (
+                                  <Badge tone={l.whatsappOptIn ? 'good' : 'neutral'}>
+                                    {l.whatsappOptIn ? 'WhatsApp + SMS' : 'SMS'}
+                                  </Badge>
+                                )}
+                              </td>
+                              <td>{countryName(l.country)}</td>
+                              <td>
+                                {formatDateTime(new Date(l.t).toISOString())}
+                                <div className={styles.muted}>policy {l.policyVersion}</div>
+                              </td>
+                              <td className={styles.num}>
+                                <div className={styles.actions} style={{ justifyContent: 'flex-end', gap: '0.35rem' }}>
+                                  {waHref && (
+                                    <a
+                                      href={waHref}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className={`${styles.btn} ${styles.btnPrimary}`}
+                                      aria-label={`Send WhatsApp message to ${l.phone}`}
+                                      title="Open WhatsApp with thank-you message"
+                                    >
+                                      <MessageCircle size={14} /> WhatsApp
+                                    </a>
+                                  )}
+                                  <button
+                                    type="button"
+                                    className={styles.iconBtn}
+                                    aria-label={`Delete ${l.phone}`}
+                                    onClick={() => removeLead(l)}
+                                  >
+                                    <Trash2 size={15} />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
