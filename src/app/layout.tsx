@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { Khand, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
@@ -29,6 +29,13 @@ const plusJakarta = Plus_Jakarta_Sans({
 const SITE_URL = 'https://chikchik.club';
 const SITE_TITLE = 'Chikchik | Designer Lighters India – Retro Matchbox Art Flip-Top Flint Lighters';
 const SITE_DESCRIPTION = 'Aao dekho—solid metal windproof flip-top flint lighters in vintage Indian matchbox art. Desi 90s vibe, bilkul boring nahi—gift-boxed & shipped across India.';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
