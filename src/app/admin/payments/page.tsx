@@ -35,7 +35,7 @@ const TONE: Record<TxStatus, Tone> = {
 export default function AdminPaymentsPage() {
   const { orders } = useStore();
   const [range, setRange] = useState<Range>(30);
-  const [filter, setFilter] = useState<'all' | TxStatus>('all');
+  const [filter, setFilter] = useState<'payments' | 'all' | TxStatus>('payments');
   const [gateway, setGateway] = useState<{ mode: 'razorpay' | 'mock' } | null>(null);
 
   useEffect(() => {
@@ -76,8 +76,11 @@ export default function AdminPaymentsPage() {
 
   const sum = (s: TxStatus) => transactions.filter((t) => t.status === s).reduce((acc, t) => acc + t.amount, 0);
   const count = (s: TxStatus) => transactions.filter((t) => t.status === s).length;
+  const isDismissed = (t: Tx) => t.status === 'Failed' && t.reason === 'Payment window closed';
+  const gatewayFailedCount = transactions.filter((t) => t.status === 'Failed' && !isDismissed(t)).length;
+  const dismissedCount = transactions.filter(isDismissed).length;
   const collected = sum('Captured') + sum('COD collected');
-  const onlineFinished = count('Captured') + count('Failed');
+  const onlineFinished = count('Captured') + gatewayFailedCount;
   const successRate = onlineFinished ? (count('Captured') / onlineFinished) * 100 : null;
   const byMethod = groupSum(
     transactions.filter((t) => t.status === 'Captured' || t.status === 'COD collected'),
@@ -85,12 +88,17 @@ export default function AdminPaymentsPage() {
     (t) => t.amount
   );
   const failureReasons = groupSum(
-    transactions.filter((t) => t.status === 'Failed'),
+    transactions.filter((t) => t.status === 'Failed' && !isDismissed(t)),
     (t) => t.reason || 'Unknown',
     () => 1
   );
 
-  const visible = filter === 'all' ? transactions : transactions.filter((t) => t.status === filter);
+  const visible =
+    filter === 'all'
+      ? transactions
+      : filter === 'payments'
+        ? transactions.filter((t) => t.status !== 'Created' && !isDismissed(t))
+        : transactions.filter((t) => t.status === filter);
 
   const exportCsv = () =>
     downloadCsv(`payments-${new Date().toISOString().slice(0, 10)}.csv`, [
@@ -132,7 +140,11 @@ export default function AdminPaymentsPage() {
       <div className={styles.kpis}>
         <StatTile label="Collected" value={inr(collected)} hint={`${count('Captured') + count('COD collected')} payments`} />
         <StatTile label="COD outstanding" value={inr(sum('COD due'))} hint={`${count('COD due')} orders awaiting cash`} />
-        <StatTile label="Online success rate" value={successRate == null ? '—' : `${successRate.toFixed(1)}%`} hint={`${count('Failed')} failed attempts`} />
+        <StatTile
+          label="Online success rate"
+          value={successRate == null ? '—' : `${successRate.toFixed(1)}%`}
+          hint={`${gatewayFailedCount} failed${dismissedCount ? ` · ${dismissedCount} window closed` : ''}`}
+        />
         <StatTile label="Refunded" value={inr(sum('Refunded'))} hint={`${count('Refunded')} refunds`} />
       </div>
 
@@ -155,7 +167,8 @@ export default function AdminPaymentsPage() {
         <div className={styles.cardHeader}>
           <h2>Transactions</h2>
           <select className={styles.select} value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} aria-label="Transaction status">
-            <option value="all">All statuses</option>
+            <option value="payments">Payments &amp; COD</option>
+            <option value="all">All (incl. unpaid checkouts)</option>
             {(Object.keys(TONE) as TxStatus[]).map((s) => (
               <option key={s} value={s}>
                 {s}

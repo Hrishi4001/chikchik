@@ -172,6 +172,23 @@ export async function startPayment(order: Order, origin?: string): Promise<{ ord
 export async function markPaid(order: Order, gatewayOrderId: string, paymentId: string, method: PaymentMethod = 'UPI') {
   if (order.paymentStatus === 'Paid') return order;
   const paidAt = new Date().toISOString();
+  const existing = order.payment?.attempts || [];
+  const hasPayment = existing.some((a) => a.gatewayPaymentId === paymentId);
+  let consumedCreated = false;
+  const attempts: PaymentAttempt[] = existing.map((a) => {
+    if (a.gatewayPaymentId === paymentId) {
+      return { ...a, at: paidAt, status: 'Captured' as const, gatewayPaymentId: paymentId, method };
+    }
+    if (!hasPayment && !consumedCreated && a.gatewayOrderId === gatewayOrderId && a.status === 'Created') {
+      consumedCreated = true;
+      return { ...a, at: paidAt, status: 'Captured' as const, gatewayPaymentId: paymentId, method };
+    }
+    return a;
+  });
+  if (!hasPayment && !consumedCreated) {
+    attempts.push({ id: `att-${Date.now()}`, at: paidAt, status: 'Captured', gatewayOrderId, gatewayPaymentId: paymentId, method });
+  }
+
   const updated = withEvent(
     {
       ...order,
@@ -182,9 +199,7 @@ export async function markPaid(order: Order, gatewayOrderId: string, paymentId: 
         gatewayOrderId,
         gatewayPaymentId: paymentId,
         paidAt,
-        attempts: (order.payment?.attempts || []).map((a) =>
-          a.gatewayOrderId === gatewayOrderId ? { ...a, status: 'Captured' as const, gatewayPaymentId: paymentId, method } : a
-        )
+        attempts
       }
     },
     { label: 'Payment captured', note: `${method} · ${paymentId}` }
@@ -194,16 +209,32 @@ export async function markPaid(order: Order, gatewayOrderId: string, paymentId: 
 }
 
 export async function markPaymentFailed(order: Order, gatewayOrderId: string, reason: string, paymentId?: string) {
-  if (order.paymentStatus === 'Paid') return order;
+  if (!paymentId && order.paymentStatus === 'Paid') return order;
+  const now = new Date().toISOString();
+  const existing = order.payment?.attempts || [];
+  if (paymentId && existing.some((a) => a.gatewayPaymentId === paymentId)) return order;
+
+  let consumedCreated = false;
+  const attempts: PaymentAttempt[] = existing.map((a) => {
+    if (!consumedCreated && a.gatewayOrderId === gatewayOrderId && a.status === 'Created' && !a.gatewayPaymentId) {
+      consumedCreated = true;
+      return { ...a, at: now, status: 'Failed' as const, reason, gatewayPaymentId: paymentId };
+    }
+    return a;
+  });
+  if (paymentId && !consumedCreated) {
+    attempts.push({ id: `att-${Date.now()}`, at: now, status: 'Failed', gatewayOrderId, gatewayPaymentId: paymentId, reason });
+  } else if (!paymentId && !consumedCreated) {
+    return order;
+  }
+
   const updated = withEvent(
     {
       ...order,
-      paymentStatus: 'Failed',
+      paymentStatus: order.paymentStatus === 'Paid' ? 'Paid' : 'Failed',
       payment: {
         ...order.payment!,
-        attempts: (order.payment?.attempts || []).map((a) =>
-          a.gatewayOrderId === gatewayOrderId && a.status === 'Created' ? { ...a, status: 'Failed' as const, reason, gatewayPaymentId: paymentId } : a
-        )
+        attempts
       }
     },
     { label: 'Payment failed', note: reason }
