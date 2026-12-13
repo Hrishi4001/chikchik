@@ -20,8 +20,46 @@ interface SpinOutcome {
 const MAX_SPINS = 3;
 const REEL_DURATIONS_MS = [1200, 1800, 2500] as const;
 
-// Persists across modal open/close within the same page session; resets on page refresh
-let sessionSpinsUsed = 0;
+const WINDOW_MS = 24 * 60 * 60 * 1000;
+const STORAGE_KEY = 'chikchik_slot_spins';
+
+// Spins are limited to MAX_SPINS per rolling 24 hours: tracked in this browser (localStorage)
+// and on the server per network address, so refreshing or switching browsers doesn't reset them.
+type SpinState = { used: number; resetAt: number | null };
+let spinState: SpinState = { used: 0, resetAt: null };
+let serverSynced = false;
+
+function readLocal(): SpinState {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') as SpinState | null;
+    if (raw && raw.resetAt && raw.resetAt > Date.now()) return { used: Math.min(MAX_SPINS, raw.used), resetAt: raw.resetAt };
+  } catch {
+    // storage unavailable
+  }
+  return { used: 0, resetAt: null };
+}
+
+function writeLocal(s: SpinState) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  } catch {
+    // storage unavailable
+  }
+}
+
+/** The stricter of two states wins: more spins used, and the later reset time. */
+function merge(a: SpinState, b: SpinState): SpinState {
+  const used = Math.max(a.used, b.used);
+  const resetAt = used === 0 ? null : Math.max(a.resetAt ?? 0, b.resetAt ?? 0) || Date.now() + WINDOW_MS;
+  return { used, resetAt };
+}
+
+function formatWait(resetAt: number | null) {
+  const ms = Math.max(0, (resetAt ?? Date.now()) - Date.now());
+  const h = Math.floor(ms / 3600000);
+  const m = Math.ceil((ms % 3600000) / 60000);
+  return h > 0 ? `${h}h ${m}m` : `${Math.max(1, m)}m`;
+}
 
 function playTone(
   ctx: AudioContext | null,
@@ -52,7 +90,25 @@ function playTone(
 
 export default function SlotMachineModal() {
   const { isJackpotOpen, products } = useStore();
-  const [spinsUsed, setSpinsUsed] = useState(sessionSpinsUsed);
+  const [spins, setSpins] = useState<SpinState>(() => (typeof window === 'undefined' ? spinState : (spinState = merge(spinState, readLocal()))));
+
+  const apply = useCallback((next: SpinState) => {
+    spinState = next;
+    writeLocal(next);
+    setSpins(next);
+  }, []);
+
+  // Reconcile this browser's count with the server's count for this network.
+  useEffect(() => {
+    if (!isJackpotOpen || serverSynced) return;
+    fetch('/api/slot/spins', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((srv: { used?: number; resetAt?: number | null }) => {
+        serverSynced = true;
+        apply(merge(spinState, { used: srv.used ?? 0, resetAt: srv.resetAt ?? null }));
+      })
+      .catch(() => undefined);
+  }, [isJackpotOpen, apply]);
 
   const pool = useMemo(() => {
     const inStock = products.filter((p) => p.inStock && p.stockCount > 0);
@@ -60,18 +116,29 @@ export default function SlotMachineModal() {
   }, [products]);
 
   const consumeSpin = useCallback(() => {
-    if (sessionSpinsUsed >= MAX_SPINS) return false;
-    sessionSpinsUsed += 1;
-    setSpinsUsed(sessionSpinsUsed);
+    const local = merge(spinState, readLocal());
+    if (local.used >= MAX_SPINS) {
+      apply(local);
+      return false;
+    }
+    apply({ used: local.used + 1, resetAt: local.resetAt ?? Date.now() + WINDOW_MS });
+    // The server has the final say; if it reports the spins are gone (another browser), lock here too.
+    fetch('/api/slot/spins', { method: 'POST' })
+      .then((r) => r.json())
+      .then((srv: { used?: number; resetAt?: number | null }) => {
+        if (typeof srv.used === 'number') apply(merge(spinState, { used: srv.used, resetAt: srv.resetAt ?? null }));
+      })
+      .catch(() => undefined);
     return true;
-  }, []);
+  }, [apply]);
 
   if (!isJackpotOpen || pool.length === 0) return null;
 
   return (
     <SlotMachineDialog
       pool={pool}
-      spinsLeft={Math.max(0, MAX_SPINS - spinsUsed)}
+      spinsLeft={Math.max(0, MAX_SPINS - spins.used)}
+      resetAt={spins.resetAt}
       onConsumeSpin={consumeSpin}
     />
   );
@@ -80,10 +147,12 @@ export default function SlotMachineModal() {
 function SlotMachineDialog({
   pool,
   spinsLeft,
+  resetAt,
   onConsumeSpin,
 }: {
   pool: Product[];
   spinsLeft: number;
+  resetAt: number | null;
   onConsumeSpin: () => boolean;
 }) {
   const {
@@ -461,7 +530,7 @@ function SlotMachineDialog({
                     <div>
                       <span className={styles.readoutTagEnded}>NO SPINS LEFT</span>
                       <p className={styles.readoutText}>
-                        You&apos;ve used all {MAX_SPINS} spins for this session. Refresh the page to play again.
+                        You&apos;ve used all {MAX_SPINS} spins. New spins unlock in {formatWait(resetAt)}.
                       </p>
                     </div>
                   </div>
@@ -509,7 +578,7 @@ function SlotMachineDialog({
                     </span>
                     <p className={styles.readoutText}>
                       {outOfSpins
-                        ? `All ${MAX_SPINS} spins used. Refresh the page for a fresh round, or check out what landed:`
+                        ? `All ${MAX_SPINS} spins used. New spins unlock in ${formatWait(resetAt)} — meanwhile, check out what landed:`
                         : `No 3x match this round. ${spinsLeft} ${spinsLeft === 1 ? 'spin' : 'spins'} left!`}
                     </p>
                   </div>

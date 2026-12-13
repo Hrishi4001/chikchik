@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Copy, Mail, MessageCircle, RefreshCw, Search, CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
+import { Copy, Mail, MessageCircle, RefreshCw, Search, CheckCircle2, XCircle, RotateCcw, CloudDownload } from 'lucide-react';
 import { Badge, PageHeader, StatTile } from '@/components/admin/ui';
 import { formatDateTime, inr } from '@/lib/admin';
 import { buildWhatsAppSendUrl } from '@/lib/whatsappTemplates';
@@ -32,6 +32,27 @@ export default function AdminAbandonedPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState('');
+  const [syncing, setSyncing] = useState(false);
+
+  const syncRazorpay = async () => {
+    setSyncing(true);
+    setNotice('');
+    try {
+      const res = await fetch('/api/admin/abandoned', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Sync failed (${res.status})`);
+      setCarts(data.carts || []);
+      const r = data.result as { scanned: number; added: number; updated: number; recovered: number; skippedNoContact: number };
+      setNotice(
+        `Synced with Razorpay: checked ${r.scanned} orders from the last 7 days — ${r.added} new, ${r.updated} updated, ${r.recovered} marked recovered` +
+          (r.skippedNoContact ? `, ${r.skippedNoContact} skipped (no phone or email)` : '')
+      );
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Sync failed');
+    } finally {
+      setSyncing(false);
+    }
+  };
   const [tab, setTab] = useState<Tab>('open');
   const [query, setQuery] = useState('');
 
@@ -115,9 +136,14 @@ export default function AdminAbandonedPage() {
         title="Abandoned carts"
         subtitle="Shoppers who started Magic Checkout but didn't pay"
         actions={
-          <button className={styles.btn} onClick={load} disabled={loading}>
-            <RefreshCw size={15} className={loading ? styles.spin : undefined} /> Refresh
-          </button>
+          <>
+            <button className={`${styles.btn} ${styles.btnPrimary}`} onClick={syncRazorpay} disabled={syncing} title="Pull unpaid Razorpay orders from the last 7 days">
+              <CloudDownload size={15} className={syncing ? styles.spin : undefined} /> {syncing ? 'Syncing…' : 'Sync with Razorpay'}
+            </button>
+            <button className={styles.btn} onClick={load} disabled={loading}>
+              <RefreshCw size={15} className={loading ? styles.spin : undefined} /> Refresh
+            </button>
+          </>
         }
       />
 

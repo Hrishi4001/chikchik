@@ -4,6 +4,7 @@ import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 import { getAbandonedCart, listAbandonedCarts, saveAbandonedCart, type AbandonedCart } from '@/lib/abandoned.server';
 import { isEmailConfigured } from '@/lib/email.server';
 import { sendAbandonedCartEmail } from '@/lib/emails/orderEmails.server';
+import { syncAbandonedFromRazorpay } from '@/lib/abandonedSync.server';
 
 export const runtime = 'nodejs';
 
@@ -15,6 +16,18 @@ async function authorised() {
 export async function GET() {
   if (!(await authorised())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   return NextResponse.json({ carts: await listAbandonedCarts(), emailConfigured: isEmailConfigured() });
+}
+
+/** Sync: pull unpaid Razorpay orders from the last 7 days into abandoned carts. */
+export async function POST() {
+  if (!(await authorised())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  try {
+    const result = await syncAbandonedFromRazorpay(7);
+    return NextResponse.json({ result, carts: await listAbandonedCarts() });
+  } catch (err) {
+    console.error('[admin] abandoned sync failed', err);
+    return NextResponse.json({ error: err instanceof Error ? err.message : 'Sync failed' }, { status: 502 });
+  }
 }
 
 type Action = 'email' | 'recovered' | 'dismissed' | 'open' | 'contacted';

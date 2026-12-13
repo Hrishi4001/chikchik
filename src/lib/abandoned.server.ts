@@ -17,7 +17,9 @@ export interface AbandonedCart {
   id: string;
   createdAt: string;
   updatedAt: string;
-  source: 'razorpay_magic';
+  source: 'razorpay_magic' | 'razorpay_sync';
+  /** Razorpay order id, when the cart came from a sync. */
+  gatewayOrderId?: string;
   phone?: string;
   email?: string;
   name?: string;

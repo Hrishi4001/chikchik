@@ -180,6 +180,33 @@ export async function fetchOrderCustomerDetails(gatewayOrderId: string): Promise
   };
 }
 
+export interface RazorpayOrderSummary {
+  id: string;
+  amount: number; // paise
+  status: 'created' | 'attempted' | 'paid';
+  receipt?: string;
+  notes?: Record<string, string> | unknown[];
+  created_at: number; // unix seconds
+}
+
+/** Lists Razorpay orders created since `fromUnix` (newest first), up to `max`. */
+export async function listGatewayOrders(fromUnix: number, max = 500): Promise<RazorpayOrderSummary[]> {
+  if (getGatewayMode() === 'mock') return [];
+  const out: RazorpayOrderSummary[] = [];
+  for (let skip = 0; skip < max; skip += 100) {
+    const res = await fetch(`${RAZORPAY_API}/orders?from=${fromUnix}&count=100&skip=${skip}`, {
+      headers: { Authorization: authHeader() },
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error(`Razorpay order list failed (${res.status})`);
+    const page = (await res.json()) as { items?: RazorpayOrderSummary[] };
+    const items = page.items || [];
+    out.push(...items);
+    if (items.length < 100) break;
+  }
+  return out;
+}
+
 /** Looks up the method the customer actually used inside Razorpay Checkout. */
 export async function fetchPaymentMethod(paymentId: string) {
   const details = await fetchPaymentDetails(paymentId);
