@@ -13,13 +13,19 @@ export default function SearchModal() {
   const pathname = usePathname();
   const lastTrackedQuery = useRef('');
 
+  const productsRef = useRef(products);
+  useEffect(() => {
+    productsRef.current = products;
+  }, [products]);
+
   useEffect(() => {
     if (!isSearchOpen) return;
     const q = searchQuery.trim();
-    if (q.length < 2 || q.toLowerCase() === lastTrackedQuery.current) return;
+    if (q.length < 2 || q.length > 80 || q.toLowerCase() === lastTrackedQuery.current) return;
     const timer = window.setTimeout(() => {
       const lower = q.toLowerCase();
-      const hits = products.filter(
+      if (lower === lastTrackedQuery.current) return;
+      const hits = productsRef.current.filter(
         (p) =>
           p.title.toLowerCase().includes(lower) ||
           p.subtitle.toLowerCase().includes(lower) ||
@@ -29,9 +35,9 @@ export default function SearchModal() {
       ).length;
       lastTrackedQuery.current = lower;
       trackBehavior('search', { label: q, value: hits, meta: { results: hits } });
-    }, 600);
+    }, 1200);
     return () => window.clearTimeout(timer);
-  }, [isSearchOpen, searchQuery, products]);
+  }, [isSearchOpen, searchQuery]);
 
   if (!isSearchOpen) return null;
 

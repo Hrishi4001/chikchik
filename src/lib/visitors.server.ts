@@ -195,9 +195,16 @@ export function deleteLead(id: string) {
   });
 }
 
-/** Location comes from CDN headers (Netlify / Vercel / Cloudflare); unavailable on localhost. */
+/** Location comes from CDN/proxy headers when present, with a cached IP-geo fallback for self-hosted servers. */
 export function geoFromHeaders(h: Headers) {
-  const decode = (s: string | null) => (s ? decodeURIComponent(s) : undefined);
+  const decode = (s: string | null) => {
+    if (!s) return undefined;
+    try {
+      return decodeURIComponent(s);
+    } catch {
+      return s;
+    }
+  };
   let nfCountry = '';
   let nfRegion: string | undefined;
   let nfCity: string | undefined;
@@ -214,12 +221,73 @@ export function geoFromHeaders(h: Headers) {
       nfCity = parsed.city || undefined;
     } catch {}
   }
-  const country = nfCountry || h.get('x-country') || h.get('x-vercel-ip-country') || h.get('cf-ipcountry') || '';
+  const country =
+    nfCountry ||
+    h.get('x-country') ||
+    h.get('x-geo-country') ||
+    h.get('x-vercel-ip-country') ||
+    h.get('cf-ipcountry') ||
+    '';
   return {
     country: /^[A-Za-z]{2}$/.test(country) && country.toUpperCase() !== 'XX' ? country.toUpperCase() : 'Unknown',
-    region: nfRegion || decode(h.get('x-vercel-ip-country-region') || h.get('cf-region')),
-    city: nfCity || decode(h.get('x-vercel-ip-city') || h.get('cf-ipcity')),
+    region: nfRegion || decode(h.get('x-geo-region') || h.get('x-vercel-ip-country-region') || h.get('cf-region')),
+    city: nfCity || decode(h.get('x-geo-city') || h.get('x-vercel-ip-city') || h.get('cf-ipcity')),
   };
+}
+
+interface GeoResult {
+  country: string;
+  region?: string;
+  city?: string;
+}
+
+const geoCache = new Map<string, { value: GeoResult; expiresAt: number }>();
+
+function isPrivateIp(ip: string): boolean {
+  if (!ip || ip === 'unknown') return true;
+  const clean = ip.replace(/^::ffff:/, '');
+  return (
+    clean === '127.0.0.1' ||
+    clean === '::1' ||
+    clean.startsWith('10.') ||
+    clean.startsWith('192.168.') ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(clean) ||
+    clean.startsWith('fc') ||
+    clean.startsWith('fd')
+  );
+}
+
+/** Resolves visitor geo from headers first, then a fast cached IP lookup when self-hosted (e.g. nginx). */
+export async function resolveGeo(h: Headers, ip: string): Promise<GeoResult> {
+  const fromHeaders = geoFromHeaders(h);
+  if (fromHeaders.country !== 'Unknown') return fromHeaders;
+  if (isPrivateIp(ip)) return fromHeaders;
+
+  const now = Date.now();
+  const cached = geoCache.get(ip);
+  if (cached && cached.expiresAt > now) return cached.value;
+
+  try {
+    const res = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}?fields=success,country_code,region,city`, {
+      signal: AbortSignal.timeout(700),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { success?: boolean; country_code?: string; region?: string; city?: string };
+      if (data.success && data.country_code && /^[A-Za-z]{2}$/.test(data.country_code)) {
+        const value: GeoResult = {
+          country: data.country_code.toUpperCase(),
+          region: data.region || undefined,
+          city: data.city || undefined,
+        };
+        if (geoCache.size > 5000) geoCache.clear();
+        geoCache.set(ip, { value, expiresAt: now + 24 * 3600 * 1000 });
+        return value;
+      }
+    }
+  } catch {
+    // Fall back to Unknown if geo lookup times out or fails
+  }
+  return fromHeaders;
 }
 
 export function clientIp(h: Headers) {

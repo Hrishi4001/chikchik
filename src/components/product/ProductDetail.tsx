@@ -71,7 +71,10 @@ function ProductView({ product }: { product: Product }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const [qty, setQty] = useState(1);
 
+  const trackedProductId = useRef<string | null>(null);
   useEffect(() => {
+    if (trackedProductId.current === product.id) return;
+    trackedProductId.current = product.id;
     trackViewItem(product);
   }, [product]);
   const isFreeSizeProduct = product.sizes.length <= 1;

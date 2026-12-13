@@ -5,9 +5,9 @@ import {
   BEHAVIOR_EVENT_TYPES,
   type BehaviorEventType,
   clientIp,
-  geoFromHeaders,
   recordBehaviorEvent,
   recordVisit,
+  resolveGeo,
 } from '@/lib/visitors.server';
 
 export const runtime = 'nodejs';
@@ -92,8 +92,13 @@ export async function POST(request: NextRequest) {
   let referrer: string | undefined;
   if (typeof body.referrer === 'string' && body.referrer) {
     try {
-      const host = new URL(body.referrer).hostname.replace(/^www\./, '');
-      if (host !== request.nextUrl.hostname.replace(/^www\./, '')) referrer = host;
+      const refHost = new URL(body.referrer).hostname.replace(/^www\./, '').toLowerCase();
+      const rawSiteHost =
+        request.headers.get('x-forwarded-host') ||
+        request.headers.get('host') ||
+        request.nextUrl.hostname;
+      const siteHost = rawSiteHost.split(',')[0].trim().split(':')[0].replace(/^www\./, '').toLowerCase();
+      if (refHost && refHost !== siteHost) referrer = refHost;
     } catch {}
   }
 
@@ -101,7 +106,7 @@ export async function POST(request: NextRequest) {
   const vid = consent?.analytics ? request.cookies.get(VISITOR_COOKIE)?.value?.slice(0, 64) : undefined;
 
   await recordVisit({
-    ...geoFromHeaders(request.headers),
+    ...(await resolveGeo(request.headers, ip)),
     sid,
     path: pagePath,
     vid,
