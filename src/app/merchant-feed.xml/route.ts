@@ -1,3 +1,6 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { listProducts } from '@/lib/products.server';
 import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
@@ -8,6 +11,7 @@ export const dynamic = 'force-dynamic';
 
 const SITE_URL = 'https://chikchik.club';
 const GOOGLE_PRODUCT_CATEGORY = 'Hardware > Tools > Lighters & Matches';
+const imageHashCache = new Map<string, string>();
 
 function escapeXml(value: string): string {
   return value
@@ -23,6 +27,34 @@ function toAbsoluteUrl(pathOrUrl: string): string {
   return `${SITE_URL}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
 }
 
+function getImageVersion(pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return '';
+  const cleanPath = pathOrUrl.split('?')[0].replace(/^\/+/, '');
+  if (!cleanPath.startsWith('images/')) return '';
+
+  const cached = imageHashCache.get(cleanPath);
+  if (cached !== undefined) return cached;
+
+  try {
+    const filePath = path.join(process.cwd(), 'public', cleanPath);
+    const hash = crypto.createHash('md5').update(fs.readFileSync(filePath)).digest('hex').slice(0, 8);
+    imageHashCache.set(cleanPath, hash);
+    return hash;
+  } catch {
+    // Fallback when public/ is not bundled in serverless runtime
+    const deployRef = (process.env.COMMIT_REF || process.env.DEPLOY_ID || '').slice(0, 8);
+    imageHashCache.set(cleanPath, deployRef);
+    return deployRef;
+  }
+}
+
+function toVersionedImageUrl(pathOrUrl: string): string {
+  const absUrl = toAbsoluteUrl(pathOrUrl);
+  const version = getImageVersion(pathOrUrl);
+  if (!version || /[?&]v=/.test(absUrl)) return absUrl;
+  return `${absUrl}${absUrl.includes('?') ? '&' : '?'}v=${version}`;
+}
+
 export async function GET() {
   const products = await listProducts();
 
@@ -31,10 +63,10 @@ export async function GET() {
       const title = `${LEGAL.brand} ${product.title}${product.subtitle ? ` - ${product.subtitle}` : ''}`.slice(0, 150);
       const description = (product.description || product.subtitle || product.title).slice(0, 5000);
       const link = `${SITE_URL}/product/${product.slug}`;
-      const primaryImage = product.images[0] ? toAbsoluteUrl(product.images[0]) : `${SITE_URL}/chik-chik-logo.png`;
+      const primaryImage = product.images[0] ? toVersionedImageUrl(product.images[0]) : `${SITE_URL}/chik-chik-logo.png`;
       const additionalImages = Array.from(new Set(product.images.slice(1)))
         .slice(0, 10)
-        .map((img) => `      <g:additional_image_link>${escapeXml(toAbsoluteUrl(img))}</g:additional_image_link>`)
+        .map((img) => `      <g:additional_image_link>${escapeXml(toVersionedImageUrl(img))}</g:additional_image_link>`)
         .join('\n');
 
       const availability = product.inStock && product.stockCount > 0 ? 'in_stock' : 'out_of_stock';
