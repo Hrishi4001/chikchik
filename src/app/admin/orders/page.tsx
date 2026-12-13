@@ -6,18 +6,30 @@ import { useRouter } from 'next/navigation';
 import { Search, Download, MessageCircle } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, PageHeader } from '@/components/admin/ui';
-import { downloadCsv, fulfillmentTone, inr, itemCount, orderTime, paymentLabel, paymentTone } from '@/lib/admin';
+import { downloadCsv, fulfillmentTone, inr, isSale, itemCount, orderTime, paymentLabel, paymentTone } from '@/lib/admin';
 import {
   buildWhatsAppSendUrl,
   defaultTemplateForStatus,
   renderWhatsAppOrderMessage,
   WHATSAPP_TEMPLATE_LIST,
 } from '@/lib/whatsappTemplates';
-import type { FulfillmentStatus, PaymentStatus } from '@/lib/types';
+import type { FulfillmentStatus, Order, PaymentStatus } from '@/lib/types';
 import styles from '../admin.module.css';
 
 const FULFILLMENT: (FulfillmentStatus | 'All')[] = ['All', 'Processing', 'Packing', 'Quality Check', 'Dispatched', 'Delivered', 'Cancelled'];
 const PAYMENT: (PaymentStatus | 'All')[] = ['All', 'Paid', 'Pending', 'Failed', 'Refunded'];
+
+type OrderTab = 'successful' | 'unpaid' | 'all';
+const ORDER_TABS: { id: OrderTab; label: string }[] = [
+  { id: 'successful', label: 'Successful' },
+  { id: 'unpaid', label: 'Failed / Pending' },
+  { id: 'all', label: 'All' }
+];
+/** Paid, or confirmed COD, and not cancelled/refunded. */
+const isSuccessful = isSale;
+/** Online payment that failed or never completed. */
+const isUnpaid = (o: Order) => o.paymentStatus === 'Failed' || (o.paymentStatus === 'Pending' && o.paymentMethod !== 'COD');
+const inTab = (o: Order, tab: OrderTab) => (tab === 'successful' ? isSuccessful(o) : tab === 'unpaid' ? isUnpaid(o) : true);
 
 export default function AdminOrdersPage() {
   const router = useRouter();
@@ -26,10 +38,16 @@ export default function AdminOrdersPage() {
   const [fulfillment, setFulfillment] = useState<(typeof FULFILLMENT)[number]>('All');
   const [payment, setPayment] = useState<(typeof PAYMENT)[number]>('All');
   const [sort, setSort] = useState<'newest' | 'oldest' | 'total'>('newest');
+  const [tab, setTab] = useState<OrderTab>('successful');
+  const tabCounts = useMemo(
+    () => ({ successful: orders.filter(isSuccessful).length, unpaid: orders.filter(isUnpaid).length, all: orders.length }),
+    [orders]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return orders
+      .filter((o) => inTab(o, tab))
       .filter((o) => fulfillment === 'All' || o.fulfillmentStatus === fulfillment)
       .filter((o) => payment === 'All' || o.paymentStatus === payment)
       .filter(
@@ -40,7 +58,7 @@ export default function AdminOrdersPage() {
             .some((v) => v!.toLowerCase().includes(q))
       )
       .sort((a, b) => (sort === 'total' ? b.total - a.total : sort === 'oldest' ? orderTime(a) - orderTime(b) : orderTime(b) - orderTime(a)));
-  }, [orders, query, fulfillment, payment, sort]);
+  }, [orders, query, fulfillment, payment, sort, tab]);
 
   const exportCsv = () =>
     downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}.csv`, [
@@ -77,6 +95,20 @@ export default function AdminOrdersPage() {
         }
       />
 
+      <div className={styles.tabBar} role="tablist" aria-label="Order status">
+        {ORDER_TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            className={`${styles.tabBtn} ${tab === id ? styles.tabBtnActive : ''}`}
+            onClick={() => setTab(id)}
+          >
+            {label} ({tabCounts[id]})
+          </button>
+        ))}
+      </div>
+
       <div className={styles.toolbar}>
         <label className={styles.search}>
           <Search size={15} color="#8e8880" />
@@ -105,7 +137,7 @@ export default function AdminOrdersPage() {
 
       <section className={styles.card}>
         {filtered.length === 0 ? (
-          <div className={styles.empty}>{orders.length ? 'No orders match these filters' : 'No orders yet'}</div>
+          <div className={styles.empty}>{!orders.length ? 'No orders yet' : tab === 'unpaid' && !tabCounts.unpaid ? 'No failed or pending orders' : 'No orders match these filters'}</div>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>

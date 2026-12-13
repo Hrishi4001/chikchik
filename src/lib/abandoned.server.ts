@@ -34,6 +34,8 @@ export interface AbandonedCart {
   recoveredOrderId?: string;
   recoveredAt?: string;
   reminderSentAt?: string;
+  /** Last time an admin opened a WhatsApp recovery message for this cart. */
+  contactedAt?: string;
 }
 
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : typeof v === 'number' ? String(v) : '');
