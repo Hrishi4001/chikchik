@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { IndianRupee, ShoppingBag, Truck, AlertTriangle, Plus, Database, Palette, X, ExternalLink, Download } from 'lucide-react';
+import { IndianRupee, ShoppingBag, Truck, AlertTriangle, Plus, Database, Palette, X, ExternalLink, Download, Users } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, BarList, ColumnChart, PageHeader, StatTile } from '@/components/admin/ui';
 import type { CustomDesignIdea } from '@/lib/customDesigns.server';
@@ -34,12 +34,39 @@ export default function AdminDashboard() {
   const { orders, products, loadSampleOrders, clearSampleOrders } = useStore();
   const [customDesigns, setCustomDesigns] = useState<CustomDesignIdea[] | null>(null);
   const [preview, setPreview] = useState<CustomDesignIdea | null>(null);
+  const [visitorSummary, setVisitorSummary] = useState<{
+    visitors: number;
+    prevVisitors: number;
+    views: number;
+    actions: number;
+  } | null>(null);
 
   useEffect(() => {
     fetch('/api/admin/custom-designs', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data: { ideas: CustomDesignIdea[] }) => setCustomDesigns(data.ideas))
       .catch(() => setCustomDesigns([]));
+    fetch('/api/admin/visitors?days=30', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data: { visits?: { t: number; vh: string }[]; events?: { t: number; type: string }[] }) => {
+        const now = Date.now();
+        const curStart = now - 30 * 86400000;
+        const prevStart = now - 60 * 86400000;
+        const visits = data.visits ?? [];
+        const events = data.events ?? [];
+        const curVisits = visits.filter((v) => v.t > curStart);
+        const prevVisits = visits.filter((v) => v.t > prevStart && v.t <= curStart);
+        const unique = (rows: { t: number; vh: string }[]) =>
+          new Set(rows.map((v) => `${new Date(v.t).toISOString().slice(0, 10)}|${v.vh}`)).size;
+        const actions = events.filter((e) => e.t > curStart && e.type !== 'page_leave').length;
+        setVisitorSummary({
+          visitors: unique(curVisits),
+          prevVisitors: unique(prevVisits),
+          views: curVisits.length,
+          actions,
+        });
+      })
+      .catch(() => setVisitorSummary(null));
   }, []);
 
   useEffect(() => {
@@ -105,6 +132,13 @@ export default function AdminDashboard() {
         <StatTile label="Orders" value={sales.length} delta={pctChange(sales.length, prevSales.length)} hint="vs previous 30d" icon={<ShoppingBag size={16} />} />
         <StatTile label="Avg. order value" value={inr(aov)} delta={pctChange(aov, prevAov)} hint="vs previous 30d" />
         <StatTile label="To fulfil" value={toFulfil.length} hint={`${failedPayments} failed payment${failedPayments === 1 ? '' : 's'} in 30d`} icon={<Truck size={16} />} />
+        <StatTile
+          label="Visitors (30d)"
+          value={visitorSummary ? visitorSummary.visitors.toLocaleString('en-IN') : '—'}
+          delta={visitorSummary ? pctChange(visitorSummary.visitors, visitorSummary.prevVisitors) : undefined}
+          hint={visitorSummary ? `${visitorSummary.views} views · ${visitorSummary.actions} actions` : 'Loading…'}
+          icon={<Users size={16} />}
+        />
         <StatTile
           label="Custom designs"
           value={customDesigns ? customDesigns.length : '—'}

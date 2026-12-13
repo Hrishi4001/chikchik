@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ImagePlus, Loader2, X } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
+import { trackBehavior } from '@/lib/behavior';
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -104,6 +105,7 @@ export default function CustomDesignSection() {
       }
 
       setSubmitted(true);
+      trackBehavior('custom_design_submit', { label: file.name.slice(0, 80) });
       showToast('Got your idea! I’ll take a look.', 'success');
     } catch {
       setError('Line dropped — try sending that again.');

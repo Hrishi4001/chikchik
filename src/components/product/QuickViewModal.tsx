@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import FlameIcon from '@/components/ui/FlameIcon';
 import { X, Truck, Scissors, ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { SizeOption, StitchingOption } from '@/lib/types';
+import { trackBehavior } from '@/lib/behavior';
 
 export default function QuickViewModal() {
   const { quickViewProduct, setQuickViewProduct, addToCart, formatPrice, checkPincode } = useStore();
@@ -15,6 +16,15 @@ export default function QuickViewModal() {
   const [selectedStitching, setSelectedStitching] = useState<StitchingOption | undefined>(undefined);
   const [pincodeInput, setPincodeInput] = useState('');
   const [pincodeResult, setPincodeResult] = useState<{ checked: boolean; serviceable: boolean; city?: string; days?: number } | null>(null);
+
+  useEffect(() => {
+    if (!quickViewProduct) return;
+    trackBehavior('quick_view', {
+      label: quickViewProduct.title,
+      value: quickViewProduct.price,
+      meta: { productId: quickViewProduct.id },
+    });
+  }, [quickViewProduct]);
 
   if (!quickViewProduct) return null;
 

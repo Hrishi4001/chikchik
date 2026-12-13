@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 import { getConsent, openCookiePreferences, saveConsent } from '@/lib/consent';
+import { trackBehavior } from '@/lib/behavior';
 import styles from './PhoneLeadPopup.module.css';
 
 const STORAGE_KEY = 'chikchik_phone_popup_v1';
@@ -136,6 +137,7 @@ export default function PhoneLeadPopup() {
         saveConsent({ analytics: true, marketing: true });
       }
       setSubmitted(true);
+      trackBehavior('phone_lead', { label: 'meme-popup', meta: { marketingOptIn: consent } });
       writeSavedState({ status: 'accepted' });
     } catch {
       setError('Network hiccup—try once more?');

@@ -6,6 +6,7 @@ import { Volume2, VolumeX, X, ShoppingBag, ExternalLink, Share2 } from 'lucide-r
 import { useStore } from '@/context/StoreContext';
 import type { Product } from '@/lib/types';
 import { cutoutFor } from '@/lib/cutouts';
+import { trackBehavior } from '@/lib/behavior';
 import styles from './SlotMachineModal.module.css';
 
 type OutcomeKind = 'idle' | 'jackpot' | 'miss';
@@ -192,6 +193,7 @@ function SlotMachineDialog({
   const spin = useCallback(() => {
     if (spinning || outOfSpins || pool.length === 0) return;
     if (!onConsumeSpin()) return;
+    trackBehavior('slot_spin', { label: '777 Slot Machine' });
 
     clearScheduled();
     const ctx = getAudioCtx();

@@ -1,6 +1,7 @@
 'use client';
 
 import type { CartItem, Order, Product } from '@/lib/types';
+import { trackBehavior } from '@/lib/behavior';
 
 export const GOOGLE_ADS_ID =
   process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() || 'AW-18631348420';
@@ -64,6 +65,11 @@ export function trackGoogleAdsPageView(path: string) {
 
 /** Fires view_item + retail dynamic remarketing parameters matching Merchant Center <g:id>. */
 export function trackViewItem(product: Product) {
+  trackBehavior('product_view', {
+    label: product.title,
+    value: product.price,
+    meta: { productId: product.id, category: product.categoryLabel || product.category },
+  });
   const gtag = getGtag();
   if (!gtag) return;
   gtag('event', 'view_item', {
@@ -90,9 +96,14 @@ export function trackViewItem(product: Product) {
 
 /** Fires add_to_cart + retail remarketing parameters. */
 export function trackAddToCart(product: Product, quantity: number, unitPrice: number) {
+  const value = Math.round(unitPrice * quantity * 100) / 100;
+  trackBehavior('add_to_cart', {
+    label: product.title,
+    value,
+    meta: { productId: product.id, quantity, unitPrice },
+  });
   const gtag = getGtag();
   if (!gtag) return;
-  const value = Math.round(unitPrice * quantity * 100) / 100;
   gtag('event', 'add_to_cart', {
     send_to: GOOGLE_ADS_ID,
     currency: 'INR',
@@ -118,6 +129,14 @@ export function trackAddToCart(product: Product, quantity: number, unitPrice: nu
 /** Fires begin_checkout when a shopper starts regular or Express checkout. */
 export function trackBeginCheckout(cart: CartItem[], total: number, coupon?: string) {
   if (!cart.length) return;
+  trackBehavior('begin_checkout', {
+    label: `${cart.length} item${cart.length === 1 ? '' : 's'}`,
+    value: Math.round(total * 100) / 100,
+    meta: {
+      items: cart.reduce((s, i) => s + i.quantity, 0),
+      ...(coupon ? { coupon } : {}),
+    },
+  });
   const gtag = getGtag();
   if (!gtag) return;
   const items = cart.map((item) => ({
@@ -189,8 +208,6 @@ const PURCHASE_DEDUPE_PREFIX = 'chikchik_gads_purchase_';
  */
 export function trackPurchaseConversion(order: Order) {
   if (typeof window === 'undefined' || !order || order.isSample) return;
-  const gtag = getGtag();
-  if (!gtag) return;
 
   const dedupeKey = `${PURCHASE_DEDUPE_PREFIX}${order.id}`;
   try {
@@ -200,13 +217,27 @@ export function trackPurchaseConversion(order: Order) {
     // Proceed even if storage is unavailable
   }
 
+  const transactionId = order.orderNumber || order.id;
+  const value = Math.round(Number(order.total || 0) * 100) / 100;
+
+  trackBehavior('purchase', {
+    label: transactionId,
+    value,
+    meta: {
+      items: (order.items || []).reduce((s, i) => s + i.quantity, 0),
+      paymentMethod: order.paymentMethod || 'Prepaid',
+      ...(order.promoCode ? { coupon: order.promoCode } : {}),
+    },
+  });
+
+  const gtag = getGtag();
+  if (!gtag) return;
+
   const userData = buildEnhancedUserData(order);
   if (userData) {
     gtag('set', 'user_data', userData);
   }
 
-  const transactionId = order.orderNumber || order.id;
-  const value = Math.round(Number(order.total || 0) * 100) / 100;
   const items = (order.items || []).map((item) => ({
     id: item.productId,
     google_business_vertical: 'retail',

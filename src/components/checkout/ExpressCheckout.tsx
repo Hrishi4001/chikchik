@@ -31,8 +31,10 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
   const router = useRouter();
   const { cart, promoCode, clearCart, recordOrder, commitOrderStock, setIsCartOpen } = useStore();
   const [config, setConfig] = useState<OneClickConfig | null>(null);
+  const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const needsPhone = config?.mode === 'cashfree';
 
   useEffect(() => {
     let live = true;
@@ -45,6 +47,10 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
   if (config?.oneClick === false) return <>{fallback}</>;
 
   const start = async () => {
+    if (needsPhone && phone.replace(/\D/g, '').length < 10) {
+      setError('Enter your 10-digit mobile number');
+      return;
+    }
     setBusy(true);
     setError(null);
     const cartTotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
@@ -53,6 +59,7 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
     let started: Awaited<ReturnType<typeof placeOneClickOrder>>;
     try {
       started = await placeOneClickOrder({
+        ...(needsPhone && { phone }),
         promoCode: promoCode || undefined,
         items: cart.map((item) => ({ productId: item.product.id, size: String(item.selectedSize), quantity: item.quantity }))
       });
@@ -103,6 +110,23 @@ export default function ExpressCheckout({ disabled, fallback }: { disabled?: boo
 
   return (
     <div>
+      {needsPhone && (
+        <input
+          type="tel"
+          inputMode="numeric"
+          autoComplete="tel-national"
+          placeholder="Mobile number"
+          aria-label="Mobile number for checkout"
+          value={phone}
+          maxLength={14}
+          onChange={(e) => {
+            setPhone(e.target.value.replace(/[^\d+ ]/g, ''));
+            if (error) setError(null);
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && !busy && !disabled && start()}
+          style={{ width: '100%', padding: '0.85rem', marginBottom: '0.6rem', border: '1px solid var(--border-color, #d9d3c9)', fontSize: '0.9rem', background: '#fff' }}
+        />
+      )}
       <button
         type="button"
         onClick={start}

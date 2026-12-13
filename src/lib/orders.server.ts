@@ -192,9 +192,12 @@ export async function startPayment(order: Order, origin?: string): Promise<{ ord
     });
     gateway = { mode, keyId: null, gatewayOrderId, amount, paymentSessionId: cf.payment_session_id, cashfreeEnv: getCashfreeEnv() };
   } else {
-    const oneClickPayload =
-      order.oneClick && mode === 'razorpay' ? buildRazorpayLineItems(order, amount, origin) : undefined;
-    const gw = await createGatewayOrder(amount, order.orderNumber, { order_id: order.id }, oneClickPayload);
+    const isRazorpayOneClick = Boolean(order.oneClick && mode === 'razorpay');
+    // Razorpay Magic Checkout adds shipping_fee dynamically from /api/magic/shipping-info,
+    // so send the discounted product subtotal as the base order amount to avoid double-charging shipping.
+    const razorpayAmount = isRazorpayOneClick ? Math.max(0, Math.round((order.subtotal - order.discount) * 100)) : amount;
+    const oneClickPayload = isRazorpayOneClick ? buildRazorpayLineItems(order, razorpayAmount, origin) : undefined;
+    const gw = await createGatewayOrder(razorpayAmount, order.orderNumber, { order_id: order.id }, oneClickPayload);
     gateway = { mode, keyId: mode === 'razorpay' ? process.env.RAZORPAY_KEY_ID ?? null : null, gatewayOrderId: gw.id, amount: gw.amount };
   }
 
@@ -252,11 +255,10 @@ export async function markPaymentFailed(order: Order, gatewayOrderId: string, re
 
 function buildRazorpayLineItems(
   order: Order,
-  totalPaise: number,
+  productTotalPaise: number,
   origin?: string
 ): { lineItems: RazorpayLineItem[]; lineItemsTotal: number } {
-  const shippingPaise = Math.round(order.shippingFee * 100);
-  const targetProductPaise = Math.max(0, totalPaise - shippingPaise);
+  const targetProductPaise = Math.max(0, productTotalPaise);
   const rawProductPaise = order.items.reduce((sum, i) => sum + Math.round(i.price * 100) * i.quantity, 0);
   const ratio = rawProductPaise > 0 ? targetProductPaise / rawProductPaise : 1;
 
@@ -280,7 +282,7 @@ function buildRazorpayLineItems(
     runningPaise += offerUnit * item.quantity;
   }
 
-  // Reconcile any rounding remainder so sum(offer_price * quantity) === totalPaise exactly.
+  // Reconcile any rounding remainder so sum(offer_price * quantity) === productTotalPaise exactly.
   const remainder = targetProductPaise - runningPaise;
   if (remainder !== 0 && lineItems.length > 0) {
     const first = lineItems[0];
@@ -292,18 +294,7 @@ function buildRazorpayLineItems(
     }
   }
 
-  if (shippingPaise > 0) {
-    lineItems.push({
-      sku: 'SHIPPING',
-      variant_id: 'STANDARD',
-      name: 'Insured Shipping',
-      price: shippingPaise,
-      offer_price: shippingPaise,
-      quantity: 1
-    });
-  }
-
-  return { lineItems, lineItemsTotal: totalPaise };
+  return { lineItems, lineItemsTotal: targetProductPaise };
 }
 
 /**
@@ -312,11 +303,13 @@ function buildRazorpayLineItems(
  */
 export async function placeOneClickOrder(raw: OneClickOrderInput, origin?: string): Promise<{ order: Order; gateway: GatewayStart }> {
   if (!isOneClickEnabled()) throw new OrderError('Express checkout is not available right now', 404);
+  const mode = getGatewayMode();
   const phone = normalisePhone(str(raw?.phone, 20));
-  if (phone && phone.length !== 10) throw new OrderError('Enter a 10-digit mobile number');
+  if (mode === 'cashfree' ? phone.length !== 10 : Boolean(phone) && phone.length !== 10) {
+    throw new OrderError('Enter a 10-digit mobile number');
+  }
   const promoCode = str(raw?.promoCode, 30).toUpperCase() || undefined;
   const { items, totals } = await priceCart(raw.items, promoCode, 'standard', phone);
-  const mode = getGatewayMode();
 
   const now = new Date();
   const order: Order = {

@@ -23,6 +23,7 @@ export async function GET(request: Request) {
     visits: db.visits
       .filter((v) => v.t > since)
       .map(({ vid, ...v }) => ({ ...v, returning: !!vid && firstSeen.get(vid)! < v.t - 30 * 60000 })),
+    events: db.events.filter((e) => e.t > since),
     consents: db.consents.filter((c) => c.t > since),
     leads: [...db.leads].sort((a, b) => b.t - a.t),
   });

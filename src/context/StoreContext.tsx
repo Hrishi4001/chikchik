@@ -6,6 +6,7 @@ import { INITIAL_PRODUCTS, INITIAL_ORDERS, PINCODE_DATABASE } from '@/lib/data';
 import { generateSampleOrders } from '@/lib/sampleOrders';
 import { PROMO_CODES, getCartRewards } from '@/lib/cartRewards';
 import { trackAddToCart } from '@/lib/googleAds';
+import { trackBehavior } from '@/lib/behavior';
 
 interface Toast {
   id: string;
@@ -223,8 +224,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const removeFromCart = (cartItemId: string) => {
+    const removed = storedCart.find((item) => item.id === cartItemId);
     const updated = storedCart.filter((item) => item.id !== cartItemId);
     saveCartToStorage(updated);
+    if (removed) {
+      trackBehavior('remove_from_cart', {
+        label: removed.product.title,
+        value: Math.round(removed.unitPrice * removed.quantity * 100) / 100,
+        meta: { productId: removed.product.id, quantity: removed.quantity },
+      });
+    }
     showToast('Took that one out of your bag', 'info');
   };
 
@@ -248,10 +257,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const clean = code.trim().toUpperCase();
     const promo = PROMO_CODES[clean];
     if (!promo) {
+      trackBehavior('promo_apply', { label: clean || '(empty)', meta: { valid: false } });
       showToast(`"${clean}" doesn’t work, friend—check the code`, 'error');
       return false;
     }
     setPromoCode(clean);
+    trackBehavior('promo_apply', { label: clean, meta: { valid: true } });
     showToast(promo.message, 'success');
     return true;
   };
@@ -269,12 +280,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const cartDiscount = promoDiscount + milestoneDiscount;
 
   const toggleWishlist = (productId: string) => {
+    const prod = products.find((p) => p.id === productId);
     let updated: string[];
     if (wishlist.includes(productId)) {
       updated = wishlist.filter((id) => id !== productId);
+      trackBehavior('wishlist_remove', { label: prod?.title || productId, meta: { productId } });
       showToast('Put it back on the shelf', 'info');
     } else {
       updated = [...wishlist, productId];
+      trackBehavior('wishlist_add', { label: prod?.title || productId, value: prod?.price, meta: { productId } });
       showToast('Kept aside in your saved picks!', 'success');
     }
     setWishlist(updated);

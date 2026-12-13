@@ -1,15 +1,37 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search, X, ArrowUpRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
+import { trackBehavior } from '@/lib/behavior';
 
 export default function SearchModal() {
   const { isSearchOpen, setIsSearchOpen, products, formatPrice } = useStore();
   const [searchQuery, setSearchQuery] = useState('');
   const pathname = usePathname();
+  const lastTrackedQuery = useRef('');
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const q = searchQuery.trim();
+    if (q.length < 2 || q.toLowerCase() === lastTrackedQuery.current) return;
+    const timer = window.setTimeout(() => {
+      const lower = q.toLowerCase();
+      const hits = products.filter(
+        (p) =>
+          p.title.toLowerCase().includes(lower) ||
+          p.subtitle.toLowerCase().includes(lower) ||
+          p.fabric.toLowerCase().includes(lower) ||
+          p.craft.toLowerCase().includes(lower) ||
+          p.color.toLowerCase().includes(lower)
+      ).length;
+      lastTrackedQuery.current = lower;
+      trackBehavior('search', { label: q, value: hits, meta: { results: hits } });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [isSearchOpen, searchQuery, products]);
 
   if (!isSearchOpen) return null;
 

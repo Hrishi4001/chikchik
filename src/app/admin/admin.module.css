@@ -972,3 +972,147 @@
   gap: 0.75rem;
   font-size: 0.84rem;
 }
+
+/* Visitor behavior funnel & session journey timeline */
+.funnelGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.funnelStep {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--a-border);
+  border-radius: 8px;
+  background: var(--a-bg);
+}
+
+.funnelStepLabel {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--a-muted);
+}
+
+.funnelStepCount {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--a-ink);
+  line-height: 1.15;
+}
+
+.funnelStepMeta {
+  font-size: 0.76rem;
+  color: var(--a-ink-2);
+}
+
+.funnelBar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--a-border);
+  overflow: hidden;
+  margin-top: 0.25rem;
+}
+
+.funnelBarFill {
+  height: 100%;
+  border-radius: 999px;
+  background: #FFC800;
+  transition: width 0.25s ease;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.sessionRow {
+  cursor: pointer;
+}
+
+.sessionRow:hover td {
+  background: var(--a-bg);
+}
+
+.sessionDetailCell {
+  background: var(--a-bg);
+  padding: 0.9rem 1.1rem !important;
+}
+
+.journeyList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-left: 2px solid var(--a-border);
+  padding-left: 0.95rem;
+  margin-left: 0.35rem;
+}
+
+.journeyItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  position: relative;
+}
+
+.journeyItem::before {
+  content: '';
+  position: absolute;
+  left: -1.27rem;
+  top: 0.42rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--a-muted);
+  border: 2px solid var(--a-bg);
+}
+
+.journeyItemAction::before {
+  background: #FFC800;
+}
+
+.journeyItemConversion::before {
+  background: var(--a-good);
+}
+
+.journeyTime {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.74rem;
+  color: var(--a-muted);
+  min-width: 4.5rem;
+}
+
+.tabBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.tabBtn {
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--a-border);
+  background: var(--a-surface);
+  color: var(--a-ink-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabBtn:hover {
+  border-color: var(--a-muted);
+}
+
+.tabBtnActive {
+  background: var(--a-brand);
+  border-color: var(--a-brand);
+  color: #fff;
+}

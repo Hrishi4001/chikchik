@@ -8,11 +8,33 @@ import { kvGet, kvSet } from './kv.server';
 const STORE = 'visitors';
 const RETENTION_DAYS = 180;
 const MAX_VISITS_PER_MONTH = 50000;
+const MAX_EVENTS_PER_MONTH = 100000;
+
+export const BEHAVIOR_EVENT_TYPES = [
+  'page_leave',
+  'product_view',
+  'quick_view',
+  'add_to_cart',
+  'remove_from_cart',
+  'wishlist_add',
+  'wishlist_remove',
+  'search',
+  'promo_apply',
+  'begin_checkout',
+  'purchase',
+  'slot_spin',
+  'custom_design_submit',
+  'phone_lead',
+] as const;
+
+export type BehaviorEventType = (typeof BEHAVIOR_EVENT_TYPES)[number];
 
 export interface Visit {
   t: number;
   /** Daily-rotating hash of IP + user agent; cannot be reversed or linked across days. */
   vh: string;
+  /** Per-tab session id (sessionStorage) for grouping a visitor's journey. */
+  sid?: string;
   /** Persistent visitor id, only present when analytics cookies were accepted. */
   vid?: string;
   path: string;
@@ -22,6 +44,20 @@ export interface Visit {
   device: string;
   browser?: string;
   referrer?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+}
+
+export interface BehaviorEvent {
+  t: number;
+  vh: string;
+  sid?: string;
+  type: BehaviorEventType;
+  path: string;
+  label?: string;
+  value?: number;
+  meta?: Record<string, string | number | boolean>;
 }
 
 export interface ConsentRecord {
@@ -48,17 +84,20 @@ export interface Lead {
 interface Db {
   salt: { day: string; value: string };
   visits: Visit[];
+  events: BehaviorEvent[];
   consents: ConsentRecord[];
   leads: Lead[];
 }
 
-const monthKey = (t: number) => `visits-${new Date(t).toISOString().slice(0, 7)}`;
+const monthStamp = (t: number) => new Date(t).toISOString().slice(0, 7);
+const visitMonthKey = (t: number) => `visits-${monthStamp(t)}`;
+const eventMonthKey = (t: number) => `events-${monthStamp(t)}`;
 
-function retainedMonths() {
-  const keys = new Set<string>();
-  for (let t = Date.now() - RETENTION_DAYS * 86400000; t <= Date.now() + 86400000; t += 15 * 86400000) keys.add(monthKey(t));
-  keys.add(monthKey(Date.now()));
-  return [...keys];
+function retainedMonthStamps() {
+  const stamps = new Set<string>();
+  for (let t = Date.now() - RETENTION_DAYS * 86400000; t <= Date.now() + 86400000; t += 15 * 86400000) stamps.add(monthStamp(t));
+  stamps.add(monthStamp(Date.now()));
+  return [...stamps];
 }
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -72,15 +111,18 @@ function serial<T>(fn: () => Promise<T>): Promise<T> {
 
 export async function readDb(): Promise<Db> {
   const cutoff = Date.now() - RETENTION_DAYS * 86400000;
-  const [salt, consents, leads, ...months] = await Promise.all([
+  const stamps = retainedMonthStamps();
+  const [salt, consents, leads, visitMonths, eventMonths] = await Promise.all([
     kvGet<Db['salt']>(STORE, 'salt'),
     kvGet<ConsentRecord[]>(STORE, 'consents'),
     kvGet<Lead[]>(STORE, 'leads'),
-    ...retainedMonths().map((k) => kvGet<Visit[]>(STORE, k))
+    Promise.all(stamps.map((s) => kvGet<Visit[]>(STORE, `visits-${s}`))),
+    Promise.all(stamps.map((s) => kvGet<BehaviorEvent[]>(STORE, `events-${s}`)))
   ]);
   return {
     salt: salt ?? { day: '', value: '' },
-    visits: months.flatMap((m) => m ?? []).filter((v) => v.t > cutoff).sort((a, b) => a.t - b.t),
+    visits: visitMonths.flatMap((m) => m ?? []).filter((v) => v.t > cutoff).sort((a, b) => a.t - b.t),
+    events: eventMonths.flatMap((m) => m ?? []).filter((e) => e.t > cutoff).sort((a, b) => a.t - b.t),
     consents: consents ?? [],
     leads: leads ?? []
   };
@@ -95,14 +137,29 @@ async function dailySalt() {
   return fresh.value;
 }
 
+async function computeVisitorHash(ip: string, ua: string) {
+  return createHash('sha256').update(`${await dailySalt()}|${ip}|${ua}`).digest('hex').slice(0, 16);
+}
+
 export function recordVisit(v: Omit<Visit, 'vh' | 't'> & { ip: string; ua: string }) {
   const { ip, ua, ...rest } = v;
   return serial(async () => {
-    const vh = createHash('sha256').update(`${await dailySalt()}|${ip}|${ua}`).digest('hex').slice(0, 16);
-    const key = monthKey(Date.now());
+    const vh = await computeVisitorHash(ip, ua);
+    const key = visitMonthKey(Date.now());
     const visits = (await kvGet<Visit[]>(STORE, key)) ?? [];
     visits.push({ ...rest, vh, t: Date.now() });
     await kvSet(STORE, key, visits.slice(-MAX_VISITS_PER_MONTH));
+  });
+}
+
+export function recordBehaviorEvent(e: Omit<BehaviorEvent, 'vh' | 't'> & { ip: string; ua: string }) {
+  const { ip, ua, ...rest } = e;
+  return serial(async () => {
+    const vh = await computeVisitorHash(ip, ua);
+    const key = eventMonthKey(Date.now());
+    const events = (await kvGet<BehaviorEvent[]>(STORE, key)) ?? [];
+    events.push({ ...rest, vh, t: Date.now() });
+    await kvSet(STORE, key, events.slice(-MAX_EVENTS_PER_MONTH));
   });
 }
 
@@ -138,14 +195,30 @@ export function deleteLead(id: string) {
   });
 }
 
-/** Location comes from CDN headers (Vercel / Cloudflare); unavailable on localhost. */
+/** Location comes from CDN headers (Netlify / Vercel / Cloudflare); unavailable on localhost. */
 export function geoFromHeaders(h: Headers) {
   const decode = (s: string | null) => (s ? decodeURIComponent(s) : undefined);
-  const country = h.get('x-vercel-ip-country') || h.get('cf-ipcountry') || '';
+  let nfCountry = '';
+  let nfRegion: string | undefined;
+  let nfCity: string | undefined;
+  const nfGeo = h.get('x-nf-geo');
+  if (nfGeo) {
+    try {
+      const parsed = JSON.parse(Buffer.from(nfGeo, 'base64').toString('utf8')) as {
+        country?: { code?: string };
+        subdivision?: { name?: string; code?: string };
+        city?: string;
+      };
+      nfCountry = parsed.country?.code || '';
+      nfRegion = parsed.subdivision?.name || parsed.subdivision?.code || undefined;
+      nfCity = parsed.city || undefined;
+    } catch {}
+  }
+  const country = nfCountry || h.get('x-country') || h.get('x-vercel-ip-country') || h.get('cf-ipcountry') || '';
   return {
     country: /^[A-Za-z]{2}$/.test(country) && country.toUpperCase() !== 'XX' ? country.toUpperCase() : 'Unknown',
-    region: decode(h.get('x-vercel-ip-country-region') || h.get('cf-region')),
-    city: decode(h.get('x-vercel-ip-city') || h.get('cf-ipcity')),
+    region: nfRegion || decode(h.get('x-vercel-ip-country-region') || h.get('cf-region')),
+    city: nfCity || decode(h.get('x-vercel-ip-city') || h.get('cf-ipcity')),
   };
 }
 
