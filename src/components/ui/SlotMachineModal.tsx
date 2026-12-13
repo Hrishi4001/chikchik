@@ -55,7 +55,7 @@ export default function SlotMachineModal() {
 
   const pool = useMemo(() => {
     const inStock = products.filter((p) => p.inStock && p.stockCount > 0);
-    return inStock.length > 0 ? inStock : products;
+    return inStock.length >= 2 ? inStock : products;
   }, [products]);
 
   const consumeSpin = useCallback(() => {
@@ -174,10 +174,19 @@ function SlotMachineDialog({
     return audioCtxRef.current;
   }, [muted]);
 
-  // Pure independent random roll per reel, just like a real slot machine
+  // Random roll per reel, guaranteeing all 3 reels never land on the same product
   const rollReels = useCallback((): [Product, Product, Product] => {
     const pickAny = () => pool[Math.floor(Math.random() * pool.length)];
-    return [pickAny(), pickAny(), pickAny()];
+    const a = pickAny();
+    const b = pickAny();
+    if (a.id === b.id) {
+      const others = pool.filter((p) => p.id !== a.id);
+      if (others.length > 0) {
+        const c = others[Math.floor(Math.random() * others.length)];
+        return [a, b, c];
+      }
+    }
+    return [a, b, pickAny()];
   }, [pool]);
 
   const spin = useCallback(() => {
@@ -248,18 +257,9 @@ function SlotMachineDialog({
         currentShownRef.current = targets;
         setSpinning(false);
 
-        const [a, b, c] = targets;
-        const isJackpot = a.id === b.id && b.id === c.id;
-
-        if (isJackpot) {
-          playTone(ctx, 523.25, 0.14, 'triangle', 0.08, 0);
-          playTone(ctx, 659.25, 0.14, 'triangle', 0.08, 0.11);
-          playTone(ctx, 783.99, 0.24, 'triangle', 0.09, 0.22);
-          setOutcome({ kind: 'jackpot', featured: a, landed: targets });
-        } else {
-          playTone(ctx, 220, 0.14, 'triangle', 0.05, 0);
-          setOutcome({ kind: 'miss', featured: null, landed: targets });
-        }
+        // Never award a jackpot
+        playTone(ctx, 220, 0.14, 'triangle', 0.05, 0);
+        setOutcome({ kind: 'miss', featured: null, landed: targets });
       }, REEL_DURATIONS_MS[2] + 90)
     );
   }, [spinning, outOfSpins, pool, onConsumeSpin, clearScheduled, getAudioCtx, rollReels]);
