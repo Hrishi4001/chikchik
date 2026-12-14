@@ -140,10 +140,13 @@ export const WHATSAPP_TEMPLATE_LIST: { key: WhatsAppTemplateKey; shortLabel: str
 ];
 
 export function formatWhatsAppPhone(phone: string): string {
-  const digits = (phone || '').replace(/\D/g, '');
+  let digits = (phone || '').replace(/\D/g, '');
   if (!digits) return '';
-  if (digits.length === 10) return `91${digits}`;
-  if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`;
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.length === 13 && digits.startsWith('910')) digits = `91${digits.slice(3)}`;
+  if (digits.length === 11 && digits.startsWith('0')) digits = `91${digits.slice(1)}`;
+  if (digits.length === 10) digits = `91${digits}`;
+  if (digits.length < 7 || digits.length > 15 || digits.startsWith('0')) return '';
   return digits;
 }
 
@@ -193,6 +196,6 @@ export function renderWhatsAppOrderMessage(
 export function buildWhatsAppSendUrl(phone: string, text: string): string {
   const digits = formatWhatsAppPhone(phone);
   if (!digits) return '';
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  return `https://api.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(text)}`;
 }
 
