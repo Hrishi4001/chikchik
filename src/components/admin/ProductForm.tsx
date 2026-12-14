@@ -213,7 +213,7 @@ export default function ProductForm({ product }: { product?: Product }) {
                 ['Bestseller', isBestseller, setIsBestseller]
               ].map(([label, checked, set]) => (
                 <label key={label as string} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', fontWeight: 400 }}>
-                  <input type="checkbox" checked={checked as boolean} onChange={(e) => (set as (v: boolean) => void)(e.target.checked)} style={{ accentColor: '#111111' }} />
+                  <input type="checkbox" checked={checked as boolean} onChange={(e) => (set as (v: boolean) => void)(e.target.checked)} style={{ accentColor: '#303030' }} />
                   {label as string}
                 </label>
               ))}

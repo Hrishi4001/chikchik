@@ -3,9 +3,16 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { Inter } from 'next/font/google';
 import { LayoutDashboard, ShoppingBag, Package, CreditCard, BarChart3, Users, ExternalLink, LogOut, Star, Palette, ShoppingCart } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import styles from './admin.module.css';
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-admin-inter'
+});
 
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -51,7 +58,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const toFulfil = orders.filter((o) => o.fulfillmentStatus === 'Processing' && (o.paymentStatus === 'Paid' || o.paymentMethod === 'COD')).length;
 
   if (isLogin) {
-    return <div className={`${styles.shell} ${styles.loginShell}`}>{children}</div>;
+    return <div className={`${inter.variable} ${styles.shell} ${styles.loginShell}`}>{children}</div>;
   }
 
   const logout = async () => {
@@ -64,7 +71,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const links = NAV.map(({ href, label, icon: Icon }) => (
     <Link key={href} href={href} className={`${styles.navLink} ${isActive(href) ? styles.navActive : ''}`} aria-current={isActive(href) ? 'page' : undefined}>
-      <Icon size={17} />
+      <Icon size={15} strokeWidth={1.75} />
       <span>{label}</span>
       {href === '/admin/orders' && toFulfil > 0 && <span className={styles.navBadge}>{toFulfil}</span>}
       {href === '/admin/custom-designs' && customDesignsCount > 0 && <span className={styles.navBadge}>{customDesignsCount}</span>}
@@ -72,20 +79,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   ));
 
   return (
-    <div className={styles.shell}>
+    <div className={`${inter.variable} ${styles.shell}`}>
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
-          <strong>Chikchik</strong>
-          <span>Admin</span>
+          <span className={styles.brandMark} aria-hidden="true">C</span>
+          <div>
+            <strong>Chikchik</strong>
+            <span>Admin</span>
+          </div>
         </div>
         <nav aria-label="Admin">{links}</nav>
         <div className={styles.sidebarFooter}>
           <Link href="/" className={styles.navLink}>
-            <ExternalLink size={16} />
+            <ExternalLink size={15} strokeWidth={1.75} />
             <span>View storefront</span>
           </Link>
           <button type="button" onClick={logout} className={styles.navLink} style={{ width: '100%', background: 'none', border: 'none', cursor: 'pointer', font: 'inherit' }}>
-            <LogOut size={16} />
+            <LogOut size={15} strokeWidth={1.75} />
             <span>Sign out</span>
           </button>
         </div>

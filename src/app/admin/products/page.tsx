@@ -64,7 +64,7 @@ export default function AdminProductsPage() {
 
       <div className={styles.toolbar}>
         <label className={styles.search}>
-          <Search size={15} color="#8e8880" />
+          <Search size={15} color="#616161" />
           <input placeholder="Search title, material, origin, variant" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search products" />
         </label>
         <select className={styles.select} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">

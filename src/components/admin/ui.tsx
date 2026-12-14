@@ -143,8 +143,8 @@ export function ColumnChart<T>({
       <svg height={height} role="img" aria-label={caption}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={padL} x2={width} y1={y(t)} y2={y(t)} stroke="#ece8df" strokeWidth={1} />
-            <text x={padL - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={11} fill="#8e8880">
+            <line x1={padL} x2={width} y1={y(t)} y2={y(t)} stroke="#ebebeb" strokeWidth={1} />
+            <text x={padL - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={11} fill="#616161">
               {formatAxis(t)}
             </text>
           </g>
@@ -154,9 +154,9 @@ export function ColumnChart<T>({
           const v = value(d);
           return (
             <g key={i}>
-              <path d={barPath(x, y(v), barW)} fill="#FFC800" opacity={hover === null || hover === i ? 1 : 0.45} />
+              <path d={barPath(x, y(v), barW)} fill="#007ace" opacity={hover === null || hover === i ? 1 : 0.45} />
               {i % labelEvery === 0 && (
-                <text x={x + barW / 2} y={height - 6} textAnchor="middle" fontSize={11} fill="#8e8880">
+                <text x={x + barW / 2} y={height - 6} textAnchor="middle" fontSize={11} fill="#616161">
                   {label(d)}
                 </text>
               )}
@@ -175,7 +175,7 @@ export function ColumnChart<T>({
             </g>
           );
         })}
-        <line x1={padL} x2={width} y1={padT + plotH} y2={padT + plotH} stroke="#cfc8ba" strokeWidth={1} />
+        <line x1={padL} x2={width} y1={padT + plotH} y2={padT + plotH} stroke="#d4d4d4" strokeWidth={1} />
       </svg>
       {hover !== null && data[hover] && (
         <div className={styles.tooltip} style={{ left: padL + hover * step + step / 2, top: y(value(data[hover])) }}>

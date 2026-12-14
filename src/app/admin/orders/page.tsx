@@ -111,7 +111,7 @@ export default function AdminOrdersPage() {
 
       <div className={styles.toolbar}>
         <label className={styles.search}>
-          <Search size={15} color="#8e8880" />
+          <Search size={15} color="#616161" />
           <input placeholder="Search order #, customer, email, phone, city" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search orders" />
         </label>
         <select className={styles.select} value={fulfillment} onChange={(e) => setFulfillment(e.target.value as typeof fulfillment)} aria-label="Fulfilment status">

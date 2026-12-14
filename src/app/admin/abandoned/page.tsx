@@ -177,7 +177,7 @@ export default function AdminAbandonedPage() {
 
       <div className={styles.toolbar}>
         <label className={styles.search}>
-          <Search size={15} color="#8e8880" />
+          <Search size={15} color="#616161" />
           <input placeholder="Search name, phone, email, city, product" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search abandoned carts" />
         </label>
       </div>

@@ -36,9 +36,12 @@ export default function AdminLoginPage() {
 
   return (
     <form onSubmit={submit} className={`${styles.card} ${styles.loginCard}`}>
-      <div className={styles.brand} style={{ marginBottom: '1rem' }}>
-        <strong>Chikchik</strong>
-        <span>Admin</span>
+      <div className={styles.brand} style={{ marginBottom: '1rem', paddingBottom: 0 }}>
+        <span className={styles.brandMark} aria-hidden="true">C</span>
+        <div>
+          <strong>Chikchik</strong>
+          <span>Admin</span>
+        </div>
       </div>
       <h1 className={styles.loginTitle}>
         <Lock size={18} /> Sign in
