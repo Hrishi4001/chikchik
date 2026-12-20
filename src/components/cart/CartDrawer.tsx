@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { X, Trash2, ArrowRight, ShieldCheck, Plus, Minus, CheckCircle2, Truck } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { computeTotals, getCartRewards } from '@/lib/cartRewards';
+import { STANDARD_SHIPPING_FEE, computeTotals, getCartRewards } from '@/lib/cartRewards';
 import ExpressCheckout from '@/components/checkout/ExpressCheckout';
 
 const MONEY_SHOWER_PIECES: Array<{
@@ -205,7 +205,7 @@ export default function CartDrawer() {
               )}
               <span>
                 {cartItemCount < 3 ? (
-                  <><strong>Free delivery</strong> on every order · Grab <strong>{3 - cartItemCount} more</strong> for <strong>10% off</strong></>
+                  <>Grab <strong>{3 - cartItemCount} more</strong> for <strong>10% off + FREE delivery</strong> (saves ₹{STANDARD_SHIPPING_FEE})</>
                 ) : (
                   <><strong>Done deal—10% off + FREE delivery</strong> on the house!</>
                 )}

@@ -13,7 +13,7 @@ import type { Product } from '@/lib/types';
 import { FAQ_GROUPS } from '@/lib/faq';
 import { usePreorderCounts } from '@/lib/usePreorderCounts';
 
-const MARQUEE_ITEMS = ['Solid metal—feel the weight', 'Boxed & ready to gift', 'Free delivery on every order · Take 3+: 10% off', 'Safe & easy checkout'];
+const MARQUEE_ITEMS = ['Solid metal—feel the weight', 'Boxed & ready to gift', 'Take 3+: 10% off + free delivery', 'Safe & easy checkout'];
 
 export default function HomePage() {
   const { products } = useStore();
@@ -25,8 +25,8 @@ export default function HomePage() {
   const totalClaimed = preorderCounts?.totalUnits ?? 0;
   const totalOrders = preorderCounts?.totalOrders ?? 0;
   const railSubtitle = totalClaimed > 0
-    ? `Pre-order only · Limited stock · Dispatches next week · ${totalClaimed} spots claimed (${totalOrders} ${totalOrders === 1 ? 'order' : 'orders'})`
-    : 'Pre-order only · Limited stock · Dispatches next week';
+    ? `Batch 01 Pre-order · Unlocks at 500 orders per design · ${totalClaimed} spots locked (${totalOrders} ${totalOrders === 1 ? 'order' : 'orders'})`
+    : 'Batch 01 Pre-order · Unlocks at 500 orders per design · Free swap or 100% refund';
 
   const productFaqs = FAQ_GROUPS.find((g) => g.heading === 'Products & Gifting')?.items.slice(0, 3) ?? [];
 

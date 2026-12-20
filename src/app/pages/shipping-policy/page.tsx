@@ -19,8 +19,8 @@ export default function ShippingPolicyPage() {
           heading: 'Shipping Charges',
           body: (
             <ul>
-              <li><strong>Standard Insured Delivery:</strong> <strong>Free</strong> on all orders across India.</li>
-              <li><strong>Bundle Offer:</strong> Buy {LEGAL.bundleDiscountMinQty} or more lighters to get <strong>{LEGAL.bundleDiscountPct}% off</strong> your order.</li>
+              <li><strong>Standard Insured Delivery:</strong> <strong>₹{LEGAL.standardShippingFee}</strong> per order across India.</li>
+              <li><strong>Bundle Offer:</strong> Buy {LEGAL.bundleDiscountMinQty} or more lighters to get <strong>{LEGAL.bundleDiscountPct}% off + free delivery</strong> on your order.</li>
               <li>All prices on our website are inclusive of applicable taxes.</li>
             </ul>
           ),

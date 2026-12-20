@@ -122,7 +122,9 @@ function ProductView({ product }: { product: Product }) {
   const editionSize = product.editionSize ?? 500;
   const claimedUnits = productPreorder?.units ?? 0;
   const claimedPct = Math.min(100, Math.round((claimedUnits / editionSize) * 100));
-  const shipWindow = product.preorderShipWindow || 'Dispatches next week';
+  const shipWindow = product.preorderShipWindow || 'Batch 01 unlocks at 500 orders';
+  const remainingUnits = Math.max(0, editionSize - claimedUnits);
+  const isBatchLocked = claimedUnits >= editionSize;
   // Single pack size: show it as a fact instead of a picker
   const isFreeSize = product.sizes.length <= 1;
   const savings = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice - product.price : 0;
@@ -380,7 +382,7 @@ function ProductView({ product }: { product: Product }) {
             )}
           </div>
 
-          <p className="pdp-tax">Taxes included. Free delivery on every order · Take 3+, get 10% off.</p>
+          <p className="pdp-tax">Taxes included. ₹{LEGAL.standardShippingFee} delivery per order · Take {LEGAL.bundleDiscountMinQty}+, get {LEGAL.bundleDiscountPct}% off + free delivery.</p>
 
           <p className="pdp-included-note">
             <Droplet size={15} strokeWidth={2} aria-hidden="true" />
@@ -433,7 +435,9 @@ function ProductView({ product }: { product: Product }) {
           {isPreorder && (
             <div className="pdp-preorder-box" aria-live="polite">
               <div className="pdp-preorder-head">
-                <span className="pdp-preorder-pill">Pre-order · Limited stock</span>
+                <span className="pdp-preorder-pill">
+                  {isBatchLocked ? 'Batch locked · In production' : 'Batch 01 Pre-order'}
+                </span>
                 <span className="pdp-preorder-window">{shipWindow}</span>
               </div>
               <div className="pdp-preorder-bar" role="progressbar" aria-valuenow={claimedUnits} aria-valuemin={0} aria-valuemax={editionSize}>
@@ -441,13 +445,18 @@ function ProductView({ product }: { product: Product }) {
               </div>
               <div className="pdp-preorder-stats">
                 <span>
-                  {claimedUnits > 0 ? (
-                    <><strong>{claimedUnits}</strong> ordered · Limited stocks left</>
+                  {isBatchLocked ? (
+                    <><strong>{claimedUnits}</strong>/{editionSize} locked — heading to production</>
+                  ) : claimedUnits > 0 ? (
+                    <><strong>{claimedUnits}</strong>/{editionSize} locked · <strong>{remainingUnits}</strong> left to ship</>
                   ) : (
-                    'Limited stocks left'
+                    <>Goal: <strong>{editionSize}</strong> orders to unlock production</>
                   )}
                 </span>
               </div>
+              <p className="pdp-preorder-note" style={{ margin: '0.45rem 0 0', fontSize: '0.78rem', opacity: 0.78, lineHeight: 1.4 }}>
+                Free swap or 100% refund if this design doesn&apos;t hit {editionSize}. Mixed pre-orders ship together once all selected pieces unlock.
+              </p>
             </div>
           )}
 
@@ -530,7 +539,7 @@ function ProductView({ product }: { product: Product }) {
                     <CheckCircle2 size={14} />
                     <span>
                       Reaches <strong>{[pincodeResult.city, pincodeResult.state].filter(Boolean).join(', ') || pincodeResult.pincode}</strong> by{' '}
-                      <strong>{deliveryDate((pincodeResult.days ?? 4) + 1)}</strong> (Free delivery{pincodeResult.isOda ? ' · Extended area' : ''})
+                      <strong>{deliveryDate((pincodeResult.days ?? 4) + 1)}</strong> (₹{LEGAL.standardShippingFee} delivery · Free on {LEGAL.freeShippingMinQty}+{pincodeResult.isOda ? ' · Extended area' : ''})
                     </span>
                   </p>
                 </div>
@@ -557,7 +566,7 @@ function ProductView({ product }: { product: Product }) {
           </ul>
 
           <p className="pdp-policy-links">
-            Free standard delivery · Take 3+, get 10% off (<Link href="/pages/shipping-policy">Shipping Policy</Link>) · {LEGAL.returnWindowDays}-day returns on unused pieces (<Link href="/pages/return-exchange-policy">Return Policy</Link>).
+            ₹{LEGAL.standardShippingFee} delivery · Free + {LEGAL.bundleDiscountPct}% off on {LEGAL.bundleDiscountMinQty}+ (<Link href="/pages/shipping-policy">Shipping Policy</Link>) · {LEGAL.returnWindowDays}-day returns on unused pieces (<Link href="/pages/return-exchange-policy">Return Policy</Link>).
           </p>
 
           <div className="pdp-accordions">
@@ -600,11 +609,11 @@ function ProductView({ product }: { product: Product }) {
               <>
                 {isPreorder ? (
                   <p>
-                    <strong>Pre-order only · Limited stock:</strong> <strong>{shipWindow}</strong> via Delhivery with free standard shipping across India—plus 10% off when you reserve 3+. <Link href="/pages/shipping-policy">Shipping policy</Link>
+                    <strong>Pre-order only · Limited stock:</strong> <strong>{shipWindow}</strong> via Delhivery (₹{LEGAL.standardShippingFee} delivery per order)—get {LEGAL.bundleDiscountPct}% off + free delivery when you reserve {LEGAL.bundleDiscountMinQty}+. <Link href="/pages/shipping-policy">Shipping policy</Link>
                   </p>
                 ) : (
                   <p>
-                    <strong>Leaves my desk in 1–3 working days</strong> via Delhivery and reaches you in 3–7 working days anywhere in India. Standard shipping is free on all orders—plus 10% off when you take 3+. <Link href="/pages/shipping-policy">Shipping policy</Link>
+                    <strong>Leaves my desk in 1–3 working days</strong> via Delhivery and reaches you in 3–7 working days anywhere in India. Standard delivery is ₹{LEGAL.standardShippingFee} per order—get {LEGAL.bundleDiscountPct}% off + free delivery when you take {LEGAL.bundleDiscountMinQty}+. <Link href="/pages/shipping-policy">Shipping policy</Link>
                   </p>
                 )}
                 <p>

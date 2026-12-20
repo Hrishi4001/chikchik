@@ -7,10 +7,10 @@ export interface CartMilestone {
 }
 
 export const CART_MILESTONES: CartMilestone[] = [
-  { minQuantity: 3, label: '10% Off', perk: '10% off', discountPct: 0.1, freeShipping: true }
+  { minQuantity: 3, label: '10% Off + Free Delivery', perk: '10% off + free delivery', discountPct: 0.1, freeShipping: true }
 ];
 
-export const STANDARD_SHIPPING_FEE = 0;
+export const STANDARD_SHIPPING_FEE = 60;
 
 export const PROMO_CODES: Record<string, { pct: number; message: string; firstOrderOnly?: boolean }> = {
   CHIKCHIK10: { pct: 0.1, message: 'Promo code applied: 10% off' },
@@ -22,13 +22,14 @@ export function getCartRewards(subtotal: number, itemCount: number) {
   const unlocked = [...CART_MILESTONES].reverse().find((m) => itemCount >= m.minQuantity);
   const next = CART_MILESTONES.find((m) => itemCount < m.minQuantity);
   const discountPct = unlocked?.discountPct ?? 0;
+  const freeShipping = unlocked?.freeShipping ?? false;
   return {
     unlocked,
     next,
     remainingForNext: next ? next.minQuantity - itemCount : 0,
     discountPct,
     discount: Math.round(subtotal * discountPct),
-    freeShipping: true
+    freeShipping
   };
 }
 
@@ -37,7 +38,7 @@ export function computeTotals(subtotal: number, itemCount: number, promoCode: st
   const rewards = getCartRewards(subtotal, itemCount);
   const promoDiscount = Math.round(subtotal * (PROMO_CODES[promoCode || '']?.pct ?? 0));
   const milestoneDiscount = rewards.discount;
-  const shippingFee = STANDARD_SHIPPING_FEE;
+  const shippingFee = itemCount <= 0 || rewards.freeShipping ? 0 : STANDARD_SHIPPING_FEE;
   const discount = promoDiscount + milestoneDiscount;
   return {
     subtotal,
@@ -46,7 +47,7 @@ export function computeTotals(subtotal: number, itemCount: number, promoCode: st
     discountPct: rewards.discountPct,
     discount,
     shippingFee,
-    freeShipping: true,
+    freeShipping: rewards.freeShipping,
     total: Math.max(0, subtotal - discount + shippingFee)
   };
 }

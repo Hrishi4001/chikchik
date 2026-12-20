@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
+import { STANDARD_SHIPPING_FEE, computeTotals } from '@/lib/cartRewards';
 import { findOrderByGatewayId, listOrders } from '@/lib/orders.server';
 import { checkDelhiveryServiceability } from '@/lib/shipping/delhivery.server';
 
@@ -58,7 +58,10 @@ export async function POST(request: Request) {
     order = orders.find((o) => o.orderNumber === receipt || o.id === receipt);
   }
 
-  const standardFeePaise = STANDARD_SHIPPING_FEE * 100;
+  const itemCount = order ? order.items.reduce((sum, i) => sum + i.quantity, 0) : 0;
+  const orderTotals = order ? computeTotals(order.subtotal, itemCount, order.promoCode, 'standard') : null;
+  const standardFeeInr = orderTotals ? orderTotals.shippingFee : STANDARD_SHIPPING_FEE;
+  const standardFeePaise = standardFeeInr * 100;
   const codFeePaise = getCodFeePaise();
 
   const addresses = await Promise.all(
@@ -122,7 +125,10 @@ export async function POST(request: Request) {
           {
             id: 'standard',
             name: 'Standard Delivery',
-            description: `Free shipping · Delivery in ${stdDays} days`,
+            description:
+              standardFeeInr === 0
+                ? `Free shipping · Delivery in ${stdDays} days`
+                : `₹${standardFeeInr} delivery · Delivery in ${stdDays} days`,
             serviceable: true,
             shipping_fee: standardFeePaise,
             cod: codAvailable,

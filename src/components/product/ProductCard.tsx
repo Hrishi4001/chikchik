@@ -117,7 +117,11 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               <span style={{ width: `${claimedUnits > 0 ? Math.max(2, claimedPct) : 0}%` }} />
             </div>
             <span className="product-card-preorder-meta">
-              {claimedUnits > 0 ? `${claimedUnits} ordered · Limited stocks left` : 'Limited stocks left'}
+              {claimedUnits >= editionSize
+                ? `Batch locked · ${claimedUnits}/${editionSize}`
+                : claimedUnits > 0
+                  ? `${claimedUnits}/${editionSize} locked · ${Math.max(0, editionSize - claimedUnits)} left`
+                  : `Goal: ${editionSize} to unlock`}
             </span>
           </div>
         )}
