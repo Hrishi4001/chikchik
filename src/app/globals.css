@@ -4818,6 +4818,42 @@ html { scroll-behavior: smooth; }
   color: #3F3F46;
 }
 
+.product-card-included {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.1rem 0 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #18181B;
+}
+
+.product-card-included svg {
+  color: #EA5B29;
+  flex-shrink: 0;
+}
+
+.pdp-included-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.65rem 0 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #E5E0D5;
+  border-radius: 8px;
+  background: #FAF8F3;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #18181B;
+  width: fit-content;
+}
+
+.pdp-included-note svg {
+  color: #EA5B29;
+  flex-shrink: 0;
+}
+
 /* Pre-order progress (500 pcs per edition) */
 .product-card-preorder {
   display: flex;

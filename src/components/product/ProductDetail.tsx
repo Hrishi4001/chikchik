@@ -17,7 +17,8 @@ import {
   CheckCircle2,
   AlarmClock,
   MapPin,
-  Loader2
+  Loader2,
+  Droplet
 } from 'lucide-react';
 import FlameIcon from '@/components/ui/FlameIcon';
 import { useStore } from '@/context/StoreContext';
@@ -381,6 +382,11 @@ function ProductView({ product }: { product: Product }) {
 
           <p className="pdp-tax">Taxes included. Free delivery on every order · Take 3+, get 10% off.</p>
 
+          <p className="pdp-included-note">
+            <Droplet size={15} strokeWidth={2} aria-hidden="true" />
+            <span><strong>Included in the package:</strong> 5 ml liquid bottle</span>
+          </p>
+
           {allReviews.length > 0 && (
             <button
               type="button"
@@ -568,7 +574,7 @@ function ProductView({ product }: { product: Product }) {
                   <div><dt>Material &amp; finish</dt><dd>{product.fabric}</dd></div>
                   <div><dt>Artwork / print</dt><dd>{product.craft}</dd></div>
                   <div><dt>Colour</dt><dd>{product.color}</dd></div>
-                  <div><dt>In the box</dt><dd>1 × Lighter, Gift Box</dd></div>
+                  <div><dt>In the box</dt><dd>1 × Lighter, 1 × 5 ml Liquid Bottle, Gift Box</dd></div>
                   {!isFreeSize && <div><dt>Option</dt><dd>{product.sizes.join(', ')}</dd></div>}
                 </dl>
                 {product.craftsmanshipDetails.length > 0 && (

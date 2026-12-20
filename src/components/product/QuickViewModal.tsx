@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import FlameIcon from '@/components/ui/FlameIcon';
-import { X, Truck, Scissors, ArrowRight } from 'lucide-react';
+import { X, Truck, Scissors, ArrowRight, Droplet } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { SizeOption, StitchingOption } from '@/lib/types';
 import { trackBehavior } from '@/lib/behavior';
@@ -132,6 +132,11 @@ export default function QuickViewModal() {
 
             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: '0.4rem', lineHeight: 1.5 }}>
               {quickViewProduct.subtitle}
+            </p>
+
+            <p className="pdp-included-note" style={{ marginTop: '0.65rem' }}>
+              <Droplet size={14} strokeWidth={2} aria-hidden="true" />
+              <span><strong>Included in the package:</strong> 5 ml liquid bottle</span>
             </p>
 
             {/* Price */}

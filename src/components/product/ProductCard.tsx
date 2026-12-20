@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Heart, Plus } from 'lucide-react';
+import { Heart, Plus, Droplet } from 'lucide-react';
 import FlameIcon from '@/components/ui/FlameIcon';
 import { Product } from '@/lib/types';
 import { useStore } from '@/context/StoreContext';
@@ -105,6 +105,11 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         {product.tagline && (
           <p className="product-card-tagline">{product.tagline}</p>
         )}
+
+        <p className="product-card-included">
+          <Droplet size={12} strokeWidth={2.2} aria-hidden="true" />
+          <span>5 ml liquid bottle in package</span>
+        </p>
 
         {isPreorder && (
           <div className="product-card-preorder" aria-label={`${claimedUnits} of ${editionSize} claimed`}>
