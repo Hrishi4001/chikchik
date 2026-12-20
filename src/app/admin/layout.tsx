@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, ShoppingBag, Package, CreditCard, BarChart3, Users, ExternalLink, LogOut, Star, Palette, ShoppingCart, Layers } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { DateRangeFilter, DateRangeProvider } from '@/components/admin/DateRangeFilter';
+import AdminPwa, { unregisterAdminPwa } from '@/components/admin/AdminPwa';
 import styles from './admin.module.css';
 
 const NAV = [
@@ -57,6 +58,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   const logout = async () => {
+    await unregisterAdminPwa();
     await fetch('/api/admin/logout', { method: 'POST' });
     router.replace('/admin/login');
     router.refresh();
@@ -99,12 +101,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </div>
       </aside>
+      <header className={styles.mobileHeader}>
+        <div className={styles.brand}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/admin-pwa/icon-192.png" alt="" className={styles.brandLogo} width={24} height={24} />
+          <div>
+            <strong>Chikchik</strong>
+            <span>Admin</span>
+          </div>
+        </div>
+        <div className={styles.mobileHeaderActions}>
+          <Link href="/" className={styles.mobileIconBtn} aria-label="View storefront" title="View storefront">
+            <ExternalLink size={16} strokeWidth={1.75} />
+          </Link>
+          <button type="button" onClick={logout} className={styles.mobileIconBtn} aria-label="Sign out" title="Sign out">
+            <LogOut size={16} strokeWidth={1.75} />
+          </button>
+        </div>
+      </header>
       <nav className={styles.mobileNav} aria-label="Admin">
         {links}
       </nav>
       <main className={styles.main}>
         {hydrated ? (
           <DateRangeProvider>
+            <AdminPwa />
             {!isDetailRoute && (
               <div className={styles.globalFilterBar}>
                 <span className={styles.globalFilterLabel}>Date range</span>

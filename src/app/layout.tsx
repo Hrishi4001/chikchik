@@ -39,6 +39,7 @@ const SITE_DESCRIPTION = 'Aao dekho—solid metal windproof flip-top flint light
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export const metadata: Metadata = {
