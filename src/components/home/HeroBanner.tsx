@@ -12,14 +12,15 @@ interface FeaturedLighter {
   tagline: string;
   price: number;
   cutout: string;
-  /** Horizontal lid/body seam position as % from top of cutout image. */
-  seamPct: number;
-  /** Left hinge pin pivot X coordinate as % from left of cutout image. */
-  hingeXPct: number;
-  /** Lighter metal body left edge as % of cutout image width. */
-  bodyLeftPct: number;
-  /** Lighter metal body width as % of cutout image width. */
-  bodyWidthPct: number;
+  litCutout: string;
+  /** Position & width of the real open-lighter photo relative to the closed lighter box (%). */
+  litLeftPct: number;
+  litBottomPct: number;
+  litWidthPct: number;
+  /** Flame horizontal center, bottom edge (tucked inside chimney rim), and width (%). */
+  flameLeftPct: number;
+  flameBottomPct: number;
+  flameWidthPct: number;
   backdrop: string;
   rayColor: string;
   badgeBg: string;
@@ -27,7 +28,6 @@ interface FeaturedLighter {
 }
 
 const FLAME_SRC = '/images/claw/flame.png?v=1';
-const INSERT_SRC = '/images/claw/insert.png?v=3';
 
 const FEATURED_LIGHTERS: FeaturedLighter[] = [
   {
@@ -38,10 +38,13 @@ const FEATURED_LIGHTERS: FeaturedLighter[] = [
     tagline: 'Delux quality flip-top flint',
     price: 399,
     cutout: '/images/claw/king-deluxe-jet.png?v=2',
-    seamPct: 39.83,
-    hingeXPct: 1.2,
-    bodyLeftPct: 3.59,
-    bodyWidthPct: 95.69,
+    litCutout: '/images/claw/king-deluxe-jet-lit.png?v=1',
+    litLeftPct: -62.05,
+    litBottomPct: -0.55,
+    litWidthPct: 163.46,
+    flameLeftPct: 50.29,
+    flameBottomPct: 95.8,
+    flameWidthPct: 16.0,
     backdrop: '#1C94B8',
     rayColor: '#FFE14D',
     badgeBg: '#FFE14D',
@@ -55,10 +58,13 @@ const FEATURED_LIGHTERS: FeaturedLighter[] = [
     tagline: 'Horn OK Please flip-top metal',
     price: 399,
     cutout: '/images/claw/407-lorry-flip-top.png?v=2',
-    seamPct: 39.5,
-    hingeXPct: 1.19,
-    bodyLeftPct: 3.82,
-    bodyWidthPct: 95.7,
+    litCutout: '/images/claw/407-lorry-flip-top-lit.png?v=1',
+    litLeftPct: -40.45,
+    litBottomPct: -0.62,
+    litWidthPct: 141.06,
+    flameLeftPct: 50.87,
+    flameBottomPct: 86.0,
+    flameWidthPct: 15.5,
     backdrop: '#1A7F4B',
     rayColor: '#FFB703',
     badgeBg: '#EA5B29',
@@ -72,10 +78,13 @@ const FEATURED_LIGHTERS: FeaturedLighter[] = [
     tagline: 'Third-eye crimson flip-top',
     price: 399,
     cutout: '/images/claw/lucifer-flip-top.png?v=2',
-    seamPct: 39.55,
-    hingeXPct: 1.33,
-    bodyLeftPct: 3.71,
-    bodyWidthPct: 94.96,
+    litCutout: '/images/claw/lucifer-flip-top-lit.png?v=1',
+    litLeftPct: -39.05,
+    litBottomPct: -0.76,
+    litWidthPct: 139.07,
+    flameLeftPct: 50.79,
+    flameBottomPct: 85.2,
+    flameWidthPct: 15.0,
     backdrop: '#2340FF',
     rayColor: '#F2311B',
     badgeBg: '#FFE14D',
@@ -89,10 +98,13 @@ const FEATURED_LIGHTERS: FeaturedLighter[] = [
     tagline: 'Heavy-metal masked flip-top',
     price: 399,
     cutout: '/images/claw/mexican-wrestler-flip-top.png?v=2',
-    seamPct: 39.41,
-    hingeXPct: 1.87,
-    bodyLeftPct: 4.0,
-    bodyWidthPct: 94.4,
+    litCutout: '/images/claw/mexican-wrestler-flip-top-lit.png?v=1',
+    litLeftPct: -37.98,
+    litBottomPct: -0.19,
+    litWidthPct: 138.25,
+    flameLeftPct: 51.87,
+    flameBottomPct: 84.9,
+    flameWidthPct: 14.8,
     backdrop: '#182436',
     rayColor: '#24B48E',
     badgeBg: '#F2311B',
@@ -112,11 +124,12 @@ export default function HeroBanner() {
     setLoadedMap((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
   }, []);
 
-  // Preload all closed lighter images, shared steel insert, and flame
+  // Preload all closed lighter images, real open/lit photos, and flame
   useEffect(() => {
-    const urls = new Set<string>([FLAME_SRC, INSERT_SRC]);
+    const urls = new Set<string>([FLAME_SRC]);
     FEATURED_LIGHTERS.forEach((item) => {
       urls.add(item.cutout);
+      urls.add(item.litCutout);
     });
     const imgs: HTMLImageElement[] = [];
     urls.forEach((url) => {
@@ -140,9 +153,9 @@ export default function HeroBanner() {
   const matchedProduct = products.find((p) => p.slug === current.slug);
   const displayPrice = matchedProduct ? formatPrice(matchedProduct.price) : `₹${current.price}`;
 
-  const isInsertReady = Boolean(loadedMap[INSERT_SRC]);
+  const isLitReady = Boolean(loadedMap[current.litCutout]);
   const isFlameReady = Boolean(loadedMap[FLAME_SRC]);
-  const showLit = isLit && isInsertReady;
+  const showLit = isLit && isLitReady;
   const showFlame = showLit && isFlameReady;
 
   // Catch already-cached active image
@@ -177,15 +190,6 @@ export default function HeroBanner() {
 
   const handleStageLeave = () => setTilt({ x: 0, y: 0 });
 
-  // Fit insert.png (313x153) so its steel base plate (x=18..312, width=294px) fills 97% of body opening flush
-  const plateLeftPct = current.bodyLeftPct + current.bodyWidthPct * 0.015;
-  const plateWidthPct = current.bodyWidthPct * 0.97;
-  const insertWidthPct = plateWidthPct * (313 / 294);
-  const insertLeftPct = plateLeftPct - insertWidthPct * (18 / 313);
-  // Chimney opening center sits at x=49.36% of insert.png
-  const flameCenterPct = insertLeftPct + insertWidthPct * 0.4936;
-  const flameWidthPct = plateWidthPct * 0.24;
-
   return (
     <section
       className="matchbox-hero"
@@ -219,61 +223,43 @@ export default function HeroBanner() {
             key={current.slug}
             className={`matchbox-lighter-frame ${showLit ? 'is-open' : ''}`}
           >
-            {/* Flame behind chimney lip, rises straight out of the insert */}
+            {/* Flame tucked behind the real steel chimney opening */}
             <img
               src={FLAME_SRC}
               alt=""
               aria-hidden="true"
               className={`matchbox-lighter-flame ${showFlame ? 'is-visible' : ''}`}
               style={{
-                left: `${flameCenterPct}%`,
-                bottom: `${100 - current.seamPct + 27.3}%`,
-                width: `${flameWidthPct}%`,
+                left: `${current.flameLeftPct}%`,
+                bottom: `${current.flameBottomPct}%`,
+                width: `${current.flameWidthPct}%`,
               }}
               draggable={false}
             />
 
-            {/* Shared steel insert (chimney, cam, flint wheel) tucked behind body seam */}
-            <img
-              src={INSERT_SRC}
-              alt=""
-              aria-hidden="true"
-              className={`matchbox-lighter-insert ${showLit ? 'is-visible' : ''}`}
-              style={{
-                left: `${insertLeftPct}%`,
-                bottom: `${100 - current.seamPct - 1.2}%`,
-                width: `${insertWidthPct}%`,
-              }}
-              draggable={false}
-            />
-
-            {/* Body: exact lower pixels from the closed lighter — never moves or morphs */}
+            {/* Closed lighter (sets the exact frame footprint & shows when lid is shut) */}
             <img
               ref={lighterImgRef}
               src={current.cutout}
               alt={`${current.title} — ${current.tagline}`}
-              className="matchbox-lighter-img matchbox-lighter-body"
+              className={`matchbox-lighter-img matchbox-lighter-closed ${showLit ? 'is-hidden' : ''}`}
               width={360}
               height={520}
-              style={{
-                clipPath: `inset(${current.seamPct}% 0 0 0)`,
-              }}
               fetchPriority="high"
               onLoad={() => markLoaded(current.cutout)}
               draggable={false}
             />
 
-            {/* Lid: exact upper pixels from the closed lighter — rotates on the hinge pin */}
+            {/* Real photographed open lighter (seamless 3D lid, hinge, cam, chimney & wheel) */}
             <img
-              src={current.cutout}
+              src={current.litCutout}
               alt=""
               aria-hidden="true"
-              className="matchbox-lighter-img matchbox-lighter-lid"
-              width={360}
-              height={520}
+              className={`matchbox-lighter-lit ${showLit ? 'is-visible' : ''}`}
               style={{
-                clipPath: `inset(0 0 ${100 - current.seamPct - 0.18}% 0)`,
-                transformOrigin: `${current.hingeXPct}% ${current.seamPct}%`,
+                left: `${current.litLeftPct}%`,
+                bottom: `${current.litBottomPct}%`,
+                width: `${current.litWidthPct}%`,
               }}
               draggable={false}
             />
