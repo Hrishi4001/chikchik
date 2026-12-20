@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, ShoppingBag, Package, CreditCard, BarChart3, Users, ExternalLink, LogOut, Star, Palette, ShoppingCart, Layers } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
+import { DateRangeFilter, DateRangeProvider } from '@/components/admin/DateRangeFilter';
 import styles from './admin.module.css';
 
 const NAV = [
@@ -72,6 +73,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     </Link>
   ));
 
+  const isDetailRoute =
+    /^\/admin\/orders\/[^/]+/.test(pathname) ||
+    /^\/admin\/products\/[^/]+/.test(pathname);
+
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
@@ -97,7 +102,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <nav className={styles.mobileNav} aria-label="Admin">
         {links}
       </nav>
-      <main className={styles.main}>{hydrated ? children : <div className={styles.empty}>Loading…</div>}</main>
+      <main className={styles.main}>
+        {hydrated ? (
+          <DateRangeProvider>
+            {!isDetailRoute && (
+              <div className={styles.globalFilterBar}>
+                <span className={styles.globalFilterLabel}>Date range</span>
+                <DateRangeFilter />
+              </div>
+            )}
+            {children}
+          </DateRangeProvider>
+        ) : (
+          <div className={styles.empty}>Loading…</div>
+        )}
+      </main>
     </div>
   );
 }

@@ -121,6 +121,7 @@ export interface RazorpayShippingAddress {
   city?: string;
   state?: string;
   zipcode?: string;
+  country?: string;
   contact?: string;
 }
 
@@ -132,9 +133,25 @@ export interface RazorpayPaymentDetails {
   shippingAddress?: RazorpayShippingAddress;
 }
 
+/** Merges multiple Razorpay address objects, keeping the first non-empty value for each field. */
+export function mergeRazorpayAddress(...sources: (RazorpayShippingAddress | undefined)[]): RazorpayShippingAddress | undefined {
+  const keys: (keyof RazorpayShippingAddress)[] = ['name', 'line1', 'line2', 'city', 'state', 'zipcode', 'country', 'contact'];
+  const merged: RazorpayShippingAddress = {};
+  for (const key of keys) {
+    for (const src of sources) {
+      const val = src?.[key];
+      if (typeof val === 'string' && val.trim()) {
+        merged[key] = val.trim();
+        break;
+      }
+    }
+  }
+  return Object.keys(merged).length > 0 ? merged : undefined;
+}
+
 /** Fetches the full Razorpay payment record (method, contact, email, and any Magic Checkout address). */
 export async function fetchPaymentDetails(paymentId: string): Promise<RazorpayPaymentDetails> {
-  if (getGatewayMode() === 'mock') return {};
+  if (getGatewayMode() === 'mock' || !paymentId) return {};
   const res = await fetch(`${RAZORPAY_API}/payments/${paymentId}`, {
     headers: { Authorization: authHeader() },
     cache: 'no-store'
@@ -145,14 +162,24 @@ export async function fetchPaymentDetails(paymentId: string): Promise<RazorpayPa
     email?: string;
     contact?: string;
     notes?: Record<string, string>;
-    customer_details?: { name?: string; email?: string; contact?: string; shipping_address?: RazorpayShippingAddress };
+    customer_details?: {
+      name?: string;
+      email?: string;
+      contact?: string;
+      shipping_address?: RazorpayShippingAddress;
+      billing_address?: RazorpayShippingAddress;
+    };
   };
+  const shippingAddress = mergeRazorpayAddress(
+    payment.customer_details?.shipping_address,
+    payment.customer_details?.billing_address
+  );
   return {
     method: METHOD_MAP[payment.method as string],
     email: payment.customer_details?.email || payment.email,
-    contact: payment.customer_details?.contact || payment.contact,
-    customerName: payment.customer_details?.name,
-    shippingAddress: payment.customer_details?.shipping_address
+    contact: payment.customer_details?.contact || payment.contact || shippingAddress?.contact,
+    customerName: payment.customer_details?.name || shippingAddress?.name,
+    shippingAddress
   };
 }
 
@@ -163,20 +190,30 @@ export async function fetchOrderCustomerDetails(gatewayOrderId: string): Promise
   contact?: string;
   shippingAddress?: RazorpayShippingAddress;
 }> {
-  if (getGatewayMode() === 'mock') return {};
+  if (getGatewayMode() === 'mock' || !gatewayOrderId) return {};
   const res = await fetch(`${RAZORPAY_API}/orders/${gatewayOrderId}`, {
     headers: { Authorization: authHeader() },
     cache: 'no-store'
   });
   if (!res.ok) return {};
   const order = (await res.json()) as {
-    customer_details?: { name?: string; email?: string; contact?: string; shipping_address?: RazorpayShippingAddress };
+    customer_details?: {
+      name?: string;
+      email?: string;
+      contact?: string;
+      shipping_address?: RazorpayShippingAddress;
+      billing_address?: RazorpayShippingAddress;
+    };
   };
+  const shippingAddress = mergeRazorpayAddress(
+    order.customer_details?.shipping_address,
+    order.customer_details?.billing_address
+  );
   return {
-    name: order.customer_details?.name,
+    name: order.customer_details?.name || shippingAddress?.name,
     email: order.customer_details?.email,
-    contact: order.customer_details?.contact,
-    shippingAddress: order.customer_details?.shipping_address
+    contact: order.customer_details?.contact || shippingAddress?.contact,
+    shippingAddress
   };
 }
 

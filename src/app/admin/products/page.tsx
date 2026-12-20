@@ -5,13 +5,15 @@ import Link from 'next/link';
 import { Search, Plus, Minus, Pencil, Trash2, Download } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, PageHeader } from '@/components/admin/ui';
-import { downloadCsv, inr, isSale, LOW_STOCK_THRESHOLD } from '@/lib/admin';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
+import { downloadCsv, filterOrdersByRange, inr, isSale, LOW_STOCK_THRESHOLD } from '@/lib/admin';
 import styles from '../admin.module.css';
 
 type StockFilter = 'all' | 'low' | 'out';
 
 export default function AdminProductsPage() {
   const { products, orders, updateProduct, deleteProduct } = useStore();
+  const { range } = useAdminDateRange();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [stockFilter, setStockFilter] = useState<StockFilter>('all');
@@ -21,9 +23,11 @@ export default function AdminProductsPage() {
 
   const unitsSold = useMemo(() => {
     const map = new Map<string, number>();
-    orders.filter(isSale).forEach((o) => o.items.forEach((i) => map.set(i.productId, (map.get(i.productId) || 0) + i.quantity)));
+    filterOrdersByRange(orders, range.start, range.end)
+      .filter(isSale)
+      .forEach((o) => o.items.forEach((i) => map.set(i.productId, (map.get(i.productId) || 0) + i.quantity)));
     return map;
-  }, [orders]);
+  }, [orders, range.start, range.end]);
 
   const filtered = products.filter((p) => {
     const q = query.trim().toLowerCase();
@@ -49,7 +53,7 @@ export default function AdminProductsPage() {
     <>
       <PageHeader
         title="Products"
-        subtitle={`${filtered.length} of ${products.length} products`}
+        subtitle={`${filtered.length} of ${products.length} products · units sold for ${range.label}`}
         actions={
           <>
             <button className={styles.btn} onClick={exportCsv}>

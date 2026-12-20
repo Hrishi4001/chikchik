@@ -6,17 +6,20 @@ import { useRouter } from 'next/navigation';
 import { IndianRupee, ShoppingBag, Truck, AlertTriangle, Plus, Database, Palette, X, ExternalLink, Download, Users } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, BarList, ColumnChart, PageHeader, StatTile } from '@/components/admin/ui';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
 import type { CustomDesignIdea } from '@/lib/customDesigns.server';
 import {
-  filterByDays,
+  filterOrdersByRange,
   fulfillmentTone,
+  inDateRange,
   inr,
   isSale,
   LOW_STOCK_THRESHOLD,
   paymentLabel,
   paymentTone,
   pctChange,
-  salesByDay,
+  salesSeries,
+  toLocalDateKey,
   groupSum
 } from '@/lib/admin';
 import styles from './admin.module.css';
@@ -32,13 +35,12 @@ function fmtShortDate(iso: string) {
 export default function AdminDashboard() {
   const router = useRouter();
   const { orders, products, loadSampleOrders, clearSampleOrders } = useStore();
+  const { range } = useAdminDateRange();
   const [customDesigns, setCustomDesigns] = useState<CustomDesignIdea[] | null>(null);
   const [preview, setPreview] = useState<CustomDesignIdea | null>(null);
-  const [visitorSummary, setVisitorSummary] = useState<{
-    visitors: number;
-    prevVisitors: number;
-    views: number;
-    actions: number;
+  const [visitorRaw, setVisitorRaw] = useState<{
+    visits: { t: number; vh: string }[];
+    events: { t: number; type: string }[];
   } | null>(null);
 
   useEffect(() => {
@@ -46,28 +48,31 @@ export default function AdminDashboard() {
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data: { ideas: CustomDesignIdea[] }) => setCustomDesigns(data.ideas))
       .catch(() => setCustomDesigns([]));
-    fetch('/api/admin/visitors?days=30', { cache: 'no-store' })
+  }, []);
+
+  useEffect(() => {
+    fetch(`/api/admin/visitors?from=${range.start}&to=${range.end}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data: { visits?: { t: number; vh: string }[]; events?: { t: number; type: string }[] }) => {
-        const now = Date.now();
-        const curStart = now - 30 * 86400000;
-        const prevStart = now - 60 * 86400000;
-        const visits = data.visits ?? [];
-        const events = data.events ?? [];
-        const curVisits = visits.filter((v) => v.t > curStart);
-        const prevVisits = visits.filter((v) => v.t > prevStart && v.t <= curStart);
-        const unique = (rows: { t: number; vh: string }[]) =>
-          new Set(rows.map((v) => `${new Date(v.t).toISOString().slice(0, 10)}|${v.vh}`)).size;
-        const actions = events.filter((e) => e.t > curStart && e.type !== 'page_leave').length;
-        setVisitorSummary({
-          visitors: unique(curVisits),
-          prevVisitors: unique(prevVisits),
-          views: curVisits.length,
-          actions,
-        });
+        setVisitorRaw({ visits: data.visits ?? [], events: data.events ?? [] });
       })
-      .catch(() => setVisitorSummary(null));
-  }, []);
+      .catch(() => setVisitorRaw(null));
+  }, [range.start, range.end]);
+
+  const visitorSummary = (() => {
+    if (!visitorRaw) return null;
+    const curVisits = visitorRaw.visits.filter((v) => inDateRange(v.t, range.start, range.end));
+    const prevVisits = visitorRaw.visits.filter((v) => inDateRange(v.t, range.prevStart, range.prevEnd));
+    const unique = (rows: { t: number; vh: string }[]) =>
+      new Set(rows.map((v) => `${toLocalDateKey(v.t)}|${v.vh}`)).size;
+    const actions = visitorRaw.events.filter((e) => inDateRange(e.t, range.start, range.end) && e.type !== 'page_leave').length;
+    return {
+      visitors: unique(curVisits),
+      prevVisitors: unique(prevVisits),
+      views: curVisits.length,
+      actions,
+    };
+  })();
 
   useEffect(() => {
     if (!preview) return;
@@ -78,8 +83,8 @@ export default function AdminDashboard() {
     return () => window.removeEventListener('keydown', onKey);
   }, [preview]);
 
-  const current = filterByDays(orders, 30);
-  const previous = filterByDays(orders, 30, 30);
+  const current = filterOrdersByRange(orders, range.start, range.end);
+  const previous = filterOrdersByRange(orders, range.prevStart, range.prevEnd);
   const sales = current.filter(isSale);
   const prevSales = previous.filter(isSale);
   const revenue = sales.reduce((s, o) => s + o.total, 0);
@@ -87,12 +92,16 @@ export default function AdminDashboard() {
   const aov = sales.length ? revenue / sales.length : 0;
   const prevAov = prevSales.length ? prevRevenue / prevSales.length : 0;
 
-  const toFulfil = orders.filter((o) => isSale(o) && ['Processing', 'Packing', 'Quality Check'].includes(o.fulfillmentStatus));
+  const toFulfil = current.filter((o) => isSale(o) && ['Processing', 'Packing', 'Quality Check'].includes(o.fulfillmentStatus));
   const failedPayments = current.filter((o) => o.paymentStatus === 'Failed').length;
   const lowStock = products.filter((p) => p.stockCount <= LOW_STOCK_THRESHOLD).sort((a, b) => a.stockCount - b.stockCount);
   const hasSample = orders.some((o) => o.isSample);
 
-  const daily = salesByDay(orders, 30);
+  const scopedDesigns = customDesigns
+    ? customDesigns.filter((item) => inDateRange(new Date(item.createdAt).getTime(), range.start, range.end))
+    : null;
+
+  const series = salesSeries(orders, range);
   const topProducts = groupSum(
     sales.flatMap((o) => o.items),
     (i) => i.productTitle,
@@ -103,7 +112,7 @@ export default function AdminDashboard() {
     <>
       <PageHeader
         title="Dashboard"
-        subtitle="Last 30 days compared with the 30 days before"
+        subtitle={`${range.label} · ${range.comparisonLabel}`}
         actions={
           <>
             {hasSample && (
@@ -128,12 +137,12 @@ export default function AdminDashboard() {
       )}
 
       <div className={styles.kpis}>
-        <StatTile label="Net sales" value={inr(revenue)} delta={pctChange(revenue, prevRevenue)} hint="vs previous 30d" icon={<IndianRupee size={16} />} />
-        <StatTile label="Orders" value={sales.length} delta={pctChange(sales.length, prevSales.length)} hint="vs previous 30d" icon={<ShoppingBag size={16} />} />
-        <StatTile label="Avg. order value" value={inr(aov)} delta={pctChange(aov, prevAov)} hint="vs previous 30d" />
-        <StatTile label="To fulfil" value={toFulfil.length} hint={`${failedPayments} failed payment${failedPayments === 1 ? '' : 's'} in 30d`} icon={<Truck size={16} />} />
+        <StatTile label="Net sales" value={inr(revenue)} delta={pctChange(revenue, prevRevenue)} hint={range.comparisonLabel} icon={<IndianRupee size={16} />} />
+        <StatTile label="Orders" value={sales.length} delta={pctChange(sales.length, prevSales.length)} hint={range.comparisonLabel} icon={<ShoppingBag size={16} />} />
+        <StatTile label="Avg. order value" value={inr(aov)} delta={pctChange(aov, prevAov)} hint={range.comparisonLabel} />
+        <StatTile label="To fulfil" value={toFulfil.length} hint={`${failedPayments} failed payment${failedPayments === 1 ? '' : 's'}`} icon={<Truck size={16} />} />
         <StatTile
-          label="Visitors (30d)"
+          label="Visitors"
           value={visitorSummary ? visitorSummary.visitors.toLocaleString('en-IN') : '—'}
           delta={visitorSummary ? pctChange(visitorSummary.visitors, visitorSummary.prevVisitors) : undefined}
           hint={visitorSummary ? `${visitorSummary.views} views · ${visitorSummary.actions} actions` : 'Loading…'}
@@ -141,8 +150,8 @@ export default function AdminDashboard() {
         />
         <StatTile
           label="Custom designs"
-          value={customDesigns ? customDesigns.length : '—'}
-          hint="Uploaded lighter designs"
+          value={scopedDesigns ? scopedDesigns.length : '—'}
+          hint={range.label}
           icon={<Palette size={16} />}
         />
       </div>
@@ -152,15 +161,15 @@ export default function AdminDashboard() {
           <h2>Custom lighter designs</h2>
           <Link href="/admin/custom-designs">All custom designs →</Link>
         </div>
-        {!customDesigns ? (
+        {!scopedDesigns ? (
           <div className={styles.empty}>Loading custom lighter designs…</div>
-        ) : customDesigns.length === 0 ? (
+        ) : scopedDesigns.length === 0 ? (
           <div className={styles.empty}>
-            No custom lighter designs uploaded yet. Customer uploads from the storefront appear here automatically.
+            No custom lighter designs uploaded in {range.label.toLowerCase()}.
           </div>
         ) : (
           <div className={styles.designStrip}>
-            {customDesigns.slice(0, 6).map((item) => (
+            {scopedDesigns.slice(0, 6).map((item) => (
               <div key={item.id} className={styles.designCard}>
                 <button
                   type="button"
@@ -186,23 +195,23 @@ export default function AdminDashboard() {
       <div className={styles.twoCol}>
         <section className={styles.card}>
           <div className={styles.cardHeader}>
-            <h2>Daily net sales</h2>
+            <h2>{range.isSingleDay ? 'Hourly net sales' : 'Daily net sales'}</h2>
             <Link href="/admin/analytics">Analytics →</Link>
           </div>
           <ColumnChart
-            data={daily}
+            data={series}
             value={(d) => d.revenue}
             label={(d) => d.label}
             formatValue={(v) => inr(v)}
             formatAxis={(v) => inr(v, true)}
             tooltipExtra={(d) => `${d.orders} order${d.orders === 1 ? '' : 's'}`}
-            caption="Daily net sales, last 30 days"
+            caption={`${range.isSingleDay ? 'Hourly' : 'Daily'} net sales, ${range.label}`}
           />
         </section>
 
         <section className={styles.card}>
           <div className={styles.cardHeader}>
-            <h2>Top products · 30d</h2>
+            <h2>Top products · {range.label}</h2>
           </div>
           <BarList rows={topProducts} formatValue={(v) => inr(v, true)} limit={5} />
         </section>
@@ -214,8 +223,8 @@ export default function AdminDashboard() {
             <h2>Recent orders</h2>
             <Link href="/admin/orders">All orders →</Link>
           </div>
-          {orders.length === 0 ? (
-            <div className={styles.empty}>No orders yet</div>
+          {current.length === 0 ? (
+            <div className={styles.empty}>No orders in {range.label.toLowerCase()}</div>
           ) : (
             <div className={styles.tableWrap}>
               <table className={styles.table}>
@@ -229,7 +238,7 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {orders.slice(0, 8).map((o) => (
+                  {current.slice(0, 8).map((o) => (
                     <tr key={o.id} className={styles.rowLink} onClick={() => router.push(`/admin/orders/${o.id}`)}>
                       <td>
                         <Link href={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()}>

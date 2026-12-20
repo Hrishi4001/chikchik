@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { kvClaim, kvGet, kvList, kvSet } from './kv.server';
+import type { Order } from './types';
 
 const STORE = 'abandoned-carts';
 
@@ -17,14 +18,23 @@ export interface AbandonedCart {
   id: string;
   createdAt: string;
   updatedAt: string;
-  source: 'razorpay_magic' | 'razorpay_sync';
-  /** Razorpay order id, when the cart came from a sync. */
+  source: 'razorpay_magic' | 'razorpay_sync' | 'checkout_failed';
+  /** Razorpay order id, when the cart is linked to a Razorpay order. */
   gatewayOrderId?: string;
+  /** Local order id / number when linked to an order record. */
+  orderId?: string;
+  orderNumber?: string;
+  paymentStatus?: Order['paymentStatus'];
+  failureReason?: string;
   phone?: string;
   email?: string;
   name?: string;
+  street?: string;
+  apartment?: string;
   city?: string;
+  state?: string;
   pincode?: string;
+  country?: string;
   items: AbandonedCartItem[];
   total?: number;
   currency: string;
@@ -34,6 +44,7 @@ export interface AbandonedCart {
   utm?: Record<string, string>;
   status: 'open' | 'recovered' | 'dismissed';
   recoveredOrderId?: string;
+  recoveredOrderNumber?: string;
   recoveredAt?: string;
   reminderSentAt?: string;
   /** Last time an admin opened a WhatsApp recovery message for this cart. */
@@ -85,13 +96,24 @@ export function parseMagicAbandoned(body: Record<string, unknown>): Omit<Abandon
   const email = str(body.email || customer.email, 120).toLowerCase();
   const checkoutUrl = str(body.abandoned_checkout_url, 500);
 
+  const street = str(pick(ship, 'Address1', 'address1', 'line1', 'street'), 200) || undefined;
+  const apartment = str(pick(ship, 'Address2', 'address2', 'line2', 'apartment'), 120) || undefined;
+  const city = str(pick(ship, 'City', 'city'), 80) || undefined;
+  const state = str(pick(ship, 'Province', 'province', 'State', 'state'), 80) || undefined;
+  const pincode = str(pick(ship, 'Zip', 'zip', 'zipcode', 'pincode'), 10) || undefined;
+  const country = str(pick(ship, 'Country', 'country'), 60) || undefined;
+
   return {
     source: 'razorpay_magic',
-    phone: normaliseAbandonedPhone(body.phone || pick(ship, 'Phone', 'phone')),
+    phone: normaliseAbandonedPhone(body.phone || pick(ship, 'Phone', 'phone', 'contact')),
     email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined,
     name: [first, last].filter(Boolean).join(' ') || str(pick(ship, 'Name', 'name'), 80) || undefined,
-    city: str(pick(ship, 'City', 'city'), 80) || undefined,
-    pincode: str(pick(ship, 'Zip', 'zip', 'zipcode'), 10) || undefined,
+    street,
+    apartment,
+    city,
+    state,
+    pincode,
+    country,
     items,
     total: rupees(body.line_items_total) ?? (itemsTotal || undefined),
     currency: str(body.currency, 3) || 'INR',
@@ -102,8 +124,8 @@ export function parseMagicAbandoned(body: Record<string, unknown>): Omit<Abandon
   };
 }
 
-const keyFor = (c: { cartToken?: string; phone?: string; email?: string }) =>
-  `ac-${createHash('sha256').update(c.cartToken || c.phone || c.email || String(Date.now())).digest('hex').slice(0, 24)}`;
+const keyFor = (c: { cartToken?: string; gatewayOrderId?: string; phone?: string; email?: string }) =>
+  `ac-${createHash('sha256').update(c.cartToken || c.gatewayOrderId || c.phone || c.email || String(Date.now())).digest('hex').slice(0, 24)}`;
 
 /** Inserts or refreshes the abandoned cart (same cart token / contact = same record). */
 export async function upsertAbandonedCart(data: ReturnType<typeof parseMagicAbandoned>): Promise<AbandonedCart> {
@@ -117,6 +139,74 @@ export async function upsertAbandonedCart(data: ReturnType<typeof parseMagicAban
   return cart;
 }
 
+/** Creates or updates an abandoned cart linked to a failed/pending local order. */
+export async function upsertAbandonedCartFromOrder(
+  order: Order,
+  opts: { failureReason?: string; gatewayOrderId?: string; source?: AbandonedCart['source'] } = {}
+): Promise<AbandonedCart> {
+  const gatewayOrderId = opts.gatewayOrderId || order.payment?.gatewayOrderId;
+  const phone = normaliseAbandonedPhone(order.customerPhone || order.shippingAddress.phone);
+  const emailRaw = (order.customerEmail || '').trim().toLowerCase();
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw) ? emailRaw : undefined;
+  const addr = order.shippingAddress;
+  const name = order.customerName && order.customerName !== 'Express checkout' ? order.customerName : addr.fullName || undefined;
+
+  const all = await listAbandonedCarts();
+  const existing = all.find(
+    (c) =>
+      (order.abandonedCartId && c.id === order.abandonedCartId) ||
+      (c.orderId && c.orderId === order.id) ||
+      (gatewayOrderId && c.gatewayOrderId === gatewayOrderId) ||
+      (c.status === 'open' &&
+        ((phone && tail10(c.phone) === tail10(phone)) || (email && c.email === email)) &&
+        Math.abs(new Date(c.updatedAt).getTime() - new Date(order.createdAt).getTime()) < 24 * 3600 * 1000)
+  );
+
+  const id = existing?.id || (gatewayOrderId ? `ac-rzp-${gatewayOrderId.replace(/^order_/, '')}` : `ac-ord-${order.id}`);
+  const now = new Date().toISOString();
+  const isPaid = order.paymentStatus === 'Paid';
+
+  const cart: AbandonedCart = {
+    ...(existing || {}),
+    id,
+    createdAt: existing?.createdAt || order.createdAt || now,
+    updatedAt: now,
+    source: existing?.source === 'razorpay_magic' ? 'razorpay_magic' : (opts.source || existing?.source || 'checkout_failed'),
+    gatewayOrderId: gatewayOrderId || existing?.gatewayOrderId,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    paymentStatus: order.paymentStatus,
+    failureReason: opts.failureReason || existing?.failureReason,
+    phone: phone || existing?.phone,
+    email: email || existing?.email,
+    name: name || existing?.name,
+    street: addr.street || existing?.street,
+    apartment: addr.apartment || existing?.apartment,
+    city: addr.city || existing?.city,
+    state: addr.state || existing?.state,
+    pincode: addr.pincode || existing?.pincode,
+    country: addr.country || existing?.country || 'India',
+    items: order.items.length
+      ? order.items.map((i) => ({
+          name: i.productTitle,
+          quantity: i.quantity,
+          price: i.price,
+          productId: i.productId,
+          variant: i.size ? String(i.size) : undefined,
+          imageUrl: /^https:\/\//.test(i.productImage || '') ? i.productImage : undefined
+        }))
+      : existing?.items || [],
+    total: order.total ?? existing?.total,
+    currency: order.currency || existing?.currency || 'INR',
+    promoCodes: order.promoCode ? [order.promoCode] : existing?.promoCodes,
+    status: isPaid || existing?.status === 'recovered' ? 'recovered' : existing?.status === 'dismissed' ? 'dismissed' : 'open',
+    ...(isPaid && { recoveredOrderId: order.id, recoveredOrderNumber: order.orderNumber, recoveredAt: existing?.recoveredAt || order.payment?.paidAt || now })
+  };
+
+  await kvSet(STORE, id, cart);
+  return cart;
+}
+
 export const getAbandonedCart = (id: string) => kvGet<AbandonedCart>(STORE, id);
 export const saveAbandonedCart = (cart: AbandonedCart) => kvSet(STORE, cart.id, cart);
 export const claimAbandonedReminder = (id: string) => kvClaim('order-locks', `${id}-reminder`);
@@ -125,14 +215,38 @@ export async function listAbandonedCarts() {
   return (await kvList<AbandonedCart>(STORE)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-/** Closes any open abandoned cart from the same customer once they pay. */
-export async function markAbandonedCartRecovered(match: { phone?: string; email?: string; orderId: string }) {
+/** Closes any open abandoned cart from the same customer or order once they pay. */
+export async function markAbandonedCartRecovered(match: {
+  phone?: string;
+  email?: string;
+  orderId: string;
+  orderNumber?: string;
+  gatewayOrderId?: string;
+}) {
   const phone = tail10(match.phone);
   const email = match.email?.toLowerCase();
-  if (!phone && !email) return;
+  if (!phone && !email && !match.orderId && !match.gatewayOrderId) return;
   const open = (await listAbandonedCarts()).filter(
-    (c) => c.status === 'open' && ((phone && tail10(c.phone) === phone) || (email && c.email === email))
+    (c) =>
+      c.status === 'open' &&
+      (c.orderId === match.orderId ||
+        (match.gatewayOrderId && c.gatewayOrderId === match.gatewayOrderId) ||
+        (phone && tail10(c.phone) === phone) ||
+        (email && c.email === email))
   );
   const now = new Date().toISOString();
-  await Promise.all(open.map((c) => saveAbandonedCart({ ...c, status: 'recovered', recoveredOrderId: match.orderId, recoveredAt: now })));
+  await Promise.all(
+    open.map((c) =>
+      saveAbandonedCart({
+        ...c,
+        status: 'recovered',
+        orderId: c.orderId || match.orderId,
+        orderNumber: c.orderNumber || match.orderNumber,
+        paymentStatus: 'Paid',
+        recoveredOrderId: match.orderId,
+        recoveredOrderNumber: match.orderNumber || c.orderNumber,
+        recoveredAt: now
+      })
+    )
+  );
 }

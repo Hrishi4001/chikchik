@@ -1,5 +1,5 @@
 import { listAbandonedCarts, markAbandonedCartRecovered, normaliseAbandonedPhone, saveAbandonedCart, type AbandonedCart } from './abandoned.server';
-import { listOrders } from './orders.server';
+import { applyContactDetailsToOrder, listOrders, saveOrder } from './orders.server';
 import { fetchOrderCustomerDetails, getGatewayMode, listGatewayOrders } from './payments/razorpay.server';
 import type { Order } from './types';
 
@@ -51,7 +51,13 @@ export async function syncAbandonedFromRazorpay(days = 7): Promise<AbandonedSync
     if (!local) continue;
     if (tail10(local.customerPhone)) paidPhones.add(tail10(local.customerPhone));
     if (local.customerEmail) paidEmails.add(local.customerEmail.toLowerCase());
-    await markAbandonedCartRecovered({ phone: local.customerPhone, email: local.customerEmail, orderId: local.id });
+    await markAbandonedCartRecovered({
+      phone: local.customerPhone,
+      email: local.customerEmail,
+      orderId: local.id,
+      orderNumber: local.orderNumber,
+      gatewayOrderId: g.id
+    });
   }
   if (paidPhones.size || paidEmails.size) {
     result.recovered = openBefore - (await listAbandonedCarts()).filter((c) => c.status === 'open').length;
@@ -65,7 +71,7 @@ export async function syncAbandonedFromRazorpay(days = 7): Promise<AbandonedSync
     const local = localOrderFor(g.id, g.notes);
     if (local && (local.paymentStatus === 'Paid' || local.paymentMethod === 'COD')) continue;
 
-    const existing = cartByGateway.get(g.id);
+    const existing = cartByGateway.get(g.id) || (local?.abandonedCartId ? carts.find((c) => c.id === local.abandonedCartId) : undefined);
     if (existing?.status === 'recovered' || existing?.status === 'dismissed') continue;
 
     const rp = await fetchOrderCustomerDetails(g.id).catch(() => ({}) as Awaited<ReturnType<typeof fetchOrderCustomerDetails>>);
@@ -76,32 +82,95 @@ export async function syncAbandonedFromRazorpay(days = 7): Promise<AbandonedSync
       result.skippedNoContact++;
       continue;
     }
+
+    // Backfill the local order whenever Razorpay has customer contact or address details.
+    let updatedLocal = local;
+    if (updatedLocal) {
+      updatedLocal = await applyContactDetailsToOrder(
+        updatedLocal,
+        {
+          name: rp.name || rp.shippingAddress?.name,
+          email,
+          contact: rp.contact || rp.shippingAddress?.contact,
+          shippingAddress: rp.shippingAddress
+        },
+        'Address synced from Razorpay'
+      );
+    }
+
     if ((phone && paidPhones.has(tail10(phone))) || (email && paidEmails.has(email))) continue;
 
-    // The Magic Checkout webhook may already have this shopper's cart: don't duplicate it.
+    const street = rp.shippingAddress?.line1 || updatedLocal?.shippingAddress.street || existing?.street || undefined;
+    const apartment = rp.shippingAddress?.line2 || updatedLocal?.shippingAddress.apartment || existing?.apartment || undefined;
+    const city = rp.shippingAddress?.city || updatedLocal?.shippingAddress.city || existing?.city || undefined;
+    const state = rp.shippingAddress?.state || updatedLocal?.shippingAddress.state || existing?.state || undefined;
+    const pincode = rp.shippingAddress?.zipcode || updatedLocal?.shippingAddress.pincode || existing?.pincode || undefined;
+    const country = rp.shippingAddress?.country || updatedLocal?.shippingAddress.country || existing?.country || 'India';
+    const name =
+      rp.name ||
+      rp.shippingAddress?.name ||
+      (updatedLocal?.customerName && updatedLocal.customerName !== 'Express checkout' ? updatedLocal.customerName : undefined) ||
+      existing?.name;
+    const latestFailure = updatedLocal?.payment?.attempts?.find((a) => a.status === 'Failed')?.reason;
+
+    // The Magic Checkout webhook may already have this shopper's cart: enrich and link it instead of duplicating.
     const createdMs = g.created_at * 1000;
     const dup = carts.find(
       (c) =>
         c.source === 'razorpay_magic' &&
-        ((phone && tail10(c.phone) === tail10(phone)) || (email && c.email === email)) &&
-        Math.abs(new Date(c.updatedAt).getTime() - createdMs) < 24 * 3600 * 1000
+        (c.gatewayOrderId === g.id ||
+          (updatedLocal && c.orderId === updatedLocal.id) ||
+          (((phone && tail10(c.phone) === tail10(phone)) || (email && c.email === email)) &&
+            Math.abs(new Date(c.updatedAt).getTime() - createdMs) < 24 * 3600 * 1000))
     );
-    if (dup) continue;
+    if (dup) {
+      const mergedCart: AbandonedCart = {
+        ...dup,
+        gatewayOrderId: dup.gatewayOrderId || g.id,
+        orderId: dup.orderId || updatedLocal?.id,
+        orderNumber: dup.orderNumber || updatedLocal?.orderNumber,
+        paymentStatus: updatedLocal?.paymentStatus || dup.paymentStatus,
+        failureReason: latestFailure || dup.failureReason,
+        name: name || dup.name,
+        phone: phone || dup.phone,
+        email: email || dup.email,
+        street: street || dup.street,
+        apartment: apartment || dup.apartment,
+        city: city || dup.city,
+        state: state || dup.state,
+        pincode: pincode || dup.pincode,
+        country: country || dup.country,
+        updatedAt: new Date().toISOString()
+      };
+      await saveAbandonedCart(mergedCart);
+      if (updatedLocal && updatedLocal.abandonedCartId !== mergedCart.id) {
+        await saveOrder({ ...updatedLocal, abandonedCartId: mergedCart.id });
+      }
+      result.updated++;
+      continue;
+    }
 
-    const name = rp.name || rp.shippingAddress?.name || (local?.customerName && local.customerName !== 'Express checkout' ? local.customerName : undefined);
     const cart: AbandonedCart = {
       ...(existing || {}),
       id: existing?.id || `ac-rzp-${g.id.replace(/^order_/, '')}`,
       createdAt: existing?.createdAt || new Date(createdMs).toISOString(),
       updatedAt: existing?.updatedAt || new Date(createdMs).toISOString(),
-      source: 'razorpay_sync',
+      source: existing?.source === 'razorpay_magic' ? 'razorpay_magic' : 'razorpay_sync',
       gatewayOrderId: g.id,
+      orderId: updatedLocal?.id || existing?.orderId,
+      orderNumber: updatedLocal?.orderNumber || existing?.orderNumber,
+      paymentStatus: updatedLocal?.paymentStatus || existing?.paymentStatus,
+      failureReason: latestFailure || existing?.failureReason,
       phone,
       email,
       name: name || undefined,
-      city: rp.shippingAddress?.city || local?.shippingAddress.city || undefined,
-      pincode: rp.shippingAddress?.zipcode || local?.shippingAddress.pincode || undefined,
-      items: local?.items.map((i) => ({
+      street,
+      apartment,
+      city,
+      state,
+      pincode,
+      country,
+      items: updatedLocal?.items.map((i) => ({
         name: i.productTitle,
         quantity: i.quantity,
         price: i.price,
@@ -109,11 +178,14 @@ export async function syncAbandonedFromRazorpay(days = 7): Promise<AbandonedSync
         variant: i.size ? String(i.size) : undefined,
         imageUrl: /^https:\/\//.test(i.productImage || '') ? i.productImage : undefined
       })) || existing?.items || [],
-      total: local?.total ?? g.amount / 100,
+      total: updatedLocal?.total ?? g.amount / 100,
       currency: 'INR',
       status: 'open'
     };
     await saveAbandonedCart(cart);
+    if (updatedLocal && updatedLocal.abandonedCartId !== cart.id) {
+      await saveOrder({ ...updatedLocal, abandonedCartId: cart.id });
+    }
     if (existing) result.updated++;
     else result.added++;
   }

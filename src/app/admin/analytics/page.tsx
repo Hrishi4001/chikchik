@@ -3,19 +3,29 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '@/context/StoreContext';
 import { BarList, ColumnChart, PageHeader, Segmented, StatTile } from '@/components/admin/ui';
-import { filterByDays, FULFILLMENT_FLOW, groupSum, inr, isSale, itemCount, pctChange, returningCustomers, salesByDay } from '@/lib/admin';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
+import {
+  filterOrdersByRange,
+  FULFILLMENT_FLOW,
+  groupSum,
+  inr,
+  isSale,
+  itemCount,
+  pctChange,
+  returningCustomersInRange,
+  salesSeries
+} from '@/lib/admin';
 import styles from '../admin.module.css';
 
-type Range = 7 | 30 | 90;
 type Metric = 'revenue' | 'orders';
 
 export default function AdminAnalyticsPage() {
   const { orders } = useStore();
-  const [range, setRange] = useState<Range>(30);
+  const { range } = useAdminDateRange();
   const [metric, setMetric] = useState<Metric>('revenue');
 
-  const current = useMemo(() => filterByDays(orders, range), [orders, range]);
-  const previous = useMemo(() => filterByDays(orders, range, range), [orders, range]);
+  const current = useMemo(() => filterOrdersByRange(orders, range.start, range.end), [orders, range.start, range.end]);
+  const previous = useMemo(() => filterOrdersByRange(orders, range.prevStart, range.prevEnd), [orders, range.prevStart, range.prevEnd]);
   const sales = current.filter(isSale);
   const prevSales = previous.filter(isSale);
 
@@ -26,9 +36,9 @@ export default function AdminAnalyticsPage() {
   const discounts = sales.reduce((s, o) => s + o.discount, 0);
   const customers = new Set(sales.map((o) => o.customerEmail.toLowerCase())).size;
 
-  const repeat = returningCustomers(orders, range);
+  const repeat = returningCustomersInRange(orders, range.start, range.end);
 
-  const daily = salesByDay(orders, range);
+  const series = useMemo(() => salesSeries(orders, range), [orders, range]);
   const items = sales.flatMap((o) => o.items);
   const itemsTotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
   const byCategory = groupSum(items, (i) => i.category || 'Uncategorised', (i) => i.price * i.quantity);
@@ -40,36 +50,28 @@ export default function AdminAnalyticsPage() {
   const pipeline = [...FULFILLMENT_FLOW, 'Cancelled' as const].map((s) => ({ label: s, value: current.filter((o) => o.fulfillmentStatus === s).length }));
   const promoUsage = groupSum(sales.filter((o) => o.promoCode), (o) => o.promoCode!, (o) => o.discount);
 
+  const chartTitle = range.isSingleDay
+    ? metric === 'revenue' ? 'Net sales by hour' : 'Orders by hour'
+    : metric === 'revenue' ? 'Net sales per day' : 'Orders per day';
+
   return (
     <>
       <PageHeader
         title="Analytics"
-        subtitle={`Last ${range} days compared with the ${range} days before`}
-        actions={
-          <Segmented
-            label="Date range"
-            value={range}
-            onChange={setRange}
-            options={[
-              { value: 7, label: '7 days' },
-              { value: 30, label: '30 days' },
-              { value: 90, label: '90 days' }
-            ]}
-          />
-        }
+        subtitle={`${range.label} · ${range.comparisonLabel}`}
       />
 
       <div className={styles.kpis}>
-        <StatTile label="Net sales" value={inr(revenue)} delta={pctChange(revenue, prevRevenue)} />
-        <StatTile label="Orders" value={sales.length} delta={pctChange(sales.length, prevSales.length)} />
-        <StatTile label="Units sold" value={units} delta={pctChange(units, prevUnits)} />
+        <StatTile label="Net sales" value={inr(revenue)} delta={pctChange(revenue, prevRevenue)} hint={range.comparisonLabel} />
+        <StatTile label="Orders" value={sales.length} delta={pctChange(sales.length, prevSales.length)} hint={range.comparisonLabel} />
+        <StatTile label="Units sold" value={units} delta={pctChange(units, prevUnits)} hint={range.comparisonLabel} />
         <StatTile label="Customers" value={customers} hint={`${repeat} returning`} />
         <StatTile label="Discounts given" value={inr(discounts)} hint={revenue ? `${((discounts / (revenue + discounts)) * 100).toFixed(1)}% of gross` : undefined} />
       </div>
 
       <section className={styles.card} style={{ marginBottom: '1rem' }}>
         <div className={styles.cardHeader}>
-          <h2>{metric === 'revenue' ? 'Net sales per day' : 'Orders per day'}</h2>
+          <h2>{chartTitle}</h2>
           <Segmented
             label="Metric"
             value={metric}
@@ -81,14 +83,14 @@ export default function AdminAnalyticsPage() {
           />
         </div>
         <ColumnChart
-          data={daily}
+          data={series}
           value={(d) => (metric === 'revenue' ? d.revenue : d.orders)}
           label={(d) => d.label}
           formatValue={(v) => (metric === 'revenue' ? inr(v) : `${v} order${v === 1 ? '' : 's'}`)}
           formatAxis={(v) => (metric === 'revenue' ? inr(v, true) : String(Math.round(v * 10) / 10))}
           tooltipExtra={(d) => (metric === 'revenue' ? `${d.orders} orders` : inr(d.revenue))}
           height={260}
-          caption={`${metric === 'revenue' ? 'Net sales' : 'Orders'} per day, last ${range} days`}
+          caption={`${chartTitle}, ${range.label}`}
         />
       </section>
 

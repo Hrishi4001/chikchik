@@ -4,7 +4,7 @@ import { listProducts } from './products.server';
 import { PROMO_CODES, computeTotals } from './cartRewards';
 import { kvGet, kvList, kvSet } from './kv.server';
 import { recordPreorderForOrder } from './preorderCounts.server';
-import { createGatewayOrder, fetchOrderCustomerDetails, fetchPaymentDetails, type RazorpayLineItem } from './payments/razorpay.server';
+import { createGatewayOrder, fetchOrderCustomerDetails, fetchPaymentDetails, mergeRazorpayAddress, type RazorpayLineItem, type RazorpayShippingAddress } from './payments/razorpay.server';
 import { getGatewayMode, isRazorpayOneClickEnabled as isOneClickEnabled, type GatewayMode } from './payments/razorpay.server';
 import type { OneClickOrderInput, Order, OrderEvent, PaymentAttempt, PaymentMethod, PlaceOrderInput } from './types';
 
@@ -49,6 +49,20 @@ export async function findOrderByGatewayId(gatewayOrderId: string) {
   return (await listOrders()).find(
     (o) => o.payment?.gatewayOrderId === gatewayOrderId || o.payment?.attempts.some((a) => a.gatewayOrderId === gatewayOrderId)
   );
+}
+
+export async function findOrderByGatewayOrNote(gatewayOrderId?: string, noteOrderId?: string) {
+  const orders = await listOrders();
+  if (gatewayOrderId) {
+    const byGw = orders.find(
+      (o) => o.payment?.gatewayOrderId === gatewayOrderId || o.payment?.attempts.some((a) => a.gatewayOrderId === gatewayOrderId)
+    );
+    if (byGw) return byGw;
+  }
+  if (noteOrderId) {
+    return orders.find((o) => o.id === noteOrderId || o.orderNumber === noteOrderId);
+  }
+  return undefined;
 }
 
 const withEvent = (order: Order, event: Omit<OrderEvent, 'at'>): Order => ({
@@ -336,42 +350,115 @@ export async function placeOneClickOrder(raw: OneClickOrderInput, origin?: strin
   return startPayment(order, origin);
 }
 
-/** Copies the contact and delivery address captured by Razorpay Magic Checkout onto the order. */
-export async function applyRazorpayOneClickDetails(order: Order, gatewayOrderId: string, paymentId: string): Promise<Order> {
-  if (!order.oneClick || order.shippingAddress.street) return order;
-  try {
-    const [pay, ord] = await Promise.all([fetchPaymentDetails(paymentId), fetchOrderCustomerDetails(gatewayOrderId)]);
-    const ship = pay.shippingAddress || ord.shippingAddress || {};
-    const pincode = str(ship.zipcode, 6);
-    const pin = pincodeInfo(pincode);
-    const name = str(ship.name || pay.customerName || ord.name, 80) || order.customerName;
-    const email = str(pay.email || ord.email, 120) || order.customerEmail;
-    const phone = normalisePhone(str(ship.contact || pay.contact || ord.contact, 20)) || order.customerPhone;
-    const street = str(ship.line1, 200);
-    if (!street && !email && name === order.customerName) return order;
+export interface OrderContactDetails {
+  name?: string;
+  email?: string;
+  contact?: string;
+  shippingAddress?: RazorpayShippingAddress;
+}
 
-    const updated = withEvent(
-      {
-        ...order,
-        customerName: name,
-        customerEmail: email,
-        customerPhone: phone,
-        shippingAddress: {
-          ...order.shippingAddress,
-          fullName: name,
-          phone,
-          street,
-          apartment: str(ship.line2, 120),
-          city: str(ship.city, 80) || pin?.city || '',
-          state: str(ship.state, 80) || pin?.state || '',
-          pincode
-        },
-        ...(pin && { estimatedDelivery: addDays(pin.days + 2) })
+const isPlaceholderName = (name?: string) => !name || name.trim() === '' || name.trim() === 'Express checkout';
+
+/** Backfills non-empty customer contact and delivery address onto an order without wiping existing values. */
+export async function applyContactDetailsToOrder(
+  order: Order,
+  details: OrderContactDetails,
+  eventLabel = 'Address received from Razorpay'
+): Promise<Order> {
+  const ship = details.shippingAddress;
+  const rawPincode = str(ship?.zipcode, 6);
+  const pincode = rawPincode || order.shippingAddress.pincode;
+  const pin = pincodeInfo(pincode);
+
+  const candidateName = str(ship?.name || details.name, 80);
+  const name = !isPlaceholderName(candidateName) && isPlaceholderName(order.customerName)
+    ? candidateName
+    : (!isPlaceholderName(candidateName) ? candidateName : order.customerName);
+
+  const candidateEmail = str(details.email, 120).toLowerCase();
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidateEmail) ? candidateEmail : order.customerEmail;
+
+  const candidatePhone = normalisePhone(str(details.contact || ship?.contact, 20));
+  const phone = candidatePhone.length >= 10 ? candidatePhone : order.customerPhone;
+
+  const street = str(ship?.line1, 200) || order.shippingAddress.street;
+  const apartment = str(ship?.line2, 120) || order.shippingAddress.apartment;
+  const city = str(ship?.city, 80) || order.shippingAddress.city || pin?.city || '';
+  const state = str(ship?.state, 80) || order.shippingAddress.state || pin?.state || '';
+  const country = str(ship?.country, 60) || order.shippingAddress.country || 'India';
+  const fullName = !isPlaceholderName(name) ? name : order.shippingAddress.fullName;
+
+  const changed =
+    name !== order.customerName ||
+    email !== order.customerEmail ||
+    phone !== order.customerPhone ||
+    fullName !== order.shippingAddress.fullName ||
+    street !== order.shippingAddress.street ||
+    (apartment || '') !== (order.shippingAddress.apartment || '') ||
+    city !== order.shippingAddress.city ||
+    state !== order.shippingAddress.state ||
+    pincode !== order.shippingAddress.pincode ||
+    country !== order.shippingAddress.country;
+
+  if (!changed) return order;
+
+  const note = [
+    !isPlaceholderName(name) ? name : '',
+    [city, pincode].filter(Boolean).join(' ')
+  ].filter(Boolean).join(' · ') || undefined;
+
+  const updated = withEvent(
+    {
+      ...order,
+      customerName: name,
+      customerEmail: email,
+      customerPhone: phone,
+      shippingAddress: {
+        ...order.shippingAddress,
+        fullName,
+        phone,
+        street,
+        apartment,
+        city,
+        state,
+        pincode,
+        country
       },
-      { label: 'Address received from Razorpay', note: [str(ship.city, 80), pincode].filter(Boolean).join(' · ') || undefined }
-    );
-    await saveOrder(updated);
-    return updated;
+      ...(pin && rawPincode && { estimatedDelivery: addDays(pin.days + 2) })
+    },
+    { label: eventLabel, note }
+  );
+  await saveOrder(updated);
+  return updated;
+}
+
+/** Copies the contact and delivery address captured by Razorpay Magic Checkout onto the order. */
+export async function applyRazorpayOneClickDetails(
+  order: Order,
+  gatewayOrderId: string,
+  paymentId?: string,
+  fallback?: OrderContactDetails
+): Promise<Order> {
+  if (!order.oneClick) return order;
+  const hasCompleteInfo =
+    !isPlaceholderName(order.customerName) &&
+    Boolean(order.customerPhone) &&
+    Boolean(order.shippingAddress.street) &&
+    Boolean(order.shippingAddress.pincode);
+  if (hasCompleteInfo) return order;
+
+  try {
+    const [pay, ord] = await Promise.all([
+      paymentId ? fetchPaymentDetails(paymentId) : Promise.resolve({} as Awaited<ReturnType<typeof fetchPaymentDetails>>),
+      gatewayOrderId ? fetchOrderCustomerDetails(gatewayOrderId) : Promise.resolve({} as Awaited<ReturnType<typeof fetchOrderCustomerDetails>>)
+    ]);
+    const ship = mergeRazorpayAddress(pay.shippingAddress, ord.shippingAddress, fallback?.shippingAddress);
+    return applyContactDetailsToOrder(order, {
+      name: pay.customerName || ord.name || fallback?.name || ship?.name,
+      email: pay.email || ord.email || fallback?.email,
+      contact: pay.contact || ord.contact || fallback?.contact || ship?.contact,
+      shippingAddress: ship
+    });
   } catch (err) {
     console.error('[orders] razorpay one-click lookup failed', order.id, err);
     return order;

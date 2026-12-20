@@ -4,13 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Download } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { Badge, BarList, PageHeader, Segmented, StatTile } from '@/components/admin/ui';
-import { downloadCsv, filterByDays, formatDateTime, groupSum, inr, type Tone } from '@/lib/admin';
+import { Badge, BarList, PageHeader, StatTile } from '@/components/admin/ui';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
+import { downloadCsv, filterOrdersByRange, formatAddressOneLine, formatDateTime, groupSum, inr, type Tone } from '@/lib/admin';
 import type { Order } from '@/lib/types';
 import styles from '../admin.module.css';
 
 type TxStatus = 'Captured' | 'Failed' | 'Created' | 'Refunded' | 'COD due' | 'COD collected';
-type Range = 7 | 30 | 90 | 0;
 
 interface Tx {
   key: string;
@@ -34,7 +34,7 @@ const TONE: Record<TxStatus, Tone> = {
 
 export default function AdminPaymentsPage() {
   const { orders } = useStore();
-  const [range, setRange] = useState<Range>(30);
+  const { range } = useAdminDateRange();
   const [filter, setFilter] = useState<'payments' | 'all' | TxStatus>('payments');
   const [gateway, setGateway] = useState<{ mode: 'razorpay' | 'mock' } | null>(null);
 
@@ -45,7 +45,7 @@ export default function AdminPaymentsPage() {
       .catch(() => setGateway(null));
   }, []);
 
-  const scoped = range ? filterByDays(orders, range) : orders;
+  const scoped = useMemo(() => filterOrdersByRange(orders, range.start, range.end), [orders, range.start, range.end]);
 
   const transactions = useMemo(() => {
     const rows: Tx[] = [];
@@ -112,28 +112,13 @@ export default function AdminPaymentsPage() {
         title="Payments"
         subtitle={
           gateway
-            ? gateway.mode === 'razorpay'
-              ? 'Razorpay connected (live keys)'
-              : 'No gateway configured — checkout runs in test mode'
-            : 'Checking gateway…'
+            ? `${range.label} · ${gateway.mode === 'razorpay' ? 'Razorpay connected (live keys)' : 'No gateway configured — checkout runs in test mode'}`
+            : `${range.label} · Checking gateway…`
         }
         actions={
-          <>
-            <Segmented
-              label="Date range"
-              value={range}
-              onChange={setRange}
-              options={[
-                { value: 7, label: '7d' },
-                { value: 30, label: '30d' },
-                { value: 90, label: '90d' },
-                { value: 0, label: 'All' }
-              ]}
-            />
-            <button className={styles.btn} onClick={exportCsv} disabled={!visible.length}>
-              <Download size={15} /> Export CSV
-            </button>
-          </>
+          <button className={styles.btn} onClick={exportCsv} disabled={!visible.length}>
+            <Download size={15} /> Export CSV
+          </button>
         }
       />
 
@@ -200,6 +185,12 @@ export default function AdminPaymentsPage() {
                         <strong>{t.order.orderNumber}</strong>
                       </Link>
                       <div className={styles.muted}>{t.order.customerName}</div>
+                      {t.order.customerPhone && <div className={styles.muted} style={{ fontSize: '0.76rem' }}>{t.order.customerPhone}</div>}
+                      {formatAddressOneLine(t.order.shippingAddress) && (
+                        <div className={styles.muted} style={{ fontSize: '0.74rem', maxWidth: 240 }}>
+                          {formatAddressOneLine(t.order.shippingAddress)}
+                        </div>
+                      )}
                     </td>
                     <td>
                       <Badge tone={TONE[t.status]}>{t.status}</Badge>

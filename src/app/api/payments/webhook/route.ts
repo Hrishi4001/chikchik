@@ -1,12 +1,21 @@
-import { fetchPaymentMethod, verifyWebhookSignature } from '@/lib/payments/razorpay.server';
+import { upsertAbandonedCartFromOrder } from '@/lib/abandoned.server';
+import { fetchPaymentMethod, mergeRazorpayAddress, verifyWebhookSignature, type RazorpayShippingAddress } from '@/lib/payments/razorpay.server';
 import { afterOrderPaid } from '@/lib/fulfillment.server';
-import { applyRazorpayOneClickDetails, findOrderByGatewayId, markPaid, markPaymentFailed, saveOrder } from '@/lib/orders.server';
+import { applyRazorpayOneClickDetails, findOrderByGatewayOrNote, markPaid, markPaymentFailed, saveOrder, type OrderContactDetails } from '@/lib/orders.server';
 
 export const runtime = 'nodejs';
 
+interface WebhookCustomerDetails {
+  name?: string;
+  email?: string;
+  contact?: string;
+  shipping_address?: RazorpayShippingAddress;
+  billing_address?: RazorpayShippingAddress;
+}
+
 /**
  * Razorpay webhook endpoint (configure in Dashboard → Webhooks, set RAZORPAY_WEBHOOK_SECRET).
- * Webhooks are the source of truth for payment.captured / payment.failed / refund.processed,
+ * Webhooks are the source of truth for payment.captured / payment.failed / order.paid / refund.processed,
  * covering cases where the customer closes the browser before the client-side verify call.
  */
 export async function POST(request: Request) {
@@ -20,24 +29,77 @@ export async function POST(request: Request) {
   const event = JSON.parse(raw) as {
     event: string;
     payload?: {
-      payment?: { entity?: { id: string; order_id: string; status: string; error_description?: string } };
+      payment?: {
+        entity?: {
+          id: string;
+          order_id: string;
+          status: string;
+          error_description?: string;
+          email?: string;
+          contact?: string;
+          notes?: Record<string, string>;
+          customer_details?: WebhookCustomerDetails;
+        };
+      };
+      order?: {
+        entity?: {
+          id: string;
+          status: string;
+          notes?: Record<string, string>;
+          customer_details?: WebhookCustomerDetails;
+        };
+      };
       refund?: { entity?: { amount: number } };
     };
   };
   const payment = event.payload?.payment?.entity;
-  console.info('[payments] webhook', event.event, payment?.order_id, payment?.id, payment?.status);
-  if (!payment?.order_id) return Response.json({ ok: true });
+  const rpOrder = event.payload?.order?.entity;
+  const gatewayOrderId = payment?.order_id || rpOrder?.id;
+  const noteOrderId = payment?.notes?.order_id || rpOrder?.notes?.order_id;
+  console.info('[payments] webhook', event.event, gatewayOrderId, payment?.id, payment?.status || rpOrder?.status);
+  if (!gatewayOrderId) return Response.json({ ok: true });
 
-  const order = await findOrderByGatewayId(payment.order_id);
+  const order = await findOrderByGatewayOrNote(gatewayOrderId, noteOrderId);
   if (!order) return Response.json({ ok: true });
 
+  const mergedAddress = mergeRazorpayAddress(
+    payment?.customer_details?.shipping_address,
+    rpOrder?.customer_details?.shipping_address,
+    payment?.customer_details?.billing_address,
+    rpOrder?.customer_details?.billing_address
+  );
+  const webhookContact: OrderContactDetails = {
+    name: payment?.customer_details?.name || rpOrder?.customer_details?.name || mergedAddress?.name,
+    email: payment?.customer_details?.email || rpOrder?.customer_details?.email || payment?.email,
+    contact: payment?.customer_details?.contact || rpOrder?.customer_details?.contact || payment?.contact || mergedAddress?.contact,
+    shippingAddress: mergedAddress
+  };
+
   if (event.event === 'payment.captured' || event.event === 'order.paid') {
-    const paid = await markPaid(order, payment.order_id, payment.id, (await fetchPaymentMethod(payment.id)) || 'UPI');
-    if (paid.oneClick) await applyRazorpayOneClickDetails(paid, payment.order_id, payment.id);
+    const paymentId = payment?.id || order.payment?.gatewayPaymentId || '';
+    const method = (paymentId ? await fetchPaymentMethod(paymentId) : undefined) || 'UPI';
+    const paid = paymentId ? await markPaid(order, gatewayOrderId, paymentId, method) : order;
+    if (paid.oneClick) await applyRazorpayOneClickDetails(paid, gatewayOrderId, paymentId || undefined, webhookContact);
     // Covers shoppers who closed the browser before /api/payments/verify ran.
     await afterOrderPaid(order.id).catch((err) => console.error('[payments] webhook afterOrderPaid failed', err));
-  } else if (event.event === 'payment.failed') await markPaymentFailed(order, payment.order_id, payment.error_description || 'Payment failed', payment.id);
-  else if (event.event === 'refund.processed' && order.paymentStatus !== 'Refunded') {
+  } else if (event.event === 'payment.failed') {
+    const reason = payment?.error_description || 'Payment failed';
+    let failed = await markPaymentFailed(order, gatewayOrderId, reason, payment?.id);
+    if (failed.oneClick) {
+      failed = await applyRazorpayOneClickDetails(failed, gatewayOrderId, payment?.id, webhookContact);
+    }
+    const cart = await upsertAbandonedCartFromOrder(failed, {
+      failureReason: reason,
+      gatewayOrderId,
+      source: 'checkout_failed'
+    }).catch((err) => {
+      console.error('[payments] webhook abandoned upsert failed', failed.id, err);
+      return null;
+    });
+    if (cart && failed.abandonedCartId !== cart.id) {
+      await saveOrder({ ...failed, abandonedCartId: cart.id });
+    }
+  } else if (event.event === 'refund.processed' && order.paymentStatus !== 'Refunded') {
     const at = new Date().toISOString();
     await saveOrder({
       ...order,

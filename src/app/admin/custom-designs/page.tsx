@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, ExternalLink, Mail, MessageCircle, Phone, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { PageHeader } from '@/components/admin/ui';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
+import { inDateRange } from '@/lib/admin';
 import { useStore } from '@/context/StoreContext';
 import type { CustomDesignIdea } from '@/lib/customDesigns.server';
 import styles from '../admin.module.css';
@@ -34,6 +36,7 @@ function whatsappHref(phone: string) {
 
 export default function AdminCustomDesignsPage() {
   const { showToast } = useStore();
+  const { range } = useAdminDateRange();
   const [ideas, setIdeas] = useState<CustomDesignIdea[] | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -85,16 +88,20 @@ export default function AdminCustomDesignsPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [preview]);
 
-  const filtered = useMemo(() => {
+  const scopedIdeas = useMemo(() => {
     if (!ideas) return [];
+    return ideas.filter((item) => inDateRange(new Date(item.createdAt).getTime(), range.start, range.end));
+  }, [ideas, range.start, range.end]);
+
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return ideas;
-    return ideas.filter((item) =>
+    if (!q) return scopedIdeas;
+    return scopedIdeas.filter((item) =>
       [item.phone, item.email, item.idea ?? '', item.originalFileName].some((val) =>
         val.toLowerCase().includes(q)
       )
     );
-  }, [ideas, query]);
+  }, [scopedIdeas, query]);
 
   const remove = async (id: string) => {
     if (!confirm('Delete this custom lighter design and its uploaded image?')) return;
@@ -119,7 +126,7 @@ export default function AdminCustomDesignsPage() {
         title="Custom Lighter Designs"
         subtitle={
           ideas
-            ? `${ideas.length} uploaded design${ideas.length === 1 ? '' : 's'} from storefront`
+            ? `${scopedIdeas.length} uploaded design${scopedIdeas.length === 1 ? '' : 's'} · ${range.label}`
             : 'Loading…'
         }
         actions={

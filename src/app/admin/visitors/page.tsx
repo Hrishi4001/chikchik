@@ -15,12 +15,12 @@ import {
   Users,
 } from 'lucide-react';
 import { BarList, Badge, ColumnChart, PageHeader, Segmented, StatTile } from '@/components/admin/ui';
-import { downloadCsv, formatDateTime, groupSum, inr, pctChange } from '@/lib/admin';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
+import { downloadCsv, formatDateTime, groupSum, inDateRange, inr, pctChange, toLocalDateKey } from '@/lib/admin';
 import type { BehaviorEventType } from '@/lib/behavior';
 import { buildWhatsAppSendUrl } from '@/lib/whatsappTemplates';
 import styles from '../admin.module.css';
 
-type Range = 7 | 30 | 90;
 type Tab = 'overview' | 'behaviors' | 'journeys' | 'leads';
 type SessionFilter = 'all' | 'high_intent' | 'purchased' | 'engaged' | 'bounced';
 
@@ -145,20 +145,14 @@ function countryName(code: string) {
   }
 }
 
-function inWindow<T extends { t: number }>(rows: T[], days: number, offsetDays = 0) {
-  const end = Date.now() - offsetDays * 86400000;
-  const start = end - days * 86400000;
-  return rows.filter((r) => r.t > start && r.t <= end);
-}
-
-/** Unique visitors are counted per day: the anonymous visit hash rotates daily. */
+/** Unique visitors are counted per local day: the anonymous visit hash rotates daily. */
 function uniqueVisitors(visits: Visit[]) {
-  return new Set(visits.map((v) => `${new Date(v.t).toISOString().slice(0, 10)}|${v.vh}`)).size;
+  return new Set(visits.map((v) => `${toLocalDateKey(v.t)}|${v.vh}`)).size;
 }
 
 function sessionKeyFor(row: { t: number; vh: string; sid?: string }) {
   if (row.sid) return `sid:${row.sid}`;
-  return `day:${new Date(row.t).toISOString().slice(0, 10)}|${row.vh}`;
+  return `day:${toLocalDateKey(row.t)}|${row.vh}`;
 }
 
 function fmtDuration(seconds: number): string {
@@ -225,7 +219,7 @@ function leadThankYouMessage(lead: Lead): string {
 }
 
 export default function AdminVisitorsPage() {
-  const [range, setRange] = useState<Range>(30);
+  const { range } = useAdminDateRange();
   const [tab, setTab] = useState<Tab>('overview');
   const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all');
   const [expandedSession, setExpandedSession] = useState<string | null>(null);
@@ -233,7 +227,7 @@ export default function AdminVisitorsPage() {
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/admin/visitors?days=${range}`, { cache: 'no-store' }).catch(() => null);
+    const res = await fetch(`/api/admin/visitors?from=${range.start}&to=${range.end}`, { cache: 'no-store' }).catch(() => null);
     if (!res?.ok) return setError('Could not load visitor data');
     setError('');
     const json = (await res.json()) as Partial<Data>;
@@ -243,7 +237,7 @@ export default function AdminVisitorsPage() {
       consents: json.consents ?? [],
       leads: json.leads ?? [],
     });
-  }, [range]);
+  }, [range.start, range.end]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount / range change
@@ -252,35 +246,51 @@ export default function AdminVisitorsPage() {
 
   const stats = useMemo(() => {
     if (!data) return null;
-    const visits = inWindow(data.visits, range);
-    const prev = inWindow(data.visits, range, range);
-    const events = inWindow(data.events, range);
-    const consents = inWindow(data.consents, range);
+    const visits = data.visits.filter((r) => inDateRange(r.t, range.start, range.end));
+    const prev = data.visits.filter((r) => inDateRange(r.t, range.prevStart, range.prevEnd));
+    const events = data.events.filter((r) => inDateRange(r.t, range.start, range.end));
+    const consents = data.consents.filter((r) => inDateRange(r.t, range.start, range.end));
     const visitors = uniqueVisitors(visits);
     const prevVisitors = uniqueVisitors(prev);
 
-    // First view of each visitor per day decides their country/device so they're counted once
+    // First view of each visitor per local day decides their country/device so they're counted once
     const firstViews = new Map<string, Visit>();
     for (const v of visits) {
-      const key = `${new Date(v.t).toISOString().slice(0, 10)}|${v.vh}`;
+      const key = `${toLocalDateKey(v.t)}|${v.vh}`;
       if (!firstViews.has(key)) firstViews.set(key, v);
     }
     const people = [...firstViews.values()];
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const daily = Array.from({ length: range }, (_, i) => {
-      const d = new Date(today.getTime() - (range - 1 - i) * 86400000);
-      return { key: d.toDateString(), label: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), visitors: 0, views: 0 };
-    });
-    const byDay = new Map(daily.map((d) => [d.key, d]));
-    for (const v of visits) {
-      const b = byDay.get(new Date(v.t).toDateString());
-      if (b) b.views += 1;
-    }
-    for (const p of people) {
-      const b = byDay.get(new Date(p.t).toDateString());
-      if (b) b.visitors += 1;
+    const daily: { key: string; label: string; visitors: number; views: number }[] = [];
+    if (range.isSingleDay) {
+      for (let h = 0; h < 24; h++) {
+        daily.push({ key: String(h), label: `${String(h).padStart(2, '0')}:00`, visitors: 0, views: 0 });
+      }
+      for (const v of visits) daily[new Date(v.t).getHours()].views += 1;
+      for (const p of people) daily[new Date(p.t).getHours()].visitors += 1;
+    } else {
+      const cursor = new Date(range.start);
+      cursor.setHours(0, 0, 0, 0);
+      let count = 0;
+      while (cursor.getTime() <= range.end && count < 366) {
+        daily.push({
+          key: toLocalDateKey(cursor),
+          label: cursor.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+          visitors: 0,
+          views: 0
+        });
+        cursor.setDate(cursor.getDate() + 1);
+        count += 1;
+      }
+      const byDay = new Map(daily.map((d) => [d.key, d]));
+      for (const v of visits) {
+        const b = byDay.get(toLocalDateKey(v.t));
+        if (b) b.views += 1;
+      }
+      for (const p of people) {
+        const b = byDay.get(toLocalDateKey(p.t));
+        if (b) b.visitors += 1;
+      }
     }
 
     // Build visitor sessions (combining page views + behavior events)
@@ -536,7 +546,7 @@ export default function AdminVisitorsPage() {
       consentTotal,
       analyticsRate: consentTotal ? Math.round((consents.filter((c) => c.analytics).length / consentTotal) * 100) : 0,
       marketingRate: consentTotal ? Math.round((consents.filter((c) => c.marketing).length / consentTotal) * 100) : 0,
-      newLeads: inWindow(data.leads, range).length,
+      newLeads: data.leads.filter((l) => inDateRange(l.t, range.start, range.end)).length,
     };
   }, [data, range]);
 
@@ -586,19 +596,7 @@ export default function AdminVisitorsPage() {
     <>
       <PageHeader
         title="Visitors & Behavior"
-        subtitle={`Traffic, user actions, shopping funnel, session journeys and leads — last ${range} days`}
-        actions={
-          <Segmented
-            label="Date range"
-            value={range}
-            onChange={setRange}
-            options={[
-              { value: 7, label: '7 days' },
-              { value: 30, label: '30 days' },
-              { value: 90, label: '90 days' },
-            ]}
-          />
-        }
+        subtitle={`Traffic, user actions, shopping funnel, session journeys and leads — ${range.label}`}
       />
 
       {error && <div className={styles.empty}>{error}</div>}
@@ -673,7 +671,7 @@ export default function AdminVisitorsPage() {
             <>
               <section className={styles.card} style={{ marginBottom: '1rem' }}>
                 <div className={styles.cardHeader}>
-                  <h2>Visitors per day</h2>
+                  <h2>{range.isSingleDay ? 'Visitors by hour' : 'Visitors per day'}</h2>
                 </div>
                 <ColumnChart
                   data={stats.daily}
@@ -683,7 +681,7 @@ export default function AdminVisitorsPage() {
                   formatAxis={(v) => String(Math.round(v * 10) / 10)}
                   tooltipExtra={(d) => `${d.views} page views`}
                   height={240}
-                  caption={`Unique visitors per day, last ${range} days`}
+                  caption={`Unique visitors ${range.isSingleDay ? 'by hour' : 'per day'}, ${range.label}`}
                 />
               </section>
 

@@ -102,8 +102,12 @@ export async function afterOrderPaid(orderId: string): Promise<Order | null> {
   if (order.delhivery?.waybill) order = await notifyOnce(order, 'shippedAt', 'Shipping email sent', sendShippedEmail);
 
   if (order !== start) await saveOrder(order);
-  await markAbandonedCartRecovered({ phone: order.customerPhone, email: order.customerEmail, orderId: order.id }).catch((err) =>
-    console.error('[fulfillment] abandoned recovery', err)
-  );
+  await markAbandonedCartRecovered({
+    phone: order.customerPhone,
+    email: order.customerEmail,
+    orderId: order.id,
+    orderNumber: order.orderNumber,
+    gatewayOrderId: order.payment?.gatewayOrderId
+  }).catch((err) => console.error('[fulfillment] abandoned recovery', err));
   return order;
 }

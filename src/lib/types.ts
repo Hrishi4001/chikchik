@@ -188,6 +188,8 @@ export interface Order {
   notifications?: { confirmationAt?: string; adminAlertAt?: string; shippedAt?: string; deliveredAt?: string };
   /** Placed through Razorpay Magic Checkout: contact and address arrive from Razorpay after payment. */
   oneClick?: boolean;
+  /** Linked abandoned cart record id, when this order was abandoned or failed checkout. */
+  abandonedCartId?: string;
 }
 
 /** Checkout request; the server looks up prices itself and never trusts amounts from the browser. */

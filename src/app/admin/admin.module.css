@@ -1194,3 +1194,70 @@
   border-color: var(--a-brand);
   color: #fff;
 }
+
+.globalFilterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--a-surface);
+  border: 1px solid var(--a-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.globalFilterLabel {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--a-ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dateFilter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.customDates {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--a-border-strong);
+  border-radius: 7px;
+  background: var(--a-surface-subdued);
+}
+
+.dateInput {
+  border: 1px solid var(--a-border);
+  border-radius: 5px;
+  background: var(--a-surface);
+  color: var(--a-ink);
+  font-size: 0.76rem;
+  font-family: inherit;
+  padding: 0.25rem 0.45rem;
+}
+
+.dateInput:focus {
+  outline: none;
+  border-color: var(--a-link);
+  box-shadow: 0 0 0 2px rgba(0, 91, 211, 0.15);
+}
+
+.dateBadge {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--a-ink-2);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--a-surface-subdued);
+  border: 1px solid var(--a-border);
+  white-space: nowrap;
+}

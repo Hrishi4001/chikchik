@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Trash2, PlusCircle } from 'lucide-react';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
+import { inDateRange } from '@/lib/admin';
 import type { AdminPreorderOverview, ManualPreorderSource } from '@/lib/preorderCounts.server';
 import styles from '../admin.module.css';
 
@@ -12,6 +14,7 @@ const SOURCE_LABELS: Record<ManualPreorderSource, string> = {
 };
 
 export default function AdminPreordersPage() {
+  const { range } = useAdminDateRange();
   const [data, setData] = useState<AdminPreorderOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -95,12 +98,19 @@ export default function AdminPreordersPage() {
     }
   };
 
+  const scopedEntries = useMemo(() => {
+    if (!data) return [];
+    return data.entries.filter((entry) =>
+      inDateRange(new Date(entry.recordedAt).getTime(), range.start, range.end)
+    );
+  }, [data, range.start, range.end]);
+
   return (
     <div>
       <div className={styles.pageHeader}>
         <div>
           <h1 className={styles.pageTitle}>Pre-orders</h1>
-          <p className={styles.pageSub}>Track paid website orders and log genuine WhatsApp, offline, or wholesale pre-orders.</p>
+          <p className={styles.pageSub}>Track paid website orders and log genuine WhatsApp, offline, or wholesale pre-orders · Offline log filtered to {range.label}</p>
         </div>
       </div>
 
@@ -208,9 +218,9 @@ export default function AdminPreordersPage() {
           </section>
 
           <section className={styles.card} style={{ padding: '1.1rem', overflowX: 'auto' }}>
-            <h2 style={{ fontSize: '1rem', fontWeight: 700, margin: '0 0 0.75rem' }}>Offline / WhatsApp / Wholesale log</h2>
-            {data.entries.length === 0 ? (
-              <p style={{ margin: 0, color: '#6B7280', fontSize: '0.86rem' }}>No offline pre-orders logged yet.</p>
+            <h2 style={{ fontSize: '1rem', fontWeight: 700, margin: '0 0 0.75rem' }}>Offline / WhatsApp / Wholesale log · {range.label}</h2>
+            {scopedEntries.length === 0 ? (
+              <p style={{ margin: 0, color: '#6B7280', fontSize: '0.86rem' }}>No offline pre-orders logged in {range.label.toLowerCase()}.</p>
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
                 <thead>
@@ -225,7 +235,7 @@ export default function AdminPreordersPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.entries.map((entry) => (
+                  {scopedEntries.map((entry) => (
                     <tr key={entry.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
                       <td style={{ padding: '0.6rem 0.5rem', whiteSpace: 'nowrap' }}>
                         {new Date(entry.recordedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}

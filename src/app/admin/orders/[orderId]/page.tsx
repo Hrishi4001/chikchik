@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { ArrowLeft, Printer, Mail, Phone, Truck, RefreshCw, ExternalLink, Calendar, MessageCircle, Copy } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, PageHeader } from '@/components/admin/ui';
-import { formatDateTime, FULFILLMENT_FLOW, fulfillmentTone, inr, paymentLabel, paymentTone } from '@/lib/admin';
+import { formatAddressLines, formatDateTime, FULFILLMENT_FLOW, fulfillmentTone, inr, paymentLabel, paymentTone } from '@/lib/admin';
 import {
   buildWhatsAppSendUrl,
   defaultTemplateForStatus,
@@ -539,25 +539,54 @@ export default function AdminOrderDetailPage() {
           <section className={styles.card}>
             <div className={styles.cardHeader}>
               <h2>Customer</h2>
+              {order.abandonedCartId && (
+                <Link href="/admin/abandoned">
+                  <Badge tone="info">Abandoned cart linked</Badge>
+                </Link>
+              )}
             </div>
             <p style={{ fontWeight: 600 }}>{order.customerName}</p>
-            <p className={styles.muted} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.35rem' }}>
-              <Mail size={13} /> <a href={`mailto:${order.customerEmail}`}>{order.customerEmail}</a>
-            </p>
-            <p className={styles.muted} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.2rem' }}>
-              <Phone size={13} /> <a href={`tel:${order.customerPhone.replace(/\s/g, '')}`}>{order.customerPhone}</a>
-            </p>
+            {order.customerEmail ? (
+              <p className={styles.muted} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.35rem' }}>
+                <Mail size={13} /> <a href={`mailto:${order.customerEmail}`}>{order.customerEmail}</a>
+              </p>
+            ) : (
+              <p className={styles.muted} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.35rem' }}>
+                <Mail size={13} /> <span>No email provided</span>
+              </p>
+            )}
+            {order.customerPhone ? (
+              <p className={styles.muted} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.2rem' }}>
+                <Phone size={13} /> <a href={`tel:${order.customerPhone.replace(/\s/g, '')}`}>{order.customerPhone}</a>
+              </p>
+            ) : (
+              <p className={styles.muted} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: '0.2rem' }}>
+                <Phone size={13} /> <span>No phone provided</span>
+              </p>
+            )}
             <h3 style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--a-muted)', margin: '1.1rem 0 0.4rem' }}>Ship to</h3>
-            <p style={{ fontSize: '0.84rem', lineHeight: 1.5 }}>
-              {addr.fullName}
-              <br />
-              {addr.street}
-              {addr.apartment && `, ${addr.apartment}`}
-              <br />
-              {addr.city}, {addr.state} {addr.pincode}
-              <br />
-              {addr.country}
-            </p>
+            {(() => {
+              const lines = formatAddressLines(addr);
+              if (lines.length === 0) {
+                return <p className={styles.muted}>No delivery address received yet</p>;
+              }
+              return (
+                <p style={{ fontSize: '0.84rem', lineHeight: 1.5 }}>
+                  {addr.fullName && addr.fullName !== 'Express checkout' && (
+                    <>
+                      {addr.fullName}
+                      <br />
+                    </>
+                  )}
+                  {lines.map((line, idx) => (
+                    <span key={idx}>
+                      {line}
+                      {idx < lines.length - 1 && <br />}
+                    </span>
+                  ))}
+                </p>
+              );
+            })()}
             <p className={styles.muted} style={{ marginTop: '0.5rem' }}>
               Estimated delivery {order.estimatedDelivery}
             </p>

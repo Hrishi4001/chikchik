@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Badge, PageHeader } from '@/components/admin/ui';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
+import { inDateRange } from '@/lib/admin';
 import { useStore } from '@/context/StoreContext';
 import type { StoreReview } from '@/lib/reviews';
 import styles from '../admin.module.css';
@@ -11,6 +13,7 @@ type AdminReview = StoreReview & { createdAt: string; hidden?: boolean };
 
 export default function AdminReviewsPage() {
   const { showToast } = useStore();
+  const { range } = useAdminDateRange();
   const [reviews, setReviews] = useState<AdminReview[] | null>(null);
 
   useEffect(() => {
@@ -35,12 +38,23 @@ export default function AdminReviewsPage() {
     showToast(r.hidden ? 'Review published' : 'Review hidden from the store', 'info');
   };
 
+  const scopedReviews = reviews
+    ? reviews.filter((r) => inDateRange(new Date(r.createdAt || r.date).getTime(), range.start, range.end))
+    : null;
+
   return (
     <>
-      <PageHeader title="Reviews" subtitle={reviews ? `${reviews.length} reviews · ${reviews.filter((r) => !r.hidden).length} published` : 'Loading…'} />
+      <PageHeader
+        title="Reviews"
+        subtitle={
+          scopedReviews
+            ? `${scopedReviews.length} review${scopedReviews.length === 1 ? '' : 's'} · ${scopedReviews.filter((r) => !r.hidden).length} published · ${range.label}`
+            : 'Loading…'
+        }
+      />
       <section className={styles.card}>
-        {reviews && reviews.length === 0 ? (
-          <div className={styles.empty}>No reviews yet. Ask recent buyers to review their piece from the product page.</div>
+        {scopedReviews && scopedReviews.length === 0 ? (
+          <div className={styles.empty}>No reviews in {range.label.toLowerCase()}.</div>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
@@ -56,7 +70,7 @@ export default function AdminReviewsPage() {
                 </tr>
               </thead>
               <tbody>
-                {reviews?.map((r) => (
+                {scopedReviews?.map((r) => (
                   <tr key={r.id}>
                     <td>{r.date}</td>
                     <td>

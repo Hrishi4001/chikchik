@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { Search, Download, MessageCircle } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { Badge, PageHeader } from '@/components/admin/ui';
-import { downloadCsv, fulfillmentTone, inr, isSale, itemCount, orderTime, paymentLabel, paymentTone } from '@/lib/admin';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
+import { downloadCsv, filterOrdersByRange, formatAddressOneLine, fulfillmentTone, inr, isSale, itemCount, orderTime, paymentLabel, paymentTone } from '@/lib/admin';
 import {
   buildWhatsAppSendUrl,
   defaultTemplateForStatus,
@@ -34,42 +35,67 @@ const inTab = (o: Order, tab: OrderTab) => (tab === 'successful' ? isSuccessful(
 export default function AdminOrdersPage() {
   const router = useRouter();
   const { orders } = useStore();
+  const { range } = useAdminDateRange();
   const [query, setQuery] = useState('');
   const [fulfillment, setFulfillment] = useState<(typeof FULFILLMENT)[number]>('All');
   const [payment, setPayment] = useState<(typeof PAYMENT)[number]>('All');
   const [sort, setSort] = useState<'newest' | 'oldest' | 'total'>('newest');
   const [tab, setTab] = useState<OrderTab>('successful');
+
+  const scopedOrders = useMemo(
+    () => filterOrdersByRange(orders, range.start, range.end),
+    [orders, range.start, range.end]
+  );
+
   const tabCounts = useMemo(
-    () => ({ successful: orders.filter(isSuccessful).length, unpaid: orders.filter(isUnpaid).length, all: orders.length }),
-    [orders]
+    () => ({
+      successful: scopedOrders.filter(isSuccessful).length,
+      unpaid: scopedOrders.filter(isUnpaid).length,
+      all: scopedOrders.length
+    }),
+    [scopedOrders]
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return orders
+    return scopedOrders
       .filter((o) => inTab(o, tab))
       .filter((o) => fulfillment === 'All' || o.fulfillmentStatus === fulfillment)
       .filter((o) => payment === 'All' || o.paymentStatus === payment)
       .filter(
         (o) =>
           !q ||
-          [o.orderNumber, o.customerName, o.customerEmail, o.customerPhone, o.shippingAddress.city, o.payment?.gatewayPaymentId]
+          [
+            o.orderNumber,
+            o.customerName,
+            o.customerEmail,
+            o.customerPhone,
+            o.shippingAddress.street,
+            o.shippingAddress.city,
+            o.shippingAddress.state,
+            o.shippingAddress.pincode,
+            o.payment?.gatewayOrderId,
+            o.payment?.gatewayPaymentId
+          ]
             .filter(Boolean)
             .some((v) => v!.toLowerCase().includes(q))
       )
       .sort((a, b) => (sort === 'total' ? b.total - a.total : sort === 'oldest' ? orderTime(a) - orderTime(b) : orderTime(b) - orderTime(a)));
-  }, [orders, query, fulfillment, payment, sort, tab]);
+  }, [scopedOrders, query, fulfillment, payment, sort, tab]);
 
   const exportCsv = () =>
     downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}.csv`, [
-      ['Order', 'Date', 'Customer', 'Email', 'Phone', 'City', 'Items', 'Subtotal', 'Discount', 'Shipping', 'Total', 'Method', 'Payment', 'Payment ID', 'Fulfilment', 'Tracking'],
+      ['Order', 'Date', 'Customer', 'Email', 'Phone', 'Address', 'City', 'State', 'Pincode', 'Items', 'Subtotal', 'Discount', 'Shipping', 'Total', 'Method', 'Payment', 'Payment ID', 'Gateway Order ID', 'Fulfilment', 'Tracking'],
       ...filtered.map((o) => [
         o.orderNumber,
         o.createdAt || o.date,
         o.customerName,
         o.customerEmail,
         o.customerPhone,
+        [o.shippingAddress.street, o.shippingAddress.apartment].filter(Boolean).join(', '),
         o.shippingAddress.city,
+        o.shippingAddress.state,
+        o.shippingAddress.pincode,
         itemCount(o),
         o.subtotal,
         o.discount,
@@ -78,6 +104,7 @@ export default function AdminOrdersPage() {
         o.paymentMethod,
         o.paymentStatus,
         o.payment?.gatewayPaymentId || '',
+        o.payment?.gatewayOrderId || '',
         o.fulfillmentStatus,
         o.trackingNumber || ''
       ])
@@ -87,7 +114,7 @@ export default function AdminOrdersPage() {
     <>
       <PageHeader
         title="Orders"
-        subtitle={`${filtered.length} of ${orders.length} orders`}
+        subtitle={`${filtered.length} of ${scopedOrders.length} orders · ${range.label}`}
         actions={
           <button className={styles.btn} onClick={exportCsv} disabled={!filtered.length}>
             <Download size={15} /> Export CSV
@@ -167,8 +194,13 @@ export default function AdminOrdersPage() {
                         <div className={styles.muted}>{o.date}</div>
                       </td>
                       <td>
-                        {o.customerName}
-                        <div className={styles.muted}>{o.shippingAddress.city}</div>
+                        <strong>{o.customerName}</strong>
+                        {o.customerPhone && <div className={styles.muted}>{o.customerPhone}</div>}
+                        {formatAddressOneLine(o.shippingAddress) ? (
+                          <div className={styles.muted} style={{ fontSize: '0.78rem', maxWidth: 260 }}>
+                            {formatAddressOneLine(o.shippingAddress)}
+                          </div>
+                        ) : null}
                       </td>
                       <td>{itemCount(o)}</td>
                       <td>{o.paymentMethod}</td>

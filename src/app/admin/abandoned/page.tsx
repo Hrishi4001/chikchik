@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Copy, Mail, MessageCircle, RefreshCw, Search, CheckCircle2, XCircle, RotateCcw, CloudDownload } from 'lucide-react';
 import { Badge, PageHeader, StatTile } from '@/components/admin/ui';
-import { formatDateTime, inr } from '@/lib/admin';
+import { useAdminDateRange } from '@/components/admin/DateRangeFilter';
+import { formatAddressLines, formatDateTime, inDateRange, inr } from '@/lib/admin';
 import { buildWhatsAppSendUrl } from '@/lib/whatsappTemplates';
 import type { AbandonedCart } from '@/lib/abandoned.server';
 import styles from '../admin.module.css';
@@ -26,6 +27,7 @@ function recoveryMessage(c: AbandonedCart) {
 }
 
 export default function AdminAbandonedPage() {
+  const { range } = useAdminDateRange();
   const [carts, setCarts] = useState<AbandonedCart[]>([]);
   const [emailConfigured, setEmailConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -110,8 +112,13 @@ export default function AdminAbandonedPage() {
     }
   };
 
+  const scopedCarts = useMemo(
+    () => carts.filter((c) => inDateRange(new Date(c.updatedAt || c.createdAt).getTime(), range.start, range.end)),
+    [carts, range.start, range.end]
+  );
+
   const counts = useMemo(() => {
-    const by = (s: Tab) => carts.filter((c) => c.status === s);
+    const by = (s: Tab) => scopedCarts.filter((c) => c.status === s);
     return {
       open: by('open').length,
       recovered: by('recovered').length,
@@ -119,14 +126,20 @@ export default function AdminAbandonedPage() {
       openValue: by('open').reduce((s, c) => s + cartValue(c), 0),
       recoveredValue: by('recovered').reduce((s, c) => s + cartValue(c), 0)
     };
-  }, [carts]);
+  }, [scopedCarts]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return carts
+    return scopedCarts
       .filter((c) => c.status === tab)
-      .filter((c) => !q || [c.name, c.phone, c.email, c.city, c.pincode, ...c.items.map((i) => i.name)].filter(Boolean).some((v) => v!.toLowerCase().includes(q)));
-  }, [carts, tab, query]);
+      .filter(
+        (c) =>
+          !q ||
+          [c.name, c.phone, c.email, c.street, c.apartment, c.city, c.state, c.pincode, c.orderNumber, c.gatewayOrderId, ...c.items.map((i) => i.name)]
+            .filter(Boolean)
+            .some((v) => v!.toLowerCase().includes(q))
+      );
+  }, [scopedCarts, tab, query]);
 
   const recoveryRate = counts.open + counts.recovered ? Math.round((counts.recovered / (counts.open + counts.recovered)) * 100) : 0;
 
@@ -134,7 +147,7 @@ export default function AdminAbandonedPage() {
     <>
       <PageHeader
         title="Abandoned carts"
-        subtitle="Shoppers who started Magic Checkout but didn't pay"
+        subtitle={`Shoppers who started Magic Checkout but didn't pay · ${range.label}`}
         actions={
           <>
             <button className={`${styles.btn} ${styles.btnPrimary}`} onClick={syncRazorpay} disabled={syncing} title="Pull unpaid Razorpay orders from the last 7 days">
@@ -178,7 +191,7 @@ export default function AdminAbandonedPage() {
       <div className={styles.toolbar}>
         <label className={styles.search}>
           <Search size={15} color="#616161" />
-          <input placeholder="Search name, phone, email, city, product" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search abandoned carts" />
+          <input placeholder="Search name, phone, email, address, order #, product" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search abandoned carts" />
         </label>
       </div>
 
@@ -203,13 +216,32 @@ export default function AdminAbandonedPage() {
                 {filtered.map((c) => {
                   const wa = c.phone ? buildWhatsAppSendUrl(c.phone, recoveryMessage(c)) : '';
                   const isBusy = (a: string) => busy === `${c.id}:${a}`;
+                  const addrLines = formatAddressLines({ street: c.street, apartment: c.apartment, city: c.city, state: c.state, pincode: c.pincode, country: c.country });
+                  const sourceLabel = c.source === 'razorpay_magic' ? 'Magic Checkout' : c.source === 'checkout_failed' ? 'Checkout failed' : 'Razorpay sync';
                   return (
                     <tr key={c.id}>
                       <td>
                         <strong>{c.name || 'Unknown'}</strong>
                         <div className={styles.muted}>{c.phone || '—'}</div>
                         {c.email && <div className={styles.muted}>{c.email}</div>}
-                        {(c.city || c.pincode) && <div className={styles.muted}>{[c.city, c.pincode].filter(Boolean).join(' ')}</div>}
+                        {addrLines.length > 0 && (
+                          <div className={styles.muted} style={{ marginTop: '0.2rem', fontSize: '0.78rem', lineHeight: 1.35 }}>
+                            {addrLines.map((line, idx) => (
+                              <div key={idx}>{line}</div>
+                            ))}
+                          </div>
+                        )}
+                        <div className={styles.badgeRow} style={{ marginTop: '0.3rem' }}>
+                          <Badge tone={c.source === 'checkout_failed' ? 'critical' : 'neutral'}>{sourceLabel}</Badge>
+                          {c.orderId && (
+                            <Link href={`/admin/orders/${c.orderId}`}>
+                              <Badge tone={c.paymentStatus === 'Paid' ? 'good' : c.paymentStatus === 'Failed' ? 'critical' : 'warning'}>
+                                {c.orderNumber || 'Order'}
+                              </Badge>
+                            </Link>
+                          )}
+                        </div>
+                        {c.failureReason && <div className={styles.muted} style={{ marginTop: '0.2rem', fontSize: '0.75rem' }}>{c.failureReason}</div>}
                       </td>
                       <td>
                         {c.items.length ? (
@@ -233,7 +265,7 @@ export default function AdminAbandonedPage() {
                           {c.status === 'recovered' && (
                             <Badge tone="good">
                               Recovered{c.recoveredOrderId ? ' · ' : ''}
-                              {c.recoveredOrderId && <Link href={`/admin/orders/${c.recoveredOrderId}`}>order</Link>}
+                              {c.recoveredOrderId && <Link href={`/admin/orders/${c.recoveredOrderId}`}>{c.recoveredOrderNumber || 'order'}</Link>}
                             </Badge>
                           )}
                         </div>
