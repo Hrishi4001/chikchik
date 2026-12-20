@@ -263,6 +263,40 @@ export async function markPaymentFailed(order: Order, gatewayOrderId: string, re
   return updated;
 }
 
+const PUBLIC_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://chikchik.club').replace(/\/+$/, '');
+
+function toPublicHttpsImageUrl(src: string | undefined, origin?: string): string | undefined {
+  if (!src) return undefined;
+  const trimmed = src.trim();
+  if (!trimmed) return undefined;
+
+  const isLocalHost = (host: string) =>
+    /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\d+\.\d+\.\d+\.\d+)$/i.test(host);
+
+  try {
+    let base = PUBLIC_SITE_URL;
+    if (origin) {
+      const originUrl = new URL(origin);
+      if (originUrl.protocol === 'https:' && !isLocalHost(originUrl.hostname)) {
+        base = originUrl.origin;
+      }
+    }
+
+    const resolved = new URL(trimmed, base);
+    if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return undefined;
+    if (isLocalHost(resolved.hostname)) {
+      const pub = new URL(PUBLIC_SITE_URL);
+      resolved.protocol = pub.protocol;
+      resolved.host = pub.host;
+    } else if (resolved.protocol === 'http:') {
+      resolved.protocol = 'https:';
+    }
+    return resolved.toString();
+  } catch {
+    return undefined;
+  }
+}
+
 function buildRazorpayLineItems(
   order: Order,
   productTotalPaise: number,
@@ -278,13 +312,13 @@ function buildRazorpayLineItems(
   for (const item of order.items) {
     const unitPrice = Math.round(item.price * 100);
     const offerUnit = Math.max(0, Math.round(unitPrice * ratio));
-    const imageUrl = origin && item.productImage?.startsWith('/') ? `${origin}${item.productImage}` : item.productImage;
+    const imageUrl = toPublicHttpsImageUrl(item.productImage, origin);
     lineItems.push({
       sku: `${item.productId}-${item.size}`.slice(0, 50),
       variant_id: item.size.slice(0, 50),
       name: item.productTitle.slice(0, 100),
       description: item.size,
-      ...(imageUrl?.startsWith('https://') && { image_url: imageUrl }),
+      ...(imageUrl && { image_url: imageUrl }),
       price: unitPrice,
       offer_price: offerUnit,
       quantity: item.quantity
