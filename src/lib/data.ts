@@ -337,7 +337,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     ],
     "id": "ck-14",
     "slug": "great-white-flip-top-lighter",
-    "title": "The Great White",
+    "title": "The Great White Lighter",
     "subtitle": "Apex Series • Flip-Top Flint",
     "editionNumber": "07/07",
     "editionSize": 500,
