@@ -2,7 +2,12 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 
-const PUBLIC_PATHS = ['/admin/login', '/api/admin/login'];
+const PUBLIC_PATHS = [
+  '/admin/login',
+  '/api/admin/login',
+  '/api/admin/manifest.webmanifest',
+  '/api/admin/sw.js',
+];
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

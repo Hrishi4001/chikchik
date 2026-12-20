@@ -1,6 +1,4 @@
-import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 
@@ -105,17 +103,12 @@ self.addEventListener('fetch', (event) => {
 `;
 
 export async function GET() {
-  const session = await verifySessionToken((await cookies()).get(SESSION_COOKIE)?.value);
-  if (!session) {
-    return new NextResponse('Unauthorized', { status: 401 });
-  }
-
   return new NextResponse(SW_SOURCE, {
     status: 200,
     headers: {
       'Content-Type': 'application/javascript; charset=utf-8',
       'Service-Worker-Allowed': '/admin',
-      'Cache-Control': 'private, no-store',
+      'Cache-Control': 'no-cache',
     },
   });
 }

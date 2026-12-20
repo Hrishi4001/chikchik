@@ -82,7 +82,7 @@ function subscribeStandalone(callback: () => void) {
 
 /**
  * Mounts the Admin-only PWA manifest, iOS/Android meta tags, service worker, and
- * install button. Should only be rendered after admin login.
+ * install button across admin routes (including /admin/login).
  */
 export default function AdminPwa() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -106,7 +106,6 @@ export default function AdminPwa() {
     const manifestLink = document.createElement('link');
     manifestLink.rel = 'manifest';
     manifestLink.href = ADMIN_MANIFEST_URL;
-    manifestLink.crossOrigin = 'use-credentials';
     manifestLink.setAttribute('data-admin-pwa', 'true');
     document.head.appendChild(manifestLink);
 

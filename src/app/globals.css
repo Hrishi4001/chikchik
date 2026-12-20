@@ -4578,12 +4578,12 @@ html { scroll-behavior: smooth; }
 
 @media (max-width: 600px) {
   .matchbox-lighter-btn {
-    padding: 3.4rem 1rem 2rem;
+    padding: 2.5rem 1rem 1.5rem;
   }
 
   .matchbox-lighter-img {
-    width: clamp(190px, 56vw, 260px);
-    max-height: 52dvh;
+    width: clamp(130px, 39vw, 185px);
+    max-height: 44dvh;
   }
 }
 
