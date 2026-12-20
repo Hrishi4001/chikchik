@@ -224,7 +224,9 @@ export default function OrderSuccessPage({ params }: PageProps) {
         </div>
 
         <span style={{ fontSize: '0.78rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--color-orange)', fontWeight: 700 }}>
-          Payment &amp; Order Confirmed
+          {order.paymentMethod === 'COD' && order.paymentStatus === 'Pending'
+            ? 'Order Confirmed · Pay on Delivery'
+            : 'Payment & Order Confirmed'}
         </span>
 
         <h1 className="page-title" style={{ marginTop: '0.35rem', marginBottom: '0.5rem' }}>

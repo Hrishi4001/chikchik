@@ -13,8 +13,10 @@ const COOKIES = [
   { name: 'rv_consent', type: 'Strictly necessary', purpose: 'Remembers your cookie choices', duration: '6 months' },
   { name: 'admin_session', type: 'Strictly necessary', purpose: 'Keeps store staff signed in to the admin console (staff only)', duration: 'Session / up to 7 days' },
   { name: 'chikchik_cart, chikchik_wishlist (local storage)', type: 'Strictly necessary', purpose: 'Remembers your bag and wishlist on this device', duration: 'Until cleared' },
-  { name: 'he_phone_prompt (local storage)', type: 'Strictly necessary', purpose: 'Remembers that you closed the WhatsApp sign-up prompt', duration: 'Until cleared' },
+  { name: 'chikchik_phone_popup_v1 (local storage)', type: 'Strictly necessary', purpose: 'Remembers if you dismissed or submitted the WhatsApp drop-list prompt', duration: '7 days / until cleared' },
   { name: 'rv_vid', type: 'Analytics', purpose: 'A random ID used to tell new and returning visitors apart', duration: '12 months' },
+  { name: 'Google Ads tag (gtag.js)', type: 'Analytics & Marketing (third party)', purpose: 'Measures site visits and ad conversions using Google Consent Mode v2 (denied by default until you consent)', duration: 'Set by Google' },
+  { name: 'Meta Pixel (fbevents.js)', type: 'Marketing (third party)', purpose: 'Measures ad performance and page views — loaded only after you accept marketing cookies', duration: 'Set by Meta' },
   { name: 'Razorpay cookies', type: 'Strictly necessary (third party)', purpose: 'Fraud prevention and secure payment at checkout', duration: 'Set by Razorpay' },
 ];
 
@@ -39,7 +41,7 @@ export default function CookiePolicyPage() {
             <ul>
               <li><strong>Strictly necessary:</strong> needed for the store to work: your bag, wishlist, checkout, security, and remembering your cookie choice. These cannot be switched off.</li>
               <li><strong>Analytics (optional):</strong> a random visitor ID that helps us count returning visitors and understand which pages are useful. It does not contain your name, phone or email.</li>
-              <li><strong>Marketing (optional):</strong> allows us to show you relevant offers on our site, such as our WhatsApp/SMS sign-up. We do not use third-party advertising cookies.</li>
+              <li><strong>Marketing (optional):</strong> allows us to measure ad performance and show relevant offers (including Meta Pixel and Google Ads marketing tags), only after you give consent.</li>
             </ul>
           ),
         },

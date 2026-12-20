@@ -10,7 +10,7 @@ import styles from './PhoneLeadPopup.module.css';
 
 const STORAGE_KEY = 'chikchik_phone_popup_v1';
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const SCROLL_TRIGGER_PX = 120;
+const SCROLL_TRIGGER_PX = 480;
 
 export const OPEN_PHONE_POPUP_EVENT = 'chikchik:open-phone-popup';
 
@@ -41,7 +41,7 @@ export default function PhoneLeadPopup() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState('');
-  const [consent, setConsent] = useState(true);
+  const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -133,12 +133,9 @@ export default function PhoneLeadPopup() {
         return;
       }
 
-      if (!getConsent()) {
-        saveConsent({ analytics: true, marketing: true });
-      }
       setSubmitted(true);
       trackBehavior('phone_lead', { label: 'meme-popup', meta: { marketingOptIn: consent } });
-      writeSavedState({ status: 'accepted' });
+      writeSavedState({ status: 'submitted' });
     } catch {
       setError('Network hiccup—try once more?');
     } finally {

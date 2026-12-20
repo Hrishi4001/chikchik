@@ -166,9 +166,9 @@ function SlotMachineDialog({
     const shareUrl = typeof window !== 'undefined'
       ? `${window.location.origin}/jackpot`
       : 'https://chikchik.club/jackpot';
-    const shareTitle = 'Chikchik 777 Slot Machine — Spin & Win a Free Designer Lighter!';
+    const shareTitle = 'Chikchik 777 Slot Machine — Retro Arcade Mini-Game';
     const shareText =
-      'Try your luck on the Chikchik 777 Slot Machine! 🎰🔥 You get 3 spins — match 3 retro lighters to win a FREE solid metal lighter:';
+      'Take 3 spins on the Chikchik 777 arcade slot machine! 🎰🔥 Just for fun — discover our retro matchbox-art solid metal lighters:';
 
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {

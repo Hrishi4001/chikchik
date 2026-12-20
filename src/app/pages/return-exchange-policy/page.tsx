@@ -14,7 +14,7 @@ export default function ReturnExchangePolicyPage() {
     <PolicyPage
       title="Return & Exchange Policy"
       currentHref="/pages/return-exchange-policy"
-      intro={<p>If you are unhappy with your purchase, we are here to find you an easy solution. Unused Chikchik lighters can be returned or exchanged within {days} days of delivery, subject to the conditions below. Because our products are for personal care, opened products cannot be returned unless they arrived damaged, defective or incorrect.</p>}
+      intro={<p>If you are unhappy with your purchase, we are here to find you an easy solution. Unused Chikchik lighters can be returned or exchanged within {days} days of delivery, subject to the conditions below. For safety reasons, lighters that have been filled, lit or used cannot be returned unless they arrived damaged, defective or incorrect.</p>}
       sections={[
         {
           heading: 'Eligibility',

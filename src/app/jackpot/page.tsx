@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import JackpotAutoOpen from './JackpotAutoOpen';
 
-const TITLE = 'Chikchik 777 Slot Machine — Spin & Win a Free Designer Lighter!';
+const TITLE = 'Chikchik 777 Slot Machine — Retro Arcade Mini-Game';
 const DESCRIPTION =
-  'You get 3 spins on the Chikchik 777 Slot Machine. Match 3 retro matchbox-art lighters in a row and win a FREE solid metal lighter—pull the chrome arm & test your luck!';
+  'Take 3 spins on the Chikchik 777 arcade slot machine just for fun and discover our retro matchbox-art solid metal flip-top lighters.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
         url: '/images/og/jackpot.jpg',
         width: 1200,
         height: 630,
-        alt: 'Chikchik 777 Slot Machine — Match 3 lighters to win',
+        alt: 'Chikchik 777 Slot Machine — Retro Arcade Mini-Game',
       },
     ],
   },

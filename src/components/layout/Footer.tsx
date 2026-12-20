@@ -54,15 +54,35 @@ function SocialIcon({ id }: { id: (typeof SOCIAL_LINKS)[number]['id'] }) {
 export default function Footer() {
   const { showToast } = useStore();
   const [email, setEmail] = useState('');
+  const [subscribing, setSubscribing] = useState(false);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !email.includes('@')) {
+    if (subscribing) return;
+    const trimmed = email.trim();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(trimmed)) {
       showToast('Drop a proper email address, friend', 'error');
       return;
     }
-    showToast('You’re on my list—I’ll shout when fresh pieces land!', 'success');
-    setEmail('');
+    setSubscribing(true);
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmed }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok) {
+        showToast(data?.error || 'Could not save your email. Please try again.', 'error');
+        return;
+      }
+      showToast('You’re on my list—I’ll shout when fresh pieces land!', 'success');
+      setEmail('');
+    } catch {
+      showToast('Network hiccup—try once more?', 'error');
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
@@ -140,7 +160,7 @@ export default function Footer() {
                 onChange={(e) => setEmail(e.target.value)}
                 className={styles.input}
               />
-              <button type="submit" aria-label="Subscribe" className={styles.submit}>
+              <button type="submit" aria-label="Subscribe" className={styles.submit} disabled={subscribing}>
                 <ArrowRight size={18} strokeWidth={1.75} />
               </button>
             </form>

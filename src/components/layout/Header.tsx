@@ -286,7 +286,7 @@ export default function Header() {
               }}
             >
               <span>777</span>
-              <span className="nav-drawer-jackpot-pill">Spin &amp; Win</span>
+              <span className="nav-drawer-jackpot-pill">Just for Fun</span>
             </button>
 
             <Link href="/pages/about-us" className="nav-drawer-row">Who&apos;s Behind the Stall?</Link>
