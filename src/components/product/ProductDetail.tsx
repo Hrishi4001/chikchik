@@ -27,6 +27,7 @@ import ProductCard from '@/components/product/ProductCard';
 import ProductReviews, { Stars } from '@/components/product/ProductReviews';
 import { averageRating, useReviews } from '@/lib/reviews';
 import { trackViewItem } from '@/lib/googleAds';
+import { usePreorderCounts } from '@/lib/usePreorderCounts';
 
 const SHOW_DELIVERY_CHECKER = false;
 
@@ -114,6 +115,13 @@ function ProductView({ product }: { product: Product }) {
 
   const isFavorited = isInWishlist(product.id);
   const isSoldOut = !product.inStock || product.stockCount <= 0;
+  const isPreorder = !!product.isPreorder;
+  const preorderCounts = usePreorderCounts();
+  const productPreorder = preorderCounts?.byProduct[product.id];
+  const editionSize = product.editionSize ?? 500;
+  const claimedUnits = productPreorder?.units ?? 0;
+  const claimedPct = Math.min(100, Math.round((claimedUnits / editionSize) * 100));
+  const shipWindow = product.preorderShipWindow || 'Dispatches next week';
   // Single pack size: show it as a fact instead of a picker
   const isFreeSize = product.sizes.length <= 1;
   const savings = product.compareAtPrice && product.compareAtPrice > product.price ? product.compareAtPrice - product.price : 0;
@@ -353,12 +361,13 @@ function ProductView({ product }: { product: Product }) {
           <p className="pdp-eyebrow">
             <span>{LEGAL.brand}</span>
             <span aria-hidden="true">·</span>
-            <span>{lighterType}</span>
+            <span>{product.editionNumber ? `Drop 01 · ${product.editionNumber}` : lighterType}</span>
             <span aria-hidden="true">·</span>
             <span>SKU: {sku}</span>
           </p>
 
           <h1 className="pdp-title">{product.title}</h1>
+          {product.tagline && <p className="pdp-tagline">{product.tagline}</p>}
 
           <div className="pdp-price">
             <span>{formatPrice(product.price)}</span>
@@ -411,8 +420,29 @@ function ProductView({ product }: { product: Product }) {
             </div>
           )}
 
-          {!isSoldOut && product.stockCount <= 5 && (
+          {!isSoldOut && product.stockCount <= 5 && !isPreorder && (
             <p className="pdp-stock"><AlarmClock size={15} /> Hurry—only {product.stockCount} left on the table</p>
+          )}
+
+          {isPreorder && (
+            <div className="pdp-preorder-box" aria-live="polite">
+              <div className="pdp-preorder-head">
+                <span className="pdp-preorder-pill">Pre-order · Limited stock</span>
+                <span className="pdp-preorder-window">{shipWindow}</span>
+              </div>
+              <div className="pdp-preorder-bar" role="progressbar" aria-valuenow={claimedUnits} aria-valuemin={0} aria-valuemax={editionSize}>
+                <span style={{ width: `${claimedUnits > 0 ? Math.max(2, claimedPct) : 0}%` }} />
+              </div>
+              <div className="pdp-preorder-stats">
+                <span>
+                  {claimedUnits > 0 ? (
+                    <><strong>{claimedUnits}</strong> ordered · Limited stocks left</>
+                  ) : (
+                    'Limited stocks left'
+                  )}
+                </span>
+              </div>
+            </div>
           )}
 
           <div ref={mainBuyCtaRef} className="pdp-ctas">
@@ -431,7 +461,7 @@ function ProductView({ product }: { product: Product }) {
                 </div>
                 <button type="button" onClick={handleAddToCart} className="pdp-cart-add">
                   <FlameIcon count={2} size={18} />
-                  Add to cart
+                  {isPreorder ? 'Reserve my spot' : 'Add to cart'}
                 </button>
               </div>
             )}
@@ -443,7 +473,9 @@ function ProductView({ product }: { product: Product }) {
                 Ping me on WhatsApp when back
               </a>
             ) : (
-              <button onClick={handleBuyNow} className="pdp-btn pdp-btn--buy">Take it now</button>
+              <button onClick={handleBuyNow} className="pdp-btn pdp-btn--buy">
+                {isPreorder ? 'Pay & lock spot' : 'Take it now'}
+              </button>
             )}
           </div>
 
@@ -526,7 +558,10 @@ function ProductView({ product }: { product: Product }) {
             {accordion('details', 'What you’re getting (specs & details)', (
               <>
                 <dl className="pdp-specs">
-                  <div><dt>Product type</dt><dd>{lighterType}</dd></div>
+                  {product.editionNumber && (
+                    <div><dt>Series</dt><dd>Drop 01 &middot; Piece {product.editionNumber} (Limited Batch)</dd></div>
+                  )}
+                  <div><dt>Product type</dt><dd>{lighterType} &middot; Pocket Art Collectible</dd></div>
                   <div><dt>Ignition</dt><dd>{isJetFlame ? 'Piezo push-button' : 'Flint wheel (manual strike)'}</dd></div>
                   <div><dt>Flame</dt><dd>{isJetFlame ? 'Windproof jet flame' : 'Windproof soft flame (perforated chimney)'}</dd></div>
                   <div><dt>Fuel</dt><dd>{isJetFlame ? 'Refillable butane gas' : 'Refillable liquid lighter fluid (petrol/naphtha)'}</dd></div>
@@ -557,9 +592,15 @@ function ProductView({ product }: { product: Product }) {
 
             {accordion('delivery', 'Delivery & returns', (
               <>
-                <p>
-                  <strong>Leaves my desk in 1–3 working days</strong> via Delhivery and reaches you in 3–7 working days anywhere in India. Standard shipping is free on all orders—plus 10% off when you take 3+. <Link href="/pages/shipping-policy">Shipping policy</Link>
-                </p>
+                {isPreorder ? (
+                  <p>
+                    <strong>Pre-order only · Limited stock:</strong> <strong>{shipWindow}</strong> via Delhivery with free standard shipping across India—plus 10% off when you reserve 3+. <Link href="/pages/shipping-policy">Shipping policy</Link>
+                  </p>
+                ) : (
+                  <p>
+                    <strong>Leaves my desk in 1–3 working days</strong> via Delhivery and reaches you in 3–7 working days anywhere in India. Standard shipping is free on all orders—plus 10% off when you take 3+. <Link href="/pages/shipping-policy">Shipping policy</Link>
+                  </p>
+                )}
                 <p>
                   <strong>Arrived damaged or wrong piece?</strong> Send me photos of the unused lighter within {LEGAL.returnWindowDays} days and I&apos;ll send a fresh replacement or refund you. Just remember—once filled or lit, I can&apos;t take it back for safety reasons. <Link href="/pages/return-exchange-policy">Return policy</Link>
                 </p>
@@ -573,11 +614,11 @@ function ProductView({ product }: { product: Product }) {
         </div>
       </div>
 
-      {/* You may also like */}
+      {/* Complete the series */}
       {relatedProducts.length > 0 && (
         <section className="pdp-related">
           <h2 className="pdp-related-title">
-            <span>Ek nazar idhar bhi—check these out too</span>
+            <span>Complete Drop 01 — Collect all 07</span>
             <img
               src="/images/memes/ek-nazar.jpg"
               alt=""
@@ -616,7 +657,7 @@ function ProductView({ product }: { product: Product }) {
             style={{ width: '180px', height: '44px', ...(isSoldOut && { opacity: 0.45, cursor: 'not-allowed' }) }}
           >
             {!isSoldOut && selectedSize && <FlameIcon count={2} size={16} />}
-            {isSoldOut ? 'Sold out' : selectedSize ? 'Add to cart' : 'Select an option'}
+            {isSoldOut ? 'Sold out' : selectedSize ? (isPreorder ? 'Reserve spot' : 'Add to cart') : 'Select an option'}
           </button>
         </div>
       </div>

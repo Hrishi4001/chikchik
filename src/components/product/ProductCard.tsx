@@ -6,6 +6,7 @@ import { Heart, Plus } from 'lucide-react';
 import FlameIcon from '@/components/ui/FlameIcon';
 import { Product } from '@/lib/types';
 import { useStore } from '@/context/StoreContext';
+import { usePreorderCounts } from '@/lib/usePreorderCounts';
 
 interface ProductCardProps {
   product: Product;
@@ -15,6 +16,12 @@ interface ProductCardProps {
 /** Minimal product card: clean 4:5 photo, discreet wishlist toggle, title, price, and compact quick-add. */
 export default function ProductCard({ product, priority = false }: ProductCardProps) {
   const { formatPrice, addToCart, setQuickViewProduct, cart, toggleWishlist, isInWishlist } = useStore();
+  const preorderCounts = usePreorderCounts();
+  const productCount = preorderCounts?.byProduct[product.id];
+  const editionSize = product.editionSize ?? 500;
+  const claimedUnits = productCount?.units ?? 0;
+  const claimedPct = Math.min(100, Math.round((claimedUnits / editionSize) * 100));
+  const isPreorder = !!product.isPreorder;
   const inBag = cart.filter((item) => item.product.id === product.id).reduce((n, item) => n + item.quantity, 0);
   const wished = isInWishlist(product.id);
 
@@ -42,11 +49,13 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
 
   const badge = isSoldOut
     ? { label: 'Sold out', tone: 'is-soldout' }
-    : discountPct >= 10
-      ? { label: `${discountPct}% off`, tone: 'is-sale' }
-      : product.isNewArrival
-        ? { label: 'New', tone: 'is-new' }
-        : null;
+    : isPreorder
+      ? { label: 'Pre-order', tone: 'is-new' }
+      : discountPct >= 10
+        ? { label: `${discountPct}% off`, tone: 'is-sale' }
+        : product.isNewArrival
+          ? { label: 'New', tone: 'is-new' }
+          : null;
 
   return (
     <article className={`product-card${isSoldOut ? ' is-soldout' : ''}`}>
@@ -87,9 +96,26 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
       </div>
 
       <div className="product-card-info">
+        {product.editionNumber && (
+          <span className="product-card-edition">Drop 01 &middot; {product.editionNumber}</span>
+        )}
         <Link href={`/product/${product.slug}`} className="product-card-title-link">
           <h3 className="product-card-title">{product.title}</h3>
         </Link>
+        {product.tagline && (
+          <p className="product-card-tagline">{product.tagline}</p>
+        )}
+
+        {isPreorder && (
+          <div className="product-card-preorder" aria-label={`${claimedUnits} of ${editionSize} claimed`}>
+            <div className="product-card-preorder-bar">
+              <span style={{ width: `${claimedUnits > 0 ? Math.max(2, claimedPct) : 0}%` }} />
+            </div>
+            <span className="product-card-preorder-meta">
+              {claimedUnits > 0 ? `${claimedUnits} ordered · Limited stocks left` : 'Limited stocks left'}
+            </span>
+          </div>
+        )}
 
         <div className="product-card-footer">
           <div className="product-card-price">

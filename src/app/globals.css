@@ -4790,6 +4790,116 @@ html { scroll-behavior: smooth; }
   color: #EA5B29;
 }
 
+.product-card-edition {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71717A;
+  line-height: 1.2;
+}
+
+.product-card-tagline {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  color: #52525B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdp-tagline {
+  margin: 0.15rem 0 0.75rem;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #3F3F46;
+}
+
+/* Pre-order progress (500 pcs per edition) */
+.product-card-preorder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+}
+
+.product-card-preorder-bar,
+.pdp-preorder-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #ECEAE4;
+  overflow: hidden;
+}
+
+.product-card-preorder-bar span,
+.pdp-preorder-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #EA5B29;
+  transition: width 0.35s ease;
+}
+
+.product-card-preorder-meta {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #52525B;
+  letter-spacing: 0.01em;
+}
+
+.pdp-preorder-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.4rem 0 0.95rem;
+  padding: 0.85rem 0.95rem;
+  border: 1.5px solid #18181B;
+  border-radius: 10px;
+  background: #FAF8F3;
+}
+
+.pdp-preorder-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.pdp-preorder-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #EA5B29;
+}
+
+.pdp-preorder-window {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #52525B;
+}
+
+.pdp-preorder-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: #27272A;
+}
+
+.home-rail-sub {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #52525B;
+}
+
 .product-card-footer {
   display: flex;
   align-items: center;

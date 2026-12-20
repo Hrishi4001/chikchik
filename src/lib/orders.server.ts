@@ -3,6 +3,7 @@ import { PINCODE_DATABASE } from './data';
 import { listProducts } from './products.server';
 import { PROMO_CODES, computeTotals } from './cartRewards';
 import { kvGet, kvList, kvSet } from './kv.server';
+import { recordPreorderForOrder } from './preorderCounts.server';
 import { createGatewayOrder, fetchOrderCustomerDetails, fetchPaymentDetails, type RazorpayLineItem } from './payments/razorpay.server';
 import { getGatewayMode, isRazorpayOneClickEnabled as isOneClickEnabled, type GatewayMode } from './payments/razorpay.server';
 import type { OneClickOrderInput, Order, OrderEvent, PaymentAttempt, PaymentMethod, PlaceOrderInput } from './types';
@@ -205,6 +206,11 @@ export async function markPaid(order: Order, gatewayOrderId: string, paymentId: 
     { label: 'Payment captured', note: `${method} · ${paymentId}` }
   );
   await saveOrder(updated);
+  try {
+    await recordPreorderForOrder(updated);
+  } catch (err) {
+    console.error('Failed to increment preorder counter for order', updated.id, err);
+  }
   return updated;
 }
 

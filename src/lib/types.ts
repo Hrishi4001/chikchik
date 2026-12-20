@@ -25,6 +25,16 @@ export interface Product {
   slug: string;
   title: string;
   subtitle: string;
+  /** Collectible drop number, e.g. "01/07". */
+  editionNumber?: string;
+  /** Short one-line collector hook unique to this piece. */
+  tagline?: string;
+  /** Total pieces produced for this limited edition (e.g. 500). */
+  editionSize?: number;
+  /** When true, piece is sold on pre-order (pay now to lock a spot). */
+  isPreorder?: boolean;
+  /** Estimated dispatch window shown to pre-order buyers. */
+  preorderShipWindow?: string;
   price: number; // in INR
   compareAtPrice?: number;
   category: string;

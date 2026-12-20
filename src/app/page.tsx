@@ -11,15 +11,22 @@ import RoadKingHonk from '@/components/home/RoadKingHonk';
 import CustomDesignSection from '@/components/home/CustomDesignSection';
 import type { Product } from '@/lib/types';
 import { FAQ_GROUPS } from '@/lib/faq';
+import { usePreorderCounts } from '@/lib/usePreorderCounts';
 
 const MARQUEE_ITEMS = ['Solid metal—feel the weight', 'Boxed & ready to gift', 'Free delivery on every order · Take 3+: 10% off', 'Safe & easy checkout'];
 
 export default function HomePage() {
   const { products } = useStore();
+  const preorderCounts = usePreorderCounts();
 
   // Lead every rail with pieces that can actually be bought
   const available = (p: Product) => p.inStock && p.stockCount > 0;
   const byStock = [...products].sort((a, b) => Number(available(b)) - Number(available(a)));
+  const totalClaimed = preorderCounts?.totalUnits ?? 0;
+  const totalOrders = preorderCounts?.totalOrders ?? 0;
+  const railSubtitle = totalClaimed > 0
+    ? `Pre-order only · Limited stock · Dispatches next week · ${totalClaimed} spots claimed (${totalOrders} ${totalOrders === 1 ? 'order' : 'orders'})`
+    : 'Pre-order only · Limited stock · Dispatches next week';
 
   const productFaqs = FAQ_GROUPS.find((g) => g.heading === 'Products & Gifting')?.items.slice(0, 3) ?? [];
 
@@ -29,8 +36,8 @@ export default function HomePage() {
       {/* 1. HERO: Vintage Indian matchbox label interactive showcase */}
       <HeroBanner />
 
-      {/* 3. ALL PRODUCTS: normal product grid */}
-      <ProductRail title="Aao dekho—Fresh Maal" memeSrc="/images/memes/fresh-maal-leo.jpg" products={byStock} />
+      {/* 3. ALL PRODUCTS: Drop 01 collectible grid */}
+      <ProductRail title="Drop 01 — Pocket Art Collectibles" subtitle={railSubtitle} memeSrc="/images/memes/fresh-maal-leo.jpg" products={byStock} />
 
       {/* Claw machine: play to pick a lighter */}
       <ClawMachine />
@@ -126,16 +133,17 @@ export default function HomePage() {
   );
 }
 
-function ProductRail({ title, memeSrc, products }: { title?: string; memeSrc?: string; products: Product[] }) {
+function ProductRail({ title, subtitle, memeSrc, products }: { title?: string; subtitle?: string; memeSrc?: string; products: Product[] }) {
   return (
     <section className="home-rail">
       <div className="container">
         {title && (
-          <div className="home-rail-head">
+          <div className="home-rail-head" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem' }}>
             <h2 className={`home-rail-title${memeSrc ? ' title-with-meme' : ''}`}>
               <span>{title}</span>
               {memeSrc && <img src={memeSrc} alt="" aria-hidden="true" className="title-meme" />}
             </h2>
+            {subtitle && <p className="home-rail-sub">{subtitle}</p>}
           </div>
         )}
         <div className="home-grid">
@@ -155,10 +163,10 @@ function SeoBlock() {
       <div className="container">
         <div className="home-seo-box">
           <div className="home-seo-about">
-            <h2>Matchbox Art Lighters &amp; Gifts — Chikchik</h2>
+            <h2>Drop 01 — Collectible Matchbox Art Lighters &amp; Gifts — Chikchik</h2>
             {expanded && (
               <p>
-                I make solid metal windproof flip-top flint lighters wrapped in bold retro artwork—from King Deluxe and Road King to Mexican Wrestler and Lucifer. Every single one comes in a gift box and ships across India. Take 2 and shipping&rsquo;s on me; take 3 or more and I&rsquo;ll knock 10% off too.
+                Every piece in Drop 01 (01/07 through 07/07) is a limited-batch solid metal windproof flip-top flint lighter wrapped in bold retro artwork—from King Deluxe and Road King to Mexican Wrestler, Lucifer, Shehenshah, Jager Bomb, and The Great White. Each collectible comes boxed to display or gift and ships free across India. Collect 3 or more and take 10% off.
               </p>
             )}
             <button type="button" onClick={() => setExpanded((v) => !v)}>
