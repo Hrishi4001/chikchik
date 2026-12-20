@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { INFO_PAGES, LEGAL_PAGES, SOCIAL_LINKS } from '@/lib/legal';
+import { INFO_PAGES, LEGAL, LEGAL_PAGES, SOCIAL_LINKS } from '@/lib/legal';
 import { openCookiePreferences } from '@/lib/consent';
 import styles from './footer.module.css';
 
@@ -148,8 +148,10 @@ export default function Footer() {
         </div>
 
         <div className={styles.bottom}>
-          <span>© {new Date().getFullYear()} Chikchik. All rights reserved.</span>
-          <span>Solid metal lighters with a 90s soul · Take 2: shipping&rsquo;s on me · Take 3+: 10% off</span>
+          <span>© {new Date().getFullYear()} {LEGAL.brand}. All rights reserved.</span>
+          <span>
+            <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> · <a href={`tel:${LEGAL.whatsapp.replace(/\s+/g, '')}`}>{LEGAL.whatsapp}</a> · Bengaluru, India
+          </span>
         </div>
 
         <p className={styles.disclaimer}>

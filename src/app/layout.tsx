@@ -122,7 +122,14 @@ export default function RootLayout({
         priceRange: '₹₹',
         currenciesAccepted: 'INR',
         areaServed: { '@type': 'Country', name: 'India' },
-        address: { '@type': 'PostalAddress', addressCountry: 'IN' },
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Flat No 307, Sai Meadows, Kattigenahalli',
+          addressLocality: 'Bengaluru',
+          addressRegion: 'Karnataka',
+          postalCode: '560064',
+          addressCountry: 'IN'
+        },
         sameAs: SOCIAL_SAME_AS,
         contactPoint: {
           '@type': 'ContactPoint',

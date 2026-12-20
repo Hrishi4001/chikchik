@@ -1,15 +1,15 @@
 import { CART_MILESTONES, EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from './cartRewards';
 
-/** Business details referenced across the policy pages. Fill in the TODO fields before launch. */
+/** Business details referenced across the policy pages. */
 export const LEGAL = {
   brand: 'Chikchik',
   website: 'chikchik.club',
   whatsapp: '+91 7892683961',
   email: 'info@chikchik.club',
-  address: 'India', // TODO: registered business address
-  jurisdiction: 'India', // TODO: city for courts' jurisdiction, e.g. "Hyderabad, Telangana"
-  grievanceOfficer: 'Customer Care Team', // TODO: name of Grievance Officer (IT Rules 2021 / DPDP Act 2023)
-  lastUpdated: '7 October 2026',
+  address: 'Flat No 307, Sai Meadows, Kattigenahalli, Bengaluru, Karnataka 560064, India',
+  jurisdiction: 'Bengaluru, Karnataka',
+  grievanceOfficer: 'Customer Care Team',
+  lastUpdated: '20 December 2026',
   // Same thresholds the cart and server use to waive shipping & apply bundle discounts
   freeShippingMinQty: CART_MILESTONES.find((m) => m.freeShipping)!.minQuantity,
   bundleDiscountMinQty: CART_MILESTONES.find((m) => m.discountPct > 0)!.minQuantity,
