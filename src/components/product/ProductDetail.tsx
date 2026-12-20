@@ -17,14 +17,12 @@ import {
   CheckCircle2,
   AlarmClock,
   MapPin,
-  Loader2,
-  Zap
+  Loader2
 } from 'lucide-react';
 import FlameIcon from '@/components/ui/FlameIcon';
 import { useStore } from '@/context/StoreContext';
 import { Product, SizeOption } from '@/lib/types';
 import { LEGAL } from '@/lib/legal';
-import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
 import ProductCard from '@/components/product/ProductCard';
 import ProductReviews, { Stars } from '@/components/product/ProductReviews';
 import { averageRating, useReviews } from '@/lib/reviews';
@@ -372,7 +370,7 @@ function ProductView({ product }: { product: Product }) {
             )}
           </div>
 
-          <p className="pdp-tax">Taxes included. {formatPrice(STANDARD_SHIPPING_FEE)} shipping · Take 2, shipping&apos;s on me · Take 3+, 10% off too.</p>
+          <p className="pdp-tax">Taxes included. Free delivery on every order · Take 3+, get 10% off.</p>
 
           {allReviews.length > 0 && (
             <button
@@ -494,14 +492,7 @@ function ProductView({ product }: { product: Product }) {
                     <CheckCircle2 size={14} />
                     <span>
                       Reaches <strong>{[pincodeResult.city, pincodeResult.state].filter(Boolean).join(', ') || pincodeResult.pincode}</strong> by{' '}
-                      <strong>{deliveryDate((pincodeResult.days ?? 4) + 1)}</strong> ({formatPrice(STANDARD_SHIPPING_FEE)}, free if you take 2+)
-                    </span>
-                  </p>
-                  <p className="pdp-delivery-sub">
-                    <Zap size={12} />
-                    <span>
-                      Need it faster? Express ({formatPrice(EXPRESS_SHIPPING_FEE)}) by <strong>{deliveryDate(pincodeResult.expressDays ?? Math.max(2, (pincodeResult.days ?? 4) - 1))}</strong>
-                      {pincodeResult.isOda ? ' · Extended area' : ''}
+                      <strong>{deliveryDate((pincodeResult.days ?? 4) + 1)}</strong> (Free delivery{pincodeResult.isOda ? ' · Extended area' : ''})
                     </span>
                   </p>
                 </div>
@@ -528,7 +519,7 @@ function ProductView({ product }: { product: Product }) {
           </ul>
 
           <p className="pdp-policy-links">
-            {formatPrice(STANDARD_SHIPPING_FEE)} standard shipping · Take 2, shipping&apos;s on me · Take 3+, get 10% off + free shipping (<Link href="/pages/shipping-policy">Shipping Policy</Link>) · {LEGAL.returnWindowDays}-day returns on unused pieces (<Link href="/pages/return-exchange-policy">Return Policy</Link>).
+            Free standard delivery · Take 3+, get 10% off (<Link href="/pages/shipping-policy">Shipping Policy</Link>) · {LEGAL.returnWindowDays}-day returns on unused pieces (<Link href="/pages/return-exchange-policy">Return Policy</Link>).
           </p>
 
           <div className="pdp-accordions">
@@ -567,7 +558,7 @@ function ProductView({ product }: { product: Product }) {
             {accordion('delivery', 'Delivery & returns', (
               <>
                 <p>
-                  <strong>Leaves my desk in 1–3 working days</strong> via Delhivery and reaches you in 3–7 working days anywhere in India. Standard shipping is {formatPrice(STANDARD_SHIPPING_FEE)}—free if you take 2+, plus 10% off when you take 3+. <Link href="/pages/shipping-policy">Shipping policy</Link>
+                  <strong>Leaves my desk in 1–3 working days</strong> via Delhivery and reaches you in 3–7 working days anywhere in India. Standard shipping is free on all orders—plus 10% off when you take 3+. <Link href="/pages/shipping-policy">Shipping policy</Link>
                 </p>
                 <p>
                   <strong>Arrived damaged or wrong piece?</strong> Send me photos of the unused lighter within {LEGAL.returnWindowDays} days and I&apos;ll send a fresh replacement or refund you. Just remember—once filled or lit, I can&apos;t take it back for safety reasons. <Link href="/pages/return-exchange-policy">Return policy</Link>

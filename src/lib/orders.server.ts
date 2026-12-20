@@ -105,7 +105,7 @@ export async function placeOrder(raw: PlaceOrderInput, origin?: string): Promise
   const city = str(raw?.address?.city, 80);
   const state = str(raw?.address?.state, 80);
   const pincode = str(raw?.address?.pincode, 6);
-  const shippingMethod = raw?.shippingMethod === 'express' ? 'express' : 'standard';
+  const shippingMethod = 'standard' as const;
   const promoCode = str(raw?.promoCode, 30).toUpperCase() || undefined;
 
   if (name.length < 2) throw new OrderError('Enter your full name');
@@ -139,7 +139,7 @@ export async function placeOrder(raw: PlaceOrderInput, origin?: string): Promise
     paymentStatus: 'Pending',
     payment: { provider: getGatewayMode(), attempts: [] },
     fulfillmentStatus: 'Processing',
-    estimatedDelivery: addDays(pin.days + (shippingMethod === 'express' ? 0 : 2)),
+    estimatedDelivery: addDays(pin.days + 2),
     history: [{ at: now.toISOString(), label: 'Order created' }]
   };
 

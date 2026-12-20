@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import type { Order } from '@/lib/types';
-import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE, computeTotals } from '@/lib/cartRewards';
+import { computeTotals } from '@/lib/cartRewards';
 import {
   openRazorpayCheckout,
   PaymentError,
@@ -92,7 +92,7 @@ export default function CheckoutPage() {
   } | null>(null);
   const [checkingPin, setCheckingPin] = useState(false);
 
-  const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard');
+  const shippingMethod = 'standard' as const;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
@@ -110,11 +110,10 @@ export default function CheckoutPage() {
     promoDiscount,
     milestoneDiscount,
     discountPct,
-    freeShipping,
     shippingFee: shippingCost,
     total: grandTotal
   } = computeTotals(cartSubtotal, cartItemCount, promoCode, shippingMethod);
-  const transitDays = (pinInfo?.days ?? 4) + (shippingMethod === 'express' ? 0 : 2) + (hasStitching ? 5 : 0);
+  const transitDays = (pinInfo?.days ?? 4) + 2 + (hasStitching ? 5 : 0);
 
   useEffect(() => {
     if (!hydrated || !cart.length || trackedBeginCheckoutRef.current) return;
@@ -392,7 +391,7 @@ export default function CheckoutPage() {
                   {streetAddress}
                   {apartment && `, ${apartment}`}, {city}, {state} – {pincode}
                   <br />
-                  {shippingMethod === 'express' ? 'Priority delivery' : 'Standard delivery'} · arrives by {addDays(transitDays)}
+                  Standard delivery · arrives by {addDays(transitDays)}
                 </>
               )}
               {step === 2 && (
@@ -443,32 +442,17 @@ export default function CheckoutPage() {
                   )}
 
                   <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--border-subtle)' }}>
-                    <p style={{ ...labelStyle, marginBottom: '0.75rem' }}>Delivery Speed</p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                      <label style={optionStyle(shippingMethod === 'standard')}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                          <input type="radio" name="shippingMethod" checked={shippingMethod === 'standard'} onChange={() => setShippingMethod('standard')} style={{ accentColor: 'var(--text-primary)' }} />
-                          <span>
-                            <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600 }}>Standard Insured Delivery</span>
-                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                              {freeShipping ? 'Free on 2+ lighters' : 'Free when you buy 2+ lighters'}
-                            </span>
-                          </span>
+                    <p style={{ ...labelStyle, marginBottom: '0.75rem' }}>Delivery</p>
+                    <div style={optionStyle(true)}>
+                      <span>
+                        <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600 }}>Standard Insured Delivery</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                          Free on all orders across India
                         </span>
-                        <span style={{ fontSize: '0.82rem', fontWeight: 600, color: freeShipping ? '#1F7A4D' : undefined }}>
-                          {freeShipping ? 'FREE' : formatPrice(STANDARD_SHIPPING_FEE)}
-                        </span>
-                      </label>
-                      <label style={optionStyle(shippingMethod === 'express')}>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                          <input type="radio" name="shippingMethod" checked={shippingMethod === 'express'} onChange={() => setShippingMethod('express')} style={{ accentColor: 'var(--text-primary)' }} />
-                          <span>
-                            <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600 }}>Priority Delivery</span>
-                            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Dispatched within 24 hours</span>
-                          </span>
-                        </span>
-                        <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>{formatPrice(EXPRESS_SHIPPING_FEE)}</span>
-                      </label>
+                      </span>
+                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1F7A4D' }}>
+                        FREE
+                      </span>
                     </div>
                   </div>
 

@@ -204,12 +204,10 @@ export default function CartDrawer() {
                 <Truck size={15} color="var(--color-fire)" style={{ flexShrink: 0 }} />
               )}
               <span>
-                {cartItemCount < 2 ? (
-                  <>Toss in <strong>1 more lighter</strong> and shipping&apos;s on me · Grab <strong>2 more</strong> for <strong>10% off + FREE shipping</strong></>
-                ) : cartItemCount === 2 ? (
-                  <><strong>Shipping&apos;s on me!</strong> Take <strong>1 more lighter</strong> and I&apos;ll knock <strong>10% off</strong> the whole lot</>
+                {cartItemCount < 3 ? (
+                  <><strong>Free delivery</strong> on every order · Grab <strong>{3 - cartItemCount} more</strong> for <strong>10% off</strong></>
                 ) : (
-                  <><strong>Done deal—10% off + FREE shipping</strong> on the house!</>
+                  <><strong>Done deal—10% off + FREE delivery</strong> on the house!</>
                 )}
               </span>
             </div>

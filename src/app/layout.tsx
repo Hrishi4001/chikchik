@@ -4,6 +4,7 @@ import { Inter, Khand, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 import ToastContainer from '@/components/ui/ToastContainer';
+import CrackerBurst from '@/components/ui/CrackerBurst';
 import SiteChrome from '@/components/layout/SiteChrome';
 import GoogleAdsTag from '@/components/analytics/GoogleAdsTag';
 import MetaPixel from '@/components/analytics/MetaPixel';
@@ -215,6 +216,7 @@ export default function RootLayout({
           <GoogleAdsTag />
           <MetaPixel />
           <ToastContainer />
+          <CrackerBurst />
         </StoreProvider>
       </body>
     </html>

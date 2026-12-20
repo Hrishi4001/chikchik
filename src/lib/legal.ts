@@ -1,4 +1,4 @@
-import { CART_MILESTONES, EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from './cartRewards';
+import { CART_MILESTONES, STANDARD_SHIPPING_FEE } from './cartRewards';
 
 /** Business details referenced across the policy pages. */
 export const LEGAL = {
@@ -10,12 +10,11 @@ export const LEGAL = {
   jurisdiction: 'Bengaluru, Karnataka',
   grievanceOfficer: 'Customer Care Team',
   lastUpdated: '20 December 2026',
-  // Same thresholds the cart and server use to waive shipping & apply bundle discounts
-  freeShippingMinQty: CART_MILESTONES.find((m) => m.freeShipping)!.minQuantity,
+  // Standard delivery is free on all orders; bundle discount applies on 3+ lighters
+  freeShippingMinQty: 1,
   bundleDiscountMinQty: CART_MILESTONES.find((m) => m.discountPct > 0)!.minQuantity,
   bundleDiscountPct: Math.round(CART_MILESTONES.find((m) => m.discountPct > 0)!.discountPct * 100),
   standardShippingFee: STANDARD_SHIPPING_FEE,
-  expressShippingFee: EXPRESS_SHIPPING_FEE,
   returnWindowDays: 7,
 };
 

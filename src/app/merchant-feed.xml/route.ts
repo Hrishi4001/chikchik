@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { listProducts } from '@/lib/products.server';
-import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
+import { STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
 import { LEGAL } from '@/lib/legal';
 
 export const runtime = 'nodejs';
@@ -76,7 +76,6 @@ export async function GET() {
         ? `\n      <g:sale_price>${escapeXml(`${Number(product.price).toFixed(2)} INR`)}</g:sale_price>`
         : '';
       const standardShippingPrice = `${STANDARD_SHIPPING_FEE.toFixed(2)} INR`;
-      const expressShippingPrice = `${EXPRESS_SHIPPING_FEE.toFixed(2)} INR`;
       const productType = `Lighters > ${product.categoryLabel || 'Designer Lighters'}`;
       const colorXml = product.color ? `\n      <g:color>${escapeXml(product.color)}</g:color>` : '';
       const materialXml = product.fabric ? `\n      <g:material>${escapeXml(product.fabric.slice(0, 200))}</g:material>` : '';
@@ -115,15 +114,6 @@ export async function GET() {
         <g:max_handling_time>2</g:max_handling_time>
         <g:min_transit_time>3</g:min_transit_time>
         <g:max_transit_time>7</g:max_transit_time>
-      </g:shipping>
-      <g:shipping>
-        <g:country>IN</g:country>
-        <g:service>Priority Delivery</g:service>
-        <g:price>${escapeXml(expressShippingPrice)}</g:price>
-        <g:min_handling_time>0</g:min_handling_time>
-        <g:max_handling_time>1</g:max_handling_time>
-        <g:min_transit_time>2</g:min_transit_time>
-        <g:max_transit_time>5</g:max_transit_time>
       </g:shipping>
     </item>`;
     })

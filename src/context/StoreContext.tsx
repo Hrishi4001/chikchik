@@ -7,6 +7,7 @@ import { generateSampleOrders } from '@/lib/sampleOrders';
 import { PROMO_CODES, getCartRewards } from '@/lib/cartRewards';
 import { trackAddToCart } from '@/lib/googleAds';
 import { trackBehavior } from '@/lib/behavior';
+import { triggerCrackerBurst } from '@/components/ui/CrackerBurst';
 
 interface Toast {
   id: string;
@@ -214,6 +215,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     saveCartToStorage(updated);
     trackAddToCart(product, quantity, unitPrice);
+    triggerCrackerBurst();
     // Buy now opens the bag; a plain add shows the "added" popup and leaves the shopper where they are
     if (openCart) {
       setLastAdded(null);

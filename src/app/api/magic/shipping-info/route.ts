@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { EXPRESS_SHIPPING_FEE, STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
+import { STANDARD_SHIPPING_FEE } from '@/lib/cartRewards';
 import { findOrderByGatewayId, listOrders } from '@/lib/orders.server';
 import { checkDelhiveryServiceability } from '@/lib/shipping/delhivery.server';
 
@@ -58,9 +58,7 @@ export async function POST(request: Request) {
     order = orders.find((o) => o.orderNumber === receipt || o.id === receipt);
   }
 
-  const freeStandardShipping = order ? order.shippingFee === 0 : false;
-  const standardFeePaise = freeStandardShipping ? 0 : STANDARD_SHIPPING_FEE * 100;
-  const expressFeePaise = EXPRESS_SHIPPING_FEE * 100;
+  const standardFeePaise = STANDARD_SHIPPING_FEE * 100;
   const codFeePaise = getCodFeePaise();
 
   const addresses = await Promise.all(
@@ -113,7 +111,6 @@ export async function POST(request: Request) {
       }
 
       const stdDays = svc.days > 0 ? svc.days : 4;
-      const expDays = svc.expressDays && svc.expressDays > 0 ? svc.expressDays : Math.max(1, stdDays - 1);
       const codAvailable = Boolean(svc.cod);
 
       return {
@@ -125,22 +122,11 @@ export async function POST(request: Request) {
           {
             id: 'standard',
             name: 'Standard Delivery',
-            description: freeStandardShipping
-              ? `Free shipping · Delivery in ${stdDays} days`
-              : `Delivery in ${stdDays} days`,
+            description: `Free shipping · Delivery in ${stdDays} days`,
             serviceable: true,
             shipping_fee: standardFeePaise,
             cod: codAvailable,
             cod_fee: codAvailable ? codFeePaise : 0
-          },
-          {
-            id: 'express',
-            name: 'Express Delivery',
-            description: `Priority delivery in ${expDays} ${expDays === 1 ? 'day' : 'days'}`,
-            serviceable: true,
-            shipping_fee: expressFeePaise,
-            cod: false,
-            cod_fee: 0
           }
         ]
       };

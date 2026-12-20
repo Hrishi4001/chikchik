@@ -1,7 +1,5 @@
 import { LEGAL } from '@/lib/legal';
 
-const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-
 export interface Faq {
   q: string;
   a: string;
@@ -20,7 +18,7 @@ export const FAQ_GROUPS: { heading: string; items: Faq[] }[] = [
   {
     heading: 'Shipping & Delivery',
     items: [
-      { q: 'What do you charge for shipping?', a: `Standard shipping is ${inr(LEGAL.standardShippingFee)} if you’re taking one lighter. Take ${LEGAL.freeShippingMinQty} or more and shipping’s on me. Take ${LEGAL.bundleDiscountMinQty} or more and I’ll knock ${LEGAL.bundleDiscountPct}% off on top of free shipping. In a rush? Priority Delivery is ${inr(LEGAL.expressShippingFee)}.`, link: { href: '/pages/shipping-policy', label: 'Read the full Shipping Policy' } },
+      { q: 'What do you charge for shipping?', a: `Nothing—standard shipping is free on all orders across India. Take ${LEGAL.bundleDiscountMinQty} or more lighters and I’ll also knock ${LEGAL.bundleDiscountPct}% off your order.`, link: { href: '/pages/shipping-policy', label: 'Read the full Shipping Policy' } },
       { q: 'How fast will it reach me?', a: 'I pack and dispatch ready stock within 1–2 working days, and it usually lands at your door in 3–7 working days.' },
       { q: 'How do I track my parcel?', a: 'The moment it leaves my desk, I’ll send you the courier name and tracking link on SMS/email so you can watch it all the way home.' },
       { q: 'Do you ship outside India?', a: `Right now I ship all across India. If you’re ordering from abroad, message me on WhatsApp at ${LEGAL.whatsapp} first and let’s work it out.` },

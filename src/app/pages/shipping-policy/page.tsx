@@ -8,8 +8,6 @@ export const metadata: Metadata = {
   alternates: { canonical: '/pages/shipping-policy' },
 };
 
-const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-
 export default function ShippingPolicyPage() {
   return (
     <PolicyPage
@@ -21,10 +19,9 @@ export default function ShippingPolicyPage() {
           heading: 'Shipping Charges',
           body: (
             <ul>
-              <li><strong>Standard Insured Delivery:</strong> {inr(LEGAL.standardShippingFee)} on single-lighter orders; <strong>Free</strong> when you buy {LEGAL.freeShippingMinQty} or more lighters.</li>
-              <li><strong>Bundle Offer:</strong> Buy {LEGAL.bundleDiscountMinQty} or more lighters to get <strong>{LEGAL.bundleDiscountPct}% off</strong> your order plus <strong>free standard shipping</strong>.</li>
-              <li><strong>Priority Delivery:</strong> {inr(LEGAL.expressShippingFee)} per order, dispatched within 24 hours of confirmation.</li>
-              <li>All prices on our website are inclusive of applicable taxes. Shipping charges are shown at checkout before you pay.</li>
+              <li><strong>Standard Insured Delivery:</strong> <strong>Free</strong> on all orders across India.</li>
+              <li><strong>Bundle Offer:</strong> Buy {LEGAL.bundleDiscountMinQty} or more lighters to get <strong>{LEGAL.bundleDiscountPct}% off</strong> your order.</li>
+              <li>All prices on our website are inclusive of applicable taxes.</li>
             </ul>
           ),
         },
@@ -33,7 +30,7 @@ export default function ShippingPolicyPage() {
           body: (
             <>
               <ul>
-                <li>Ready-to-ship orders are processed within 1–2 business days (within 24 hours for Priority Delivery).</li>
+                <li>Ready-to-ship orders are processed within 1–2 business days.</li>
                 <li>Once dispatched, delivery typically takes 3–7 business days depending on your PIN code.</li>
                 <li>Products are handmade in small batches; if an item needs a fresh batch, we will let you know the expected dispatch date.</li>
               </ul>

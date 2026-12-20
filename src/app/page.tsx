@@ -12,7 +12,7 @@ import CustomDesignSection from '@/components/home/CustomDesignSection';
 import type { Product } from '@/lib/types';
 import { FAQ_GROUPS } from '@/lib/faq';
 
-const MARQUEE_ITEMS = ['Solid metal—feel the weight', 'Boxed & ready to gift', 'Take 2: shipping’s on me · Take 3+: 10% off', 'Safe & easy checkout'];
+const MARQUEE_ITEMS = ['Solid metal—feel the weight', 'Boxed & ready to gift', 'Free delivery on every order · Take 3+: 10% off', 'Safe & easy checkout'];
 
 export default function HomePage() {
   const { products } = useStore();
