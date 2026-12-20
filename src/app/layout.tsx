@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Khand, Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter, Khand, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 import ToastContainer from '@/components/ui/ToastContainer';
@@ -24,6 +24,11 @@ const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   style: ['normal', 'italic']
+});
+
+const adminInter = Inter({
+  variable: '--font-admin-inter',
+  subsets: ['latin']
 });
 
 const SITE_URL = 'https://chikchik.club';
@@ -157,7 +162,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en-IN" className={`${plusJakarta.variable} ${khand.variable}`}>
+    <html lang="en-IN" className={`${plusJakarta.variable} ${khand.variable} ${adminInter.variable}`}>
       <head>
         <script
           type="application/ld+json"
