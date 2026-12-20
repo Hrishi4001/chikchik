@@ -166,7 +166,7 @@ function SeoBlock() {
             <h2>Drop 01 — Collectible Matchbox Art Lighters &amp; Gifts — Chikchik</h2>
             {expanded && (
               <p>
-                Every piece in Drop 01 (01/07 through 07/07) is a limited-batch solid metal windproof flip-top flint lighter wrapped in bold retro artwork—from King Deluxe and Road King to Mexican Wrestler, Lucifer, Shehenshah, Jager Bomb, and The Great White Lighter. Each collectible comes boxed to display or gift and ships free across India. Collect 3 or more and take 10% off.
+                Every piece in Drop 01 (01/06 through 06/06) is a limited-batch solid metal windproof flip-top flint lighter wrapped in bold retro artwork—from King Deluxe and Road King to Mexican Wrestler, Lucifer, Jager Bomb, and The Great White Lighter. Each collectible comes boxed to display or gift and ships free across India. Collect 3 or more and take 10% off.
               </p>
             )}
             <button type="button" onClick={() => setExpanded((v) => !v)}>

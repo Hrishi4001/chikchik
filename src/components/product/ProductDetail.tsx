@@ -624,7 +624,7 @@ function ProductView({ product }: { product: Product }) {
       {relatedProducts.length > 0 && (
         <section className="pdp-related">
           <h2 className="pdp-related-title">
-            <span>Complete Drop 01 — Collect all 07</span>
+            <span>Complete Drop 01 — Collect all 06</span>
             <img
               src="/images/memes/ek-nazar.jpg"
               alt=""

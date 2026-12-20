@@ -5,7 +5,6 @@ const CUTOUTS = new Set([
   'king-deluxe-jet',
   'mexican-wrestler-flip-top',
   'lucifer-flip-top',
-  'shehenshah-jet',
   'jager-bomb-flip-top',
   'great-white-flip-top',
 ]);
