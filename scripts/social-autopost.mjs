@@ -41,6 +41,24 @@ function redactSecrets(text, secrets) {
   return output;
 }
 
+function sanitizeSecret(value) {
+  if (!value) return "";
+  return String(value)
+    .replace(/[\u0000-\u0020\u007f-\u009f\u00a0\u200b-\u200d\ufeff]+/g, "")
+    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, "");
+}
+
+function assertValidHeaderSecret(name, value) {
+  if (!value) return;
+  const badMatch = value.match(/[^\x21-\x7e]/);
+  if (badMatch) {
+    const code = badMatch[0].codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+    throw new Error(
+      `${name} contains an invalid character (U+${code}, length ${value.length}). Please re-copy the secret value cleanly without extra characters.`,
+    );
+  }
+}
+
 function sleep(ms) {
   return new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 }
@@ -362,14 +380,16 @@ async function publishToInstagram(igUserId, accessToken, imageUrl, caption) {
 
 async function main() {
   const { dryRun } = parseArgs(process.argv.slice(2));
-  const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
-  const metaAccessToken = process.env.META_ACCESS_TOKEN?.trim();
-  const fbPageId = process.env.FB_PAGE_ID?.trim();
-  const igUserId = process.env.IG_USER_ID?.trim();
+  const rawGeminiApiKey = process.env.GEMINI_API_KEY;
+  const rawMetaAccessToken = process.env.META_ACCESS_TOKEN;
+  const geminiApiKey = sanitizeSecret(rawGeminiApiKey);
+  const metaAccessToken = sanitizeSecret(rawMetaAccessToken);
+  const fbPageId = sanitizeSecret(process.env.FB_PAGE_ID);
+  const igUserId = sanitizeSecret(process.env.IG_USER_ID);
   const postToFb = Boolean(fbPageId) && process.env.POST_TO_FACEBOOK !== "false";
   const postToIg = Boolean(igUserId) && process.env.POST_TO_INSTAGRAM !== "false";
 
-  const secrets = [geminiApiKey, metaAccessToken];
+  const secrets = [rawGeminiApiKey, geminiApiKey, rawMetaAccessToken, metaAccessToken];
 
   try {
     if (!geminiApiKey) {
@@ -377,6 +397,7 @@ async function main() {
         "Missing GEMINI_API_KEY. Create a free key in Google AI Studio and set it as an environment variable or GitHub secret.",
       );
     }
+    assertValidHeaderSecret("GEMINI_API_KEY", geminiApiKey);
 
     if (!dryRun) {
       if (!metaAccessToken) {
