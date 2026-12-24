@@ -80,6 +80,7 @@ jobs:
             set -e
             cd /var/www/chikchik
             npm ci
+            rm -rf .next
             npm run build
             pm2 restart chikchik-web
           "
