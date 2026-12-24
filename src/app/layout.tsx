@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Inter, Khand, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 import ToastContainer from '@/components/ui/ToastContainer';
@@ -13,24 +12,8 @@ import { LEGAL, SOCIAL_SAME_AS, TWITTER_HANDLE } from '@/lib/legal';
 const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() || 'AW-18631348420';
 const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || '2189847198280965';
 
-// Display: Khand (Indian street signboard & matchbox poster energy). Text: Plus Jakarta Sans (crisp, legible).
-const khand = Khand({
-  variable: '--font-heading',
-  subsets: ['latin', 'devanagari'],
-  weight: ['400', '500', '600', '700']
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: '--font-body',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic']
-});
-
-const adminInter = Inter({
-  variable: '--font-admin-inter',
-  subsets: ['latin']
-});
+const GOOGLE_FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Khand:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap';
 
 const SITE_URL = 'https://chikchik.club';
 const SITE_TITLE = 'Chikchik | Designer Lighters India – Retro Matchbox Art Flip-Top Flint Lighters';
@@ -162,8 +145,11 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en-IN" className={`${plusJakarta.variable} ${khand.variable} ${adminInter.variable}`}>
+    <html lang="en-IN">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }}

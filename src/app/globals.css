@@ -1,7 +1,10 @@
 :root {
   /* Design tokens */
-  --font-body-family: var(--font-body), 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-heading-family: var(--font-heading), 'Khand', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans';
+  --font-heading: 'Khand';
+  --font-admin-inter: 'Inter';
+  --font-body-family: var(--font-body), system-ui, sans-serif;
+  --font-heading-family: var(--font-heading), system-ui, sans-serif;
   --font-italic-family: var(--font-heading-family);
   --font-button-family: var(--font-heading-family);
   --font-sans: var(--font-body-family);
