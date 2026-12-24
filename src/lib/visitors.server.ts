@@ -225,13 +225,12 @@ export function geoFromHeaders(h: Headers) {
     nfCountry ||
     h.get('x-country') ||
     h.get('x-geo-country') ||
-    h.get('x-vercel-ip-country') ||
     h.get('cf-ipcountry') ||
     '';
   return {
     country: /^[A-Za-z]{2}$/.test(country) && country.toUpperCase() !== 'XX' ? country.toUpperCase() : 'Unknown',
-    region: nfRegion || decode(h.get('x-geo-region') || h.get('x-vercel-ip-country-region') || h.get('cf-region')),
-    city: nfCity || decode(h.get('x-geo-city') || h.get('x-vercel-ip-city') || h.get('cf-ipcity')),
+    region: nfRegion || decode(h.get('x-geo-region') || h.get('cf-region')),
+    city: nfCity || decode(h.get('x-geo-city') || h.get('cf-ipcity')),
   };
 }
 

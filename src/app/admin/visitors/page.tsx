@@ -729,7 +729,7 @@ export default function AdminVisitorsPage() {
                     rows={stats.cities}
                     formatValue={(v) => `${v}`}
                     limit={10}
-                    empty="City data appears once deployed behind Netlify, Vercel or Cloudflare"
+                    empty="City data appears once deployed behind Netlify or Cloudflare"
                   />
                 </section>
                 <section className={styles.card}>
