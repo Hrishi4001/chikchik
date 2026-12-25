@@ -3,41 +3,21 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { CONSENT_EVENT, getConsent, type Consent } from '@/lib/consent';
-
-declare global {
-  interface Window {
-    fbq?: ((...args: unknown[]) => void) & {
-      callMethod?: (...args: unknown[]) => void;
-      queue?: unknown[][];
-      loaded?: boolean;
-      version?: string;
-      push?: (...args: unknown[]) => void;
-    };
-    _fbq?: unknown;
-  }
-}
+import { ensureFbqStub } from '@/lib/metaPixel';
 
 function initMetaPixel(pixelId: string) {
   if (typeof window === 'undefined' || !pixelId) return;
-  if (!window.fbq) {
-    const fbq = function (...args: unknown[]) {
-      if (fbq.callMethod) fbq.callMethod(...args);
-      else fbq.queue?.push(args);
-    } as NonNullable<Window['fbq']>;
-    fbq.queue = [];
-    fbq.loaded = true;
-    fbq.version = '2.0';
-    fbq.push = fbq;
-    window.fbq = fbq;
-    window._fbq = fbq;
+  const fbq = ensureFbqStub();
+  if (!fbq) return;
 
+  if (!document.querySelector('script[src*="connect.facebook.net/en_US/fbevents.js"]')) {
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://connect.facebook.net/en_US/fbevents.js';
     document.head.appendChild(script);
   }
-  window.fbq('consent', 'grant');
-  window.fbq('init', pixelId);
+  fbq('consent', 'grant');
+  fbq('init', pixelId);
 }
 
 /** Loads Meta Pixel and tracks PageView only after the visitor grants marketing consent (excluding /admin). */

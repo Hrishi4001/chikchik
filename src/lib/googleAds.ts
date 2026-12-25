@@ -2,6 +2,12 @@
 
 import type { CartItem, Order, Product } from '@/lib/types';
 import { trackBehavior } from '@/lib/behavior';
+import {
+  trackMetaAddToCart,
+  trackMetaInitiateCheckout,
+  trackMetaPurchase,
+  trackMetaViewContent,
+} from '@/lib/metaPixel';
 
 export const GOOGLE_ADS_ID =
   process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() || 'AW-18631348420';
@@ -70,6 +76,7 @@ export function trackViewItem(product: Product) {
     value: product.price,
     meta: { productId: product.id, category: product.categoryLabel || product.category },
   });
+  trackMetaViewContent(product);
   const gtag = getGtag();
   if (!gtag) return;
   gtag('event', 'view_item', {
@@ -102,6 +109,7 @@ export function trackAddToCart(product: Product, quantity: number, unitPrice: nu
     value,
     meta: { productId: product.id, quantity, unitPrice },
   });
+  trackMetaAddToCart(product, quantity, unitPrice);
   const gtag = getGtag();
   if (!gtag) return;
   gtag('event', 'add_to_cart', {
@@ -137,6 +145,7 @@ export function trackBeginCheckout(cart: CartItem[], total: number, coupon?: str
       ...(coupon ? { coupon } : {}),
     },
   });
+  trackMetaInitiateCheckout(cart, total);
   const gtag = getGtag();
   if (!gtag) return;
   const items = cart.map((item) => ({
@@ -229,6 +238,7 @@ export function trackPurchaseConversion(order: Order) {
       ...(order.promoCode ? { coupon: order.promoCode } : {}),
     },
   });
+  trackMetaPurchase(order);
 
   const gtag = getGtag();
   if (!gtag) return;

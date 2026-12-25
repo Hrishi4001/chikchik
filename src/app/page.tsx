@@ -11,22 +11,16 @@ import RoadKingHonk from '@/components/home/RoadKingHonk';
 import CustomDesignSection from '@/components/home/CustomDesignSection';
 import type { Product } from '@/lib/types';
 import { FAQ_GROUPS } from '@/lib/faq';
-import { usePreorderCounts } from '@/lib/usePreorderCounts';
 
 const MARQUEE_ITEMS = ['Solid metal—feel the weight', 'Boxed & ready to gift', 'Take 3+: 10% off + free delivery', 'Safe & easy checkout'];
 
 export default function HomePage() {
   const { products } = useStore();
-  const preorderCounts = usePreorderCounts();
 
   // Lead every rail with pieces that can actually be bought
   const available = (p: Product) => p.inStock && p.stockCount > 0;
   const byStock = [...products].sort((a, b) => Number(available(b)) - Number(available(a)));
-  const totalClaimed = preorderCounts?.totalUnits ?? 0;
-  const totalOrders = preorderCounts?.totalOrders ?? 0;
-  const railSubtitle = totalClaimed > 0
-    ? `Batch 01 Pre-order · Unlocks at 500 orders per design · ${totalClaimed} spots locked (${totalOrders} ${totalOrders === 1 ? 'order' : 'orders'})`
-    : 'Batch 01 Pre-order · Unlocks at 500 orders per design · Free swap or 100% refund';
+  const railSubtitle = 'Solid metal flip-top lighters · Boxed to gift · Dispatches in 1–2 business days';
 
   const productFaqs = FAQ_GROUPS.find((g) => g.heading === 'Products & Gifting')?.items.slice(0, 3) ?? [];
 
@@ -166,7 +160,7 @@ function SeoBlock() {
             <h2>Drop 01 — Collectible Matchbox Art Lighters &amp; Gifts — Chikchik</h2>
             {expanded && (
               <p>
-                Every piece in Drop 01 (01/06 through 06/06) is a limited-batch solid metal windproof flip-top flint lighter wrapped in bold retro artwork—from King Deluxe and Road King to Mexican Wrestler, Lucifer, Jager Bomb, and The Great White Lighter. Each collectible comes boxed to display or gift and ships free across India. Collect 3 or more and take 10% off.
+                Every piece in Drop 01 (01/06 through 06/06) is a limited-batch solid metal windproof flip-top flint lighter wrapped in bold retro artwork—from King Deluxe and Road King to Mexican Wrestler, Lucifer, Jager Bomb, and The Great White Lighter. Each collectible comes boxed to display or gift with ₹60 delivery across India—collect 3 or more for 10% off + free delivery.
               </p>
             )}
             <button type="button" onClick={() => setExpanded((v) => !v)}>

@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = `${product.title} | Designer ${lighterType(product)} | Chikchik`;
   const description = snippet(`${product.title}: designer ${lighterType(product).toLowerCase()} with vintage matchbox art. ${product.description}`);
   const inStock = product.inStock && product.stockCount > 0;
-  const sku = product.id.toUpperCase();
+  const sku = product.id;
   const ogImg = productOgImage(product);
 
   return {
@@ -72,7 +72,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 function productJsonLd(product: Product) {
   const url = `${SITE_URL}/product/${product.slug}`;
   const inStock = product.inStock && product.stockCount > 0;
-  const sku = product.id.toUpperCase();
+  const sku = product.id;
   const hasCompareAt = !!product.compareAtPrice && product.compareAtPrice > product.price;
   const shippingFee = LEGAL.standardShippingFee;
   const validFrom = new Date().toISOString().slice(0, 10);

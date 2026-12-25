@@ -297,7 +297,7 @@ function ProductView({ product }: { product: Product }) {
   const badges = [
     { icon: <ShieldCheck size={26} strokeWidth={1.6} />, label: 'Solid metal build' },
     { icon: <Gift size={26} strokeWidth={1.6} />, label: 'Boxed to gift' },
-    { icon: <Truck size={26} strokeWidth={1.6} />, label: 'Dispatches in 1–3 days' },
+    { icon: <Truck size={26} strokeWidth={1.6} />, label: 'Dispatches in 1–2 business days' },
     { icon: <Lock size={26} strokeWidth={1.6} />, label: 'Safe checkout' }
   ];
 
@@ -613,7 +613,7 @@ function ProductView({ product }: { product: Product }) {
                   </p>
                 ) : (
                   <p>
-                    <strong>Leaves my desk in 1–3 working days</strong> via Delhivery and reaches you in 3–7 working days anywhere in India. Standard delivery is ₹{LEGAL.standardShippingFee} per order—get {LEGAL.bundleDiscountPct}% off + free delivery when you take {LEGAL.bundleDiscountMinQty}+. <Link href="/pages/shipping-policy">Shipping policy</Link>
+                    <strong>Leaves my desk in 1–2 business days</strong> via Delhivery and reaches you in 3–7 business days anywhere in India. Standard delivery is ₹{LEGAL.standardShippingFee} per order—get {LEGAL.bundleDiscountPct}% off + free delivery when you take {LEGAL.bundleDiscountMinQty}+. <Link href="/pages/shipping-policy">Shipping policy</Link>
                   </p>
                 )}
                 <p>

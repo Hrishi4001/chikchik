@@ -170,7 +170,7 @@ export default function Footer() {
         <div className={styles.bottom}>
           <span>© {new Date().getFullYear()} {LEGAL.brand}. All rights reserved.</span>
           <span>
-            <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> · <a href={`tel:${LEGAL.whatsapp.replace(/\s+/g, '')}`}>{LEGAL.whatsapp}</a> · Bengaluru, India
+            <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> · <a href={`tel:${LEGAL.whatsapp.replace(/\s+/g, '')}`}>{LEGAL.whatsapp}</a> · {LEGAL.address}
           </span>
         </div>
 
