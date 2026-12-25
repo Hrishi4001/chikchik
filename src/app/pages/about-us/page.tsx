@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageShell from '@/components/legal/PageShell';
 import { ContactNote } from '@/components/legal/PolicyPage';
+import { LEGAL } from '@/lib/legal';
 
 export const metadata: Metadata = {
   title: 'About Chikchik | Designer Lighters with a 90s Soul',
-  description: 'Chikchik makes designer lighters with a 90s soul: vintage Indian matchbox art printed on refillable windproof flip-top flint lighters. Made for collectors and gifting.',
+  description: 'Chikchik is an India-based direct-to-consumer store in Bengaluru offering solid metal windproof flip-top flint lighters wrapped in vintage Indian matchbox and street art.',
   alternates: { canonical: '/pages/about-us' },
 };
 
@@ -46,6 +47,16 @@ export default function AboutUsPage() {
           Classic windproof flip-top flint lighters, all wrapped in vintage matchbox and highway art—whether you want one for yourself, a gift for a friend, or a whole set to collect. Drop your email in the footer and I&rsquo;ll shout first when new designs land.
         </p>
         <Link href="/shop" className="btn-primary" style={{ marginTop: '0.5rem', textDecoration: 'none' }}>Come See the Lighters</Link>
+      </section>
+
+      <section className="policy-body" style={{ marginTop: '2.5rem' }}>
+        <h2 style={{ fontFamily: 'var(--font-heading-family)', fontSize: '1.2rem', fontWeight: 500, marginBottom: '0.75rem' }}>Business &amp; Fulfillment Details</h2>
+        <ul>
+          <li><strong>Store &amp; Business Model:</strong> {LEGAL.brand} ({LEGAL.website}) is an independent direct-to-consumer online retail brand based in Bengaluru, Karnataka, India. All orders are fulfilled directly from our Bengaluru inventory and shipped across India via Delhivery.</li>
+          <li><strong>Address:</strong> {LEGAL.address}</li>
+          <li><strong>Customer Support:</strong> Monday–Saturday, 10:00 AM – 7:00 PM IST · Phone / WhatsApp: <a href={`tel:${LEGAL.whatsapp.replace(/\s+/g, '')}`}>{LEGAL.whatsapp}</a> · Email: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a></li>
+          <li><strong>Payments &amp; Policies:</strong> Secure prepaid checkout powered by Razorpay (UPI, Cards, NetBanking, Wallets). See our <Link href="/pages/shipping-policy">Shipping Policy</Link> and <Link href="/pages/return-exchange-policy">Return &amp; Exchange Policy</Link>.</li>
+        </ul>
       </section>
 
       <ContactNote />

@@ -69,7 +69,8 @@ export async function GET() {
         .map((img) => `      <g:additional_image_link>${escapeXml(toVersionedImageUrl(img))}</g:additional_image_link>`)
         .join('\n');
 
-      const availability = product.inStock && product.stockCount > 0 ? 'in_stock' : 'out_of_stock';
+      const inStock = product.inStock && product.stockCount > 0;
+      const availability = !inStock ? 'out_of_stock' : product.isPreorder ? 'preorder' : 'in_stock';
       const hasSale = !!product.compareAtPrice && product.compareAtPrice > product.price;
       const regularPrice = `${Number(hasSale ? product.compareAtPrice : product.price).toFixed(2)} INR`;
       const salePriceXml = hasSale
@@ -80,7 +81,10 @@ export async function GET() {
       const colorXml = product.color ? `\n      <g:color>${escapeXml(product.color)}</g:color>` : '';
       const materialXml = product.fabric ? `\n      <g:material>${escapeXml(product.fabric.slice(0, 200))}</g:material>` : '';
       const sizeXml = product.sizes?.[0] ? `\n      <g:size>${escapeXml(product.sizes[0])}</g:size>` : '';
-      const highlights = (product.craftsmanshipDetails ?? [])
+      const highlights = [
+        ...(product.craftsmanshipDetails ?? []),
+        'Includes 5 ml liquid bottle and gift-ready box',
+      ]
         .map((item) => item.trim().slice(0, 150))
         .filter(Boolean)
         .slice(0, 10);

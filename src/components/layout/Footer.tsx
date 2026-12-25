@@ -170,12 +170,12 @@ export default function Footer() {
         <div className={styles.bottom}>
           <span>© {new Date().getFullYear()} {LEGAL.brand}. All rights reserved.</span>
           <span>
-            <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> · <a href={`tel:${LEGAL.whatsapp.replace(/\s+/g, '')}`}>{LEGAL.whatsapp}</a> · {LEGAL.address}
+            <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> · <a href={`tel:${LEGAL.whatsapp.replace(/\s+/g, '')}`}>{LEGAL.whatsapp}</a> · Mon–Sat, 10 AM–7 PM IST · {LEGAL.address}
           </span>
         </div>
 
         <p className={styles.disclaimer}>
-          Disclaimer: All memes and jokes on this site are strictly for entertainment only—please don&rsquo;t take them seriously. But buy the products seriously.
+          Secure payments powered by Razorpay (UPI, Visa, Mastercard, RuPay, NetBanking &amp; Wallets). All prices are inclusive of applicable taxes. Sold only to adults aged 18+.
         </p>
       </div>
     </footer>

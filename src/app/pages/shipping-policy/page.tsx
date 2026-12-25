@@ -30,9 +30,9 @@ export default function ShippingPolicyPage() {
           body: (
             <>
               <ul>
-                <li>Ready-to-ship orders are processed within 1–2 business days.</li>
-                <li>Once dispatched, delivery typically takes 3–7 business days depending on your PIN code.</li>
-                <li>Products are handmade in small batches; if an item needs a fresh batch, we will let you know the expected dispatch date.</li>
+                <li><strong>Order cutoff &amp; handling:</strong> Ready-to-ship orders placed before 2:00 PM IST (Monday–Saturday) are processed within 1–2 business days from our Bengaluru, Karnataka fulfillment center.</li>
+                <li><strong>Transit time:</strong> Once dispatched via our courier partner (Delhivery), delivery typically takes 3–7 business days depending on your PIN code.</li>
+                <li><strong>Total estimated delivery:</strong> 4–9 business days from order placement.</li>
               </ul>
               <p>The estimated delivery date shown at checkout is indicative. Business days exclude Sundays and public holidays. Delays caused by courier partners, weather, strikes or other events outside our control may occur, and we will keep you informed.</p>
             </>

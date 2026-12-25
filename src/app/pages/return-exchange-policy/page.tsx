@@ -48,8 +48,9 @@ export default function ReturnExchangePolicyPage() {
           heading: 'How to Request a Return or Exchange',
           body: (
             <ul>
-              <li>Message us on WhatsApp at <strong>{LEGAL.whatsapp}</strong> or email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> with your order number, the item, the reason and clear photos of the product.</li>
-              <li>Once approved, we will arrange a reverse pickup where serviceable. Where reverse pickup is unavailable, you may self-ship the product to the address we share.</li>
+              <li>Message us on WhatsApp or call <strong>{LEGAL.whatsapp}</strong>, or email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> within {days} days of delivery with your order number, the item, the reason and clear photos of the product.</li>
+              <li><strong>Return shipping &amp; pickup:</strong> We arrange free reverse pickup across serviceable PIN codes in India. Where reverse pickup is unavailable, you may self-ship the product using a tracked courier to our return address below, and we reimburse reasonable return shipping charges once approved.</li>
+              <li><strong>Return address:</strong> {LEGAL.brand}, {LEGAL.address}.</li>
               <li>Pack the product securely in its original packaging. We are not responsible for items lost in transit when self-shipped without tracking.</li>
             </ul>
           ),
@@ -62,9 +63,10 @@ export default function ReturnExchangePolicyPage() {
           heading: 'Refunds',
           body: (
             <ul>
-              <li>Approved refunds for prepaid orders are made to the original payment method within 5–7 business days of the quality check. Your bank may take additional time to reflect the amount.</li>
-              <li>Original shipping charges are non-refundable unless the product was damaged, defective or incorrect.</li>
-              <li>You may choose store credit instead of a refund; store credit is valid for 12 months.</li>
+              <li><strong>No restocking fees:</strong> We do not charge any restocking fee on eligible returns.</li>
+              <li>Approved refunds for prepaid orders are issued to the original payment method within 5–7 business days of the quality check. Your bank or payment provider may take additional time to reflect the amount.</li>
+              <li>Original outbound shipping charges (if paid) are refunded in full for damaged, defective or incorrect items.</li>
+              <li>You may optionally choose store credit instead of a refund; store credit is valid for 12 months.</li>
             </ul>
           ),
         },

@@ -1,20 +1,22 @@
 import type { Metadata } from 'next';
-import { Mail, MapPin, MessageCircle } from 'lucide-react';
+import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import PageShell from '@/components/legal/PageShell';
 import ContactForm from '@/components/legal/ContactForm';
 import { LEGAL } from '@/lib/legal';
 
 export const metadata: Metadata = {
   title: 'Contact Us | Chikchik',
-  description: 'Contact Chikchik on WhatsApp or email for help choosing a designer lighter, gifting, orders, delivery and returns.',
+  description: 'Contact Chikchik by phone, WhatsApp, or email for help with designer lighter orders, shipping, delivery, and returns.',
   alternates: { canonical: '/pages/contact-us' },
 };
 
 export default function ContactUsPage() {
   const details = [
-    { icon: MessageCircle, label: 'WhatsApp / Phone', value: LEGAL.whatsapp, href: `https://wa.me/${LEGAL.whatsapp.replace(/\D/g, '')}` },
+    { icon: Phone, label: 'Phone', value: LEGAL.whatsapp, href: `tel:${LEGAL.whatsapp.replace(/\s+/g, '')}` },
+    { icon: MessageCircle, label: 'WhatsApp', value: LEGAL.whatsapp, href: `https://wa.me/${LEGAL.whatsapp.replace(/\D/g, '')}` },
     { icon: Mail, label: 'Email', value: LEGAL.email, href: `mailto:${LEGAL.email}` },
-    { icon: MapPin, label: 'Address', value: LEGAL.address },
+    { icon: Clock, label: 'Support Hours', value: 'Monday – Saturday, 10:00 AM – 7:00 PM IST' },
+    { icon: MapPin, label: 'Business Address', value: LEGAL.address },
   ];
 
   return (

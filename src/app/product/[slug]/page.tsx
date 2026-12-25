@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     twitter: { card: 'summary_large_image', title, description, images: [ogImg.url] },
     other: {
       'product:brand': LEGAL.brand,
-      'product:availability': inStock ? 'in stock' : 'out of stock',
+      'product:availability': !inStock ? 'out of stock' : product.isPreorder ? 'preorder' : 'in stock',
       'product:condition': 'new',
       'product:price:amount': product.price.toFixed(2),
       'product:price:currency': 'INR',
@@ -104,7 +104,11 @@ function productJsonLd(product: Product) {
           price: product.price.toFixed(2),
           validFrom,
           priceValidUntil,
-          availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          availability: !inStock
+            ? 'https://schema.org/OutOfStock'
+            : product.isPreorder
+              ? 'https://schema.org/PreOrder'
+              : 'https://schema.org/InStock',
           itemCondition: 'https://schema.org/NewCondition',
           seller: { '@type': 'Organization', '@id': `${SITE_URL}/#store`, name: LEGAL.brand },
           ...(hasCompareAt && {
@@ -139,7 +143,9 @@ function productJsonLd(product: Product) {
             returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
             merchantReturnDays: LEGAL.returnWindowDays,
             returnMethod: 'https://schema.org/ReturnByMail',
-            returnFees: 'https://schema.org/FreeReturn'
+            returnFees: 'https://schema.org/FreeReturn',
+            refundType: 'https://schema.org/FullRefund',
+            merchantReturnLink: `${SITE_URL}/pages/return-exchange-policy`
           }
         },
         ...(product.reviewCount > 0 && {

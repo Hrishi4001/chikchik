@@ -447,11 +447,13 @@ export default function CheckoutPage() {
                       <span>
                         <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600 }}>Standard Insured Delivery</span>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                          Free on all orders across India
+                          {shippingCost === 0
+                            ? 'Free delivery unlocked (3+ lighters) · 3–7 business days'
+                            : 'Flat ₹60 across India · Free on 3+ lighters · 3–7 business days'}
                         </span>
                       </span>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#1F7A4D' }}>
-                        FREE
+                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: shippingCost === 0 ? '#1F7A4D' : 'var(--text-primary)' }}>
+                        {shippingCost === 0 ? 'FREE' : formatPrice(shippingCost)}
                       </span>
                     </div>
                   </div>
@@ -498,6 +500,14 @@ export default function CheckoutPage() {
                       ? 'Processing…'
                       : `${paymentError ? 'Retry Payment' : 'Pay'} ${formatPrice(grandTotal)}`}
                   </button>
+
+                  <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', lineHeight: 1.5, marginTop: '0.25rem' }}>
+                    Secured by Razorpay (UPI, Visa, Mastercard, RuPay, NetBanking &amp; Wallets). All prices include applicable taxes. By placing an order, you agree to our{' '}
+                    <Link href="/pages/terms" style={{ textDecoration: 'underline' }}>Terms &amp; Conditions</Link>,{' '}
+                    <Link href="/pages/shipping-policy" style={{ textDecoration: 'underline' }}>Shipping Policy</Link>,{' '}
+                    <Link href="/pages/return-exchange-policy" style={{ textDecoration: 'underline' }}>Return &amp; Exchange Policy</Link>, and{' '}
+                    <Link href="/pages/privacy-policy" style={{ textDecoration: 'underline' }}>Privacy Policy</Link>.
+                  </p>
                 </div>
               )}
             </section>

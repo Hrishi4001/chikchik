@@ -109,6 +109,7 @@ export default function RootLayout({
         email: LEGAL.email,
         priceRange: '₹₹',
         currenciesAccepted: 'INR',
+        paymentAccepted: 'UPI, Credit Card, Debit Card, Net Banking, Wallets',
         areaServed: { '@type': 'Country', name: 'India' },
         address: {
           '@type': 'PostalAddress',
@@ -117,6 +118,24 @@ export default function RootLayout({
           addressRegion: 'Karnataka',
           postalCode: '560064',
           addressCountry: 'IN'
+        },
+        openingHoursSpecification: [
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            opens: '10:00',
+            closes: '19:00'
+          }
+        ],
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'IN',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: LEGAL.returnWindowDays,
+          returnMethod: 'https://schema.org/ReturnByMail',
+          returnFees: 'https://schema.org/FreeReturn',
+          refundType: 'https://schema.org/FullRefund',
+          merchantReturnLink: `${SITE_URL}/pages/return-exchange-policy`
         },
         sameAs: SOCIAL_SAME_AS,
         contactPoint: {

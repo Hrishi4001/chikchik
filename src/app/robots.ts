@@ -5,8 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      // Private, transactional and per-visitor pages stay out of search
-      disallow: ['/admin', '/api/', '/checkout', '/order-success', '/wishlist'],
+      // Private admin/API/post-order routes stay out of crawl; /checkout uses meta noindex so Google Storebot can still verify checkout
+      disallow: ['/admin', '/api/', '/order-success', '/wishlist'],
     },
     sitemap: 'https://chikchik.club/sitemap.xml',
     host: 'https://chikchik.club',
